@@ -2,7 +2,11 @@ import { useEffect, useState } from "react"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 
 /** Botón flotante con chevrón: aparece al bajar y vuelve al inicio de la página. */
-export default function BotonVolverArriba({ className = "" }: { className?: string }) {
+export default function BotonVolverArriba({
+  className = "",
+}: {
+  className?: string
+}) {
   const { t } = useIdioma()
   const [visible, setVisible] = useState(false)
 
@@ -14,7 +18,9 @@ export default function BotonVolverArriba({ className = "" }: { className?: stri
   }, [])
 
   const subir = () => {
-    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reducir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
     window.scrollTo({ top: 0, behavior: reducir ? "auto" : "smooth" })
   }
 
@@ -33,8 +39,19 @@ export default function BotonVolverArriba({ className = "" }: { className?: stri
         className,
       ].join(" ")}
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        className="h-5 w-5"
+        aria-hidden="true"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="m4.5 15.75 7.5-7.5 7.5 7.5"
+        />
       </svg>
     </button>
   )

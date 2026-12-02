@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
 
 /*
  * Tema claro/oscuro compartido por la landing, el login y todas las vistas internas.
@@ -39,7 +47,10 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   }, [isDark])
 
   const alternarTema = useCallback(() => setIsDark((valor) => !valor), [])
-  const valor = useMemo(() => ({ isDark, alternarTema }), [isDark, alternarTema])
+  const valor = useMemo(
+    () => ({ isDark, alternarTema }),
+    [isDark, alternarTema],
+  )
   return <TemaContext.Provider value={valor}>{children}</TemaContext.Provider>
 }
 

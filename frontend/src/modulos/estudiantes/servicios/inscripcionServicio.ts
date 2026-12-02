@@ -22,12 +22,24 @@ export const inscripcionServicio = {
     clienteHttp.get<AcudienteDto[]>(`/estudiantes/${idEstudiante}/acudientes`),
 
   agregarAcudiente: (idEstudiante: number, acudiente: AcudienteSolicitudDto) =>
-    clienteHttp.post<AcudienteDto[]>(`/estudiantes/${idEstudiante}/acudientes`, acudiente),
+    clienteHttp.post<AcudienteDto[]>(
+      `/estudiantes/${idEstudiante}/acudientes`,
+      acudiente,
+    ),
 
   // Edita nombre, contacto y parentesco (el documento no cambia)
-  editarAcudiente: (idEstudiante: number, idAcudiente: number, datos: AcudienteEdicionDto) =>
-    clienteHttp.put<AcudienteDto[]>(`/estudiantes/${idEstudiante}/acudientes/${idAcudiente}`, datos),
+  editarAcudiente: (
+    idEstudiante: number,
+    idAcudiente: number,
+    datos: AcudienteEdicionDto,
+  ) =>
+    clienteHttp.put<AcudienteDto[]>(
+      `/estudiantes/${idEstudiante}/acudientes/${idAcudiente}`,
+      datos,
+    ),
 
   quitarAcudiente: (idEstudiante: number, idAcudiente: number) =>
-    clienteHttp.delete<AcudienteDto[]>(`/estudiantes/${idEstudiante}/acudientes/${idAcudiente}`),
+    clienteHttp.delete<AcudienteDto[]>(
+      `/estudiantes/${idEstudiante}/acudientes/${idAcudiente}`,
+    ),
 }

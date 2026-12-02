@@ -66,7 +66,7 @@ export interface AcudienteEdicionDto {
 }
 
 export interface InscripcionRespuestaDto {
-  estudiante: { idEstudiante: number; nombre: string }
+  estudiante: { idEstudiante: number nombre: string }
   acudientes: AcudienteDto[]
   idMatricula: number | null
   cuentaCreada: boolean

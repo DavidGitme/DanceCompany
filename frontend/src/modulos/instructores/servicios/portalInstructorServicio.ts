@@ -34,11 +34,17 @@ export const portalInstructorServicio = {
   },
 
   /** Guarda el correo y el teléfono del instructor que inició sesión (persona.email y persona.telefono). */
-  async actualizarContacto(correo: string, telefono: string): Promise<PerfilInstructor> {
+  async actualizarContacto(
+    correo: string,
+    telefono: string,
+  ): Promise<PerfilInstructor> {
     if (env.usarMock) {
       return { ...instructorMock, correo, telefono }
     }
-    return clienteHttp.put<PerfilInstructor>("/portal-instructor/perfil", { correo, telefono })
+    return clienteHttp.put<PerfilInstructor>("/portal-instructor/perfil", {
+      correo,
+      telefono,
+    })
   },
 
   /** Cambia la contraseña; el backend verifica la actual antes de guardar la nueva. */

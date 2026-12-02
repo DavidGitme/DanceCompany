@@ -1,21 +1,4 @@
-export type NombreIconoEstudiante =
-  | "inicio"
-  | "clases"
-  | "pagos"
-  | "talleres"
-  | "convocatorias"
-  | "noticias"
-  | "perfil"
-  | "reloj"
-  | "ubicacion"
-  | "calendario"
-  | "instructor"
-  | "alerta"
-  | "check"
-  | "menu"
-  | "cerrar"
-  | "salir"
-  | "flecha"
+export type NombreIconoEstudiante = "inicio" | "clases" | "pagos" | "talleres" | "convocatorias" | "noticias" | "perfil" | "reloj" | "ubicacion" | "calendario" | "instructor" | "alerta" | "check" | "menu" | "cerrar" | "salir" | "flecha"
 
 const trazos: Record<NombreIconoEstudiante, string[]> = {
   inicio: ["M3 10.5 12 3l9 7.5", "M5.25 9.75V21h13.5V9.75", "M9 21v-6h6v6"],
@@ -80,7 +63,14 @@ export default function IconoEstudiante({
   className?: string
 }) {
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+    <svg
+      className={className}
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      aria-hidden="true"
+    >
       {trazos[nombre].map((d) => (
         <path key={d} strokeLinecap="round" strokeLinejoin="round" d={d} />
       ))}

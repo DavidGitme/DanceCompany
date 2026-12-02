@@ -5,4 +5,4 @@ export const rutas = {
   instructor: "instructor",
 } as const
 
-export type RutaAplicacion = (typeof rutas)[keyof typeof rutas]
+export type RutaAplicacion = typeof rutas[keyof typeof rutas]

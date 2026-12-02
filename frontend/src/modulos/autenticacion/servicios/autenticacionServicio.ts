@@ -23,7 +23,9 @@ export const autenticacionServicio = {
       }
       const esInstructor =
         solicitud.documento.trim() === sesionInstructorMock.usuario.documento
-      return dtoAModelo(esInstructor ? sesionInstructorMock : sesionAdministradorMock)
+      return dtoAModelo(
+        esInstructor ? sesionInstructorMock : sesionAdministradorMock,
+      )
     }
     // Con correo entra un estudiante a su portal; con documento, el login de siempre
     if (solicitud.documento.includes("@")) {
@@ -56,12 +58,18 @@ export const autenticacionServicio = {
 
   // "¿Olvidaste tu contraseña?": la respuesta es la misma exista o no la cuenta
   async solicitarRecuperacion(documento: string): Promise<string> {
-    const respuesta = await clienteHttp.postSinReintento<{ mensaje: string }>("/auth/recuperar", { documento })
+    const respuesta = await clienteHttp.postSinReintento<{ mensaje: string }>(
+      "/auth/recuperar",
+      { documento },
+    )
     return respuesta.mensaje
   },
 
   async restablecerClave(token: string, clave: string): Promise<string> {
-    const respuesta = await clienteHttp.postSinReintento<{ mensaje: string }>("/auth/restablecer", { token, clave })
+    const respuesta = await clienteHttp.postSinReintento<{ mensaje: string }>(
+      "/auth/restablecer",
+      { token, clave },
+    )
     return respuesta.mensaje
   },
 

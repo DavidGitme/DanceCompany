@@ -66,11 +66,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [limpiarSesion])
 
   const marcarTerminosAceptados = useCallback(() => {
-    setUsuario((actual) => (actual ? { ...actual, terminosPendientes: false } : actual))
+    setUsuario((actual) =>
+      actual ? { ...actual, terminosPendientes: false } : actual,
+    )
   }, [])
 
   const valor = useMemo(
-    () => ({ usuario, cargando, iniciarSesion, cerrarSesion, marcarTerminosAceptados }),
+    () => ({
+      usuario,
+      cargando,
+      iniciarSesion,
+      cerrarSesion,
+      marcarTerminosAceptados,
+    }),
     [usuario, cargando, iniciarSesion, cerrarSesion, marcarTerminosAceptados],
   )
 

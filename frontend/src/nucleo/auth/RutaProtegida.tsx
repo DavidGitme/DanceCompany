@@ -19,7 +19,9 @@ export default function RutaProtegida({
   const { usuario, cargando } = useAuth()
 
   if (cargando) return null
-  const autorizado = conModulos ? tieneModulosDelPanel(usuario) : !permiso || requierePermiso(usuario, permiso)
+  const autorizado = conModulos
+    ? tieneModulosDelPanel(usuario)
+    : !permiso || requierePermiso(usuario, permiso)
   if (!usuario || !autorizado) {
     return alNoAutorizado
   }

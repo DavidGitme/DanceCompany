@@ -12,7 +12,7 @@ import type {
 
 export interface DatosPortal {
   perfil: Perfil
-  clases: { vigentes: Clase[]; historial: Clase[] }
+  clases: { vigentes: Clase[] historial: Clase[] }
   finanzas: Finanzas
   talleres: Talleres
   convocatorias: Convocatorias
@@ -28,17 +28,20 @@ export function usePortalEstudiante() {
   const cargar = useCallback(async () => {
     setError("")
     try {
-      const [perfil, clases, finanzas, talleres, convocatorias, noticias] = await Promise.all([
-        portalEstudianteServicio.perfil(),
-        portalEstudianteServicio.clases(),
-        portalEstudianteServicio.finanzas(),
-        portalEstudianteServicio.talleres(),
-        portalEstudianteServicio.convocatorias(),
-        portalEstudianteServicio.noticias(),
-      ])
+      const [perfil, clases, finanzas, talleres, convocatorias, noticias] =
+        await Promise.all([
+          portalEstudianteServicio.perfil(),
+          portalEstudianteServicio.clases(),
+          portalEstudianteServicio.finanzas(),
+          portalEstudianteServicio.talleres(),
+          portalEstudianteServicio.convocatorias(),
+          portalEstudianteServicio.noticias(),
+        ])
       setDatos({ perfil, clases, finanzas, talleres, convocatorias, noticias })
     } catch (e) {
-      setError((e as ErrorApi)?.mensaje ?? "No fue posible cargar tu información.")
+      setError(
+        (e as ErrorApi)?.mensaje ?? "No fue posible cargar tu información.",
+      )
     } finally {
       setCargando(false)
     }

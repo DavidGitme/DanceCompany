@@ -40,7 +40,12 @@ export default function Paginacion({
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
       <div className="flex items-center gap-4">
         <span className="font-condensed text-xs uppercase tracking-wider text-text-soft">
-          {tr(total === 1 ? "({desde}–{hasta}) de {total} registro" : "({desde}–{hasta}) de {total} registros", { desde, hasta, total })}
+          {tr(
+            total === 1
+              ? "({desde}–{hasta}) de {total} registro"
+              : "({desde}–{hasta}) de {total} registros",
+            { desde, hasta, total },
+          )}
         </span>
         {onTamano && (
           <label className="flex items-center gap-2 font-condensed text-xs uppercase tracking-wider text-text-soft">
@@ -61,51 +66,64 @@ export default function Paginacion({
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-      {/* La página actual siempre visible, aunque solo haya una */}
-      <span className="font-condensed text-xs font-semibold uppercase tracking-wider text-text" aria-live="polite">
-        {tr("Página {pagina} de {paginas}", { pagina: Math.min(pagina, Math.max(1, totalPaginas)), paginas: Math.max(1, totalPaginas) })}
-      </span>
-      {totalPaginas > 1 && (
-        <nav aria-label={tr("Paginación")} className="flex items-center gap-1.5">
-          <button
-            type="button"
-            className={`${btn} border-border text-text-soft hover:border-accent hover:text-text`}
-            disabled={pagina === 1}
-            onClick={() => onPagina(pagina - 1)}
+        {/* La página actual siempre visible, aunque solo haya una */}
+        <span
+          className="font-condensed text-xs font-semibold uppercase tracking-wider text-text"
+          aria-live="polite"
+        >
+          {tr("Página {pagina} de {paginas}", {
+            pagina: Math.min(pagina, Math.max(1, totalPaginas)),
+            paginas: Math.max(1, totalPaginas),
+          })}
+        </span>
+        {totalPaginas > 1 && (
+          <nav
+            aria-label={tr("Paginación")}
+            className="flex items-center gap-1.5"
           >
-            {tr("Anterior")}
-          </button>
-          {paginasVisibles(pagina, totalPaginas).map((p, i) =>
-            p === "..." ? (
-              <span key={`e-${i}`} className="px-1 text-text-muted" aria-hidden="true">
-                …
-              </span>
-            ) : (
-              <button
-                key={p}
-                type="button"
-                aria-current={p === pagina ? "page" : undefined}
-                onClick={() => onPagina(p)}
-                className={`${btn} ${
-                  p === pagina
-                    ? "border-accent bg-accent text-on-accent"
-                    : "border-border text-text-soft hover:border-accent hover:text-text"
-                }`}
-              >
-                {p}
-              </button>
-            ),
-          )}
-          <button
-            type="button"
-            className={`${btn} border-border text-text-soft hover:border-accent hover:text-text`}
-            disabled={pagina === totalPaginas}
-            onClick={() => onPagina(pagina + 1)}
-          >
-            {tr("Siguiente")}
-          </button>
-        </nav>
-      )}
+            <button
+              type="button"
+              className={`${btn} border-border text-text-soft hover:border-accent hover:text-text`}
+              disabled={pagina === 1}
+              onClick={() => onPagina(pagina - 1)}
+            >
+              {tr("Anterior")}
+            </button>
+            {paginasVisibles(pagina, totalPaginas).map((p, i) =>
+              p === "..." ? (
+                <span
+                  key={`e-${i}`}
+                  className="px-1 text-text-muted"
+                  aria-hidden="true"
+                >
+                  …
+                </span>
+              ) : (
+                <button
+                  key={p}
+                  type="button"
+                  aria-current={p === pagina ? "page" : undefined}
+                  onClick={() => onPagina(p)}
+                  className={`${btn} ${
+                    p === pagina
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-border text-text-soft hover:border-accent hover:text-text"
+                  }`}
+                >
+                  {p}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              className={`${btn} border-border text-text-soft hover:border-accent hover:text-text`}
+              disabled={pagina === totalPaginas}
+              onClick={() => onPagina(pagina + 1)}
+            >
+              {tr("Siguiente")}
+            </button>
+          </nav>
+        )}
       </div>
     </div>
   )

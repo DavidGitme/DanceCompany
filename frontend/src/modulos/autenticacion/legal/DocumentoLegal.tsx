@@ -21,11 +21,29 @@ export default function DocumentoLegal({ titulo, secciones, onCerrar }: Props) {
   }, [onCerrar])
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div role="dialog" aria-modal="true" aria-labelledby={tituloId} className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl border border-border bg-surface shadow-2xl">
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4"
+      onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={tituloId}
+        className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl border border-border bg-surface shadow-2xl"
+      >
         <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <h2 id={tituloId} className="font-display text-2xl uppercase text-text">{titulo}</h2>
-          <button ref={cerrarRef} type="button" onClick={onCerrar} className="rounded-full px-3 py-1 font-condensed text-sm uppercase tracking-wider text-text-soft hover:text-text">
+          <h2
+            id={tituloId}
+            className="font-display text-2xl uppercase text-text"
+          >
+            {titulo}
+          </h2>
+          <button
+            ref={cerrarRef}
+            type="button"
+            onClick={onCerrar}
+            className="rounded-full px-3 py-1 font-condensed text-sm uppercase tracking-wider text-text-soft hover:text-text"
+          >
             {tr("Cerrar")}
           </button>
         </header>
@@ -37,8 +55,14 @@ export default function DocumentoLegal({ titulo, secciones, onCerrar }: Props) {
           )}
           {secciones.map((s) => (
             <section key={s.titulo} className="mb-4">
-              <h3 className="mb-1 font-condensed text-sm font-bold uppercase tracking-wider text-text">{s.titulo}</h3>
-              {s.parrafos.map((p, i) => <p key={i} className="mb-2 leading-relaxed">{p}</p>)}
+              <h3 className="mb-1 font-condensed text-sm font-bold uppercase tracking-wider text-text">
+                {s.titulo}
+              </h3>
+              {s.parrafos.map((p, i) => (
+                <p key={i} className="mb-2 leading-relaxed">
+                  {p}
+                </p>
+              ))}
             </section>
           ))}
         </div>

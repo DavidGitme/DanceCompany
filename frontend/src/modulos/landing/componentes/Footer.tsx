@@ -1,14 +1,49 @@
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 
 const columns = [
-  { title: "Compañía", links: ["Nosotros", "Historia", "Instructores", "Prensa", "Trabaja con nosotros"] },
-  { title: "Servicios", links: ["Clases de Hip Hop", "Breaking", "Popping & Locking", "Freestyle", "Alquiler de aulas"] },
-  { title: "Ayuda", links: ["Preguntas frecuentes", "Políticas de cancelación", "Términos y condiciones", "Privacidad"] },
-  { title: "Contacto", links: ["info@fandadance.co", "+57 300 123 4567", "Bello, Antioquia", "Copacabana, Antioquia"] },
+  {
+    title: "Compañía",
+    links: [
+      "Nosotros",
+      "Historia",
+      "Instructores",
+      "Prensa",
+      "Trabaja con nosotros",
+    ],
+  },
+  {
+    title: "Servicios",
+    links: [
+      "Clases de Hip Hop",
+      "Breaking",
+      "Popping & Locking",
+      "Freestyle",
+      "Alquiler de aulas",
+    ],
+  },
+  {
+    title: "Ayuda",
+    links: [
+      "Preguntas frecuentes",
+      "Políticas de cancelación",
+      "Términos y condiciones",
+      "Privacidad",
+    ],
+  },
+  {
+    title: "Contacto",
+    links: [
+      "info@fandadance.co",
+      "+57 300 123 4567",
+      "Bello, Antioquia",
+      "Copacabana, Antioquia",
+    ],
+  },
 ]
 
 // Hover morado (corporativo) para todo el texto del footer y foco visible para teclado
-const hoverMorado = "transition-colors duration-200 hover:text-purple-700 dark:hover:text-purple-400"
+const hoverMorado =
+  "transition-colors duration-200 hover:text-purple-700 dark:hover:text-purple-400"
 const focoVisible =
   "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-700 dark:focus-visible:outline-purple-400"
 
@@ -53,16 +88,40 @@ const socials = [
 
 // Software de terceros que usa la plataforma (verificado contra package.json y requirements.txt)
 const licencias = [
-  { grupo: "Interfaz", items: [
-    ["React y React DOM", "MIT"], ["Vite", "MIT"], ["Tailwind CSS", "MIT"], ["TypeScript", "Apache-2.0"], ["Heroicons", "MIT"],
-  ] },
-  { grupo: "Servidor", items: [
-    ["FastAPI", "MIT"], ["Uvicorn", "BSD-3-Clause"], ["Pydantic", "MIT"], ["SQLAlchemy", "MIT"], ["psycopg", "LGPL-3.0"],
-    ["PyJWT", "MIT"], ["pwdlib y argon2-cffi", "MIT"], ["email-validator", "Unlicense"], ["python-multipart", "Apache-2.0"], ["vercel-blob", "MIT"],
-  ] },
-  { grupo: "Tipografías", items: [
-    ["Anton", "OFL-1.1"], ["Barlow Condensed", "OFL-1.1"], ["Inter", "OFL-1.1"], ["Big Shoulders Display", "OFL-1.1"],
-  ] },
+  {
+    grupo: "Interfaz",
+    items: [
+      ["React y React DOM", "MIT"],
+      ["Vite", "MIT"],
+      ["Tailwind CSS", "MIT"],
+      ["TypeScript", "Apache-2.0"],
+      ["Heroicons", "MIT"],
+    ],
+  },
+  {
+    grupo: "Servidor",
+    items: [
+      ["FastAPI", "MIT"],
+      ["Uvicorn", "BSD-3-Clause"],
+      ["Pydantic", "MIT"],
+      ["SQLAlchemy", "MIT"],
+      ["psycopg", "LGPL-3.0"],
+      ["PyJWT", "MIT"],
+      ["pwdlib y argon2-cffi", "MIT"],
+      ["email-validator", "Unlicense"],
+      ["python-multipart", "Apache-2.0"],
+      ["vercel-blob", "MIT"],
+    ],
+  },
+  {
+    grupo: "Tipografías",
+    items: [
+      ["Anton", "OFL-1.1"],
+      ["Barlow Condensed", "OFL-1.1"],
+      ["Inter", "OFL-1.1"],
+      ["Big Shoulders Display", "OFL-1.1"],
+    ],
+  },
 ]
 
 export default function Footer() {
@@ -72,8 +131,12 @@ export default function Footer() {
       <div className="max-w-[88rem] mx-auto px-6 pt-16 pb-8 relative z-10">
         <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-12 mb-16">
           <div className="lg:col-span-2">
-            <p className={`font-body text-sm text-text-soft leading-relaxed max-w-xs ${hoverMorado}`}>
-              {t("La academia de Hip Hop urbano más auténtica de Antioquia. Movimiento, cultura y comunidad desde 2016.")}
+            <p
+              className={`font-body text-sm text-text-soft leading-relaxed max-w-xs ${hoverMorado}`}
+            >
+              {t(
+                "La academia de Hip Hop urbano más auténtica de Antioquia. Movimiento, cultura y comunidad desde 2016.",
+              )}
             </p>
             <div className="flex gap-3 mt-6">
               {socials.map((s) => (
@@ -99,7 +162,10 @@ export default function Footer() {
               <ul className="flex flex-col gap-2.5">
                 {col.links.map((link) => (
                   <li key={link}>
-                    <a href="#" className={`font-body text-sm text-text-soft ${hoverMorado} ${focoVisible}`}>
+                    <a
+                      href="#"
+                      className={`font-body text-sm text-text-soft ${hoverMorado} ${focoVisible}`}
+                    >
                       {t(link)}
                     </a>
                   </li>
@@ -110,10 +176,17 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-border pt-8 flex flex-col sm:flex-row justify-between gap-4 items-center">
-          <p className={`font-body text-xs text-text-soft ${hoverMorado}`}>© {new Date().getFullYear()} F&A Dance Company. {t("Todos los derechos reservados.")}</p>
+          <p className={`font-body text-xs text-text-soft ${hoverMorado}`}>
+            © {new Date().getFullYear()} F&A Dance Company.{" "}
+            {t("Todos los derechos reservados.")}
+          </p>
           <div className="flex gap-6">
             {["Privacidad", "Términos", "Cookies"].map((link) => (
-              <a key={link} href="#" className={`font-body text-xs text-text-soft ${hoverMorado} ${focoVisible}`}>
+              <a
+                key={link}
+                href="#"
+                className={`font-body text-xs text-text-soft ${hoverMorado} ${focoVisible}`}
+              >
                 {t(link)}
               </a>
             ))}
@@ -121,21 +194,41 @@ export default function Footer() {
         </div>
 
         <details className="group mt-6 border-t border-border pt-4">
-          <summary className={`inline-flex cursor-pointer list-none items-center gap-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-text-soft ${hoverMorado} ${focoVisible}`}>
+          <summary
+            className={`inline-flex cursor-pointer list-none items-center gap-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-text-soft ${hoverMorado} ${focoVisible}`}
+          >
             {t("Licencias de código abierto")}
-            <svg className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            <svg
+              className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m19.5 8.25-7.5 7.5-7.5-7.5"
+              />
             </svg>
           </summary>
           <div className="mt-4 grid gap-6 sm:grid-cols-3">
             {licencias.map((g) => (
               <div key={g.grupo}>
-                <p className="mb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent">{t(g.grupo)}</p>
+                <p className="mb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                  {t(g.grupo)}
+                </p>
                 <ul className="flex flex-col gap-1">
                   {g.items.map(([nombre, licencia]) => (
-                    <li key={nombre} className="flex justify-between gap-3 font-body text-xs text-text-soft">
+                    <li
+                      key={nombre}
+                      className="flex justify-between gap-3 font-body text-xs text-text-soft"
+                    >
                       <span>{nombre}</span>
-                      <span className="font-condensed font-semibold tracking-wide">{licencia}</span>
+                      <span className="font-condensed font-semibold tracking-wide">
+                        {licencia}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -143,7 +236,9 @@ export default function Footer() {
             ))}
           </div>
           <p className="mt-4 font-body text-xs text-text-soft">
-            {t("Cada componente conserva los derechos de sus autores y se distribuye bajo la licencia indicada.")}
+            {t(
+              "Cada componente conserva los derechos de sus autores y se distribuye bajo la licencia indicada.",
+            )}
           </p>
         </details>
       </div>

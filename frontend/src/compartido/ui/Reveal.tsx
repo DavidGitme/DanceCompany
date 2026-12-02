@@ -46,7 +46,11 @@ export default function Reveal({
     as,
     {
       ref,
-      className: [variant === "fade" ? "reveal" : "", visible ? "is-visible" : "", className]
+      className: [
+        variant === "fade" ? "reveal" : "",
+        visible ? "is-visible" : "",
+        className,
+      ]
         .filter(Boolean)
         .join(" "),
       style: { "--d": `${delay}ms` } as CSSProperties,
@@ -56,10 +60,19 @@ export default function Reveal({
 }
 
 /** Línea de titular que sube desde una máscara. Úsala dentro de <Reveal variant="mask">. */
-export function MaskLine({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+export function MaskLine({
+  children,
+  delay = 0,
+}: {
+  children: ReactNode
+  delay?: number
+}) {
   return (
     <span className="mask">
-      <span className="mask-inner" style={{ "--d": `${delay}ms` } as CSSProperties}>
+      <span
+        className="mask-inner"
+        style={{ "--d": `${delay}ms` } as CSSProperties}
+      >
         {children}
       </span>
     </span>

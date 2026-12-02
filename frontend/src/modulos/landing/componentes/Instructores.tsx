@@ -53,7 +53,10 @@ export default function Instructors() {
   }
 
   return (
-    <section id="instructores" className="relative py-28 bg-surface-alt overflow-hidden">
+    <section
+      id="instructores"
+      className="relative py-28 bg-surface-alt overflow-hidden"
+    >
       <div className="max-w-[88rem] mx-auto px-6">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -62,9 +65,15 @@ export default function Instructors() {
                 (03) {t("El equipo")}
               </span>
             </Reveal>
-            <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
+            <Reveal
+              variant="mask"
+              as="h2"
+              className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4"
+            >
               <MaskLine>{t("Nuestros")}</MaskLine>
-              <MaskLine delay={150}><span className="text-blush">{t("instructores")}</span></MaskLine>
+              <MaskLine delay={150}>
+                <span className="text-blush">{t("instructores")}</span>
+              </MaskLine>
             </Reveal>
           </div>
           <span className="display text-5xl text-text-muted" aria-hidden="true">
@@ -72,7 +81,11 @@ export default function Instructors() {
           </span>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-2 lg:h-[580px]" role="list" aria-label={t("Instructores")}>
+        <div
+          className="flex flex-col lg:flex-row gap-2 lg:h-[580px]"
+          role="list"
+          aria-label={t("Instructores")}
+        >
           {instructors.map((inst, i) => {
             const active = activeIdx === i
             return (
@@ -90,7 +103,9 @@ export default function Instructors() {
                   "focus-visible:ring-2 focus-visible:ring-accent",
                   "transition-[flex-grow,height] duration-700 ease-[cubic-bezier(0.77,0,0.18,1)]",
                   "motion-reduce:transition-none",
-                  active ? "h-[28rem] lg:h-auto lg:flex-[6]" : "h-20 lg:h-auto lg:flex-[1]",
+                  active
+                    ? "h-[28rem] lg:h-auto lg:flex-[6]"
+                    : "h-20 lg:h-auto lg:flex-[1]",
                   "lg:basis-0 lg:min-w-0",
                 ].join(" ")}
               >
@@ -99,14 +114,18 @@ export default function Instructors() {
                   alt={inst.name}
                   className={[
                     "absolute inset-0 w-full h-full object-cover object-[center_25%] transition-all duration-700 motion-reduce:transition-none",
-                    active ? "scale-100 grayscale-[30%]" : "scale-110 grayscale",
+                    active
+                      ? "scale-100 grayscale-[30%]"
+                      : "scale-110 grayscale",
                   ].join(" ")}
                 />
                 <div className="absolute inset-0 bg-purple-900/45 mix-blend-multiply" />
                 <div
                   className={[
                     "absolute inset-0 bg-gradient-to-t transition-opacity duration-500",
-                    active ? "from-black/90 via-black/20 to-transparent" : "from-black/75 to-black/55",
+                    active
+                      ? "from-black/90 via-black/20 to-transparent"
+                      : "from-black/75 to-black/55",
                   ].join(" ")}
                 />
 
@@ -129,14 +148,20 @@ export default function Instructors() {
                 <div
                   className={[
                     "absolute left-0 bottom-0 p-6 lg:p-8 w-full lg:w-[30rem] transition-all duration-500 motion-reduce:transition-none",
-                    active ? "opacity-100 translate-y-0 delay-300" : "opacity-0 translate-y-4 pointer-events-none",
+                    active
+                      ? "opacity-100 translate-y-0 delay-300"
+                      : "opacity-0 translate-y-4 pointer-events-none",
                   ].join(" ")}
                 >
                   <span className="font-condensed text-sm uppercase tracking-[0.2em] text-[#dcc8db]">
                     {t(inst.specialty)}
                   </span>
-                  <h3 className="display text-4xl lg:text-6xl text-white mt-2 mb-3">{inst.name}</h3>
-                  <p className="font-body text-sm lg:text-base text-white/85 leading-relaxed">{t(inst.description)}</p>
+                  <h3 className="display text-4xl lg:text-6xl text-white mt-2 mb-3">
+                    {inst.name}
+                  </h3>
+                  <p className="font-body text-sm lg:text-base text-white/85 leading-relaxed">
+                    {t(inst.description)}
+                  </p>
                 </div>
               </div>
             )

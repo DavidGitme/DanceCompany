@@ -1,4 +1,11 @@
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
 import { en } from "./en"
 
 export type Idioma = "es" | "en"
@@ -26,7 +33,9 @@ function idiomaInicial(): Idioma {
 
 function reemplazar(texto: string, variables?: Variables) {
   if (!variables) return texto
-  return texto.replace(/\{(\w+)\}/g, (_, clave: string) => String(variables[clave] ?? `{${clave}}`))
+  return texto.replace(/\{(\w+)\}/g, (_, clave: string) =>
+    String(variables[clave] ?? `{${clave}}`),
+  )
 }
 
 export const IdiomaContext = createContext<ContextoIdioma | null>(null)
@@ -39,7 +48,10 @@ let idiomaActual: Idioma = "es"
  * Toda la aplicación vuelve a pintarse al cambiar el idioma porque App consume el contexto.
  */
 export function tr(texto: string, variables?: Variables): string {
-  return reemplazar(idiomaActual === "en" ? (en[texto] ?? texto) : texto, variables)
+  return reemplazar(
+    idiomaActual === "en" ? (en[texto] ?? texto) : texto,
+    variables,
+  )
 }
 
 export function IdiomaProvider({ children }: { children: ReactNode }) {
@@ -60,10 +72,16 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const t = useCallback(
-    (texto: string, variables?: Variables) => reemplazar(idioma === "en" ? (en[texto] ?? texto) : texto, variables),
+    (texto: string, variables?: Variables) =>
+      reemplazar(idioma === "en" ? (en[texto] ?? texto) : texto, variables),
     [idioma],
   )
 
-  const valor = useMemo(() => ({ idioma, cambiarIdioma, t }), [idioma, cambiarIdioma, t])
-  return <IdiomaContext.Provider value={valor}>{children}</IdiomaContext.Provider>
+  const valor = useMemo(
+    () => ({ idioma, cambiarIdioma, t }),
+    [idioma, cambiarIdioma, t],
+  )
+  return (
+    <IdiomaContext.Provider value={valor}>{children}</IdiomaContext.Provider>
+  )
 }

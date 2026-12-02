@@ -22,12 +22,16 @@ export const recursoApi = {
     clienteHttp.get<RespuestaLista<T>>(`${ruta}${consulta(parametros)}`),
   opciones: <T>(ruta: string, parametros: ParametrosLista = {}) =>
     clienteHttp.get<T[]>(`${ruta}${consulta(parametros)}`),
-  crear: <T>(ruta: string, cuerpo: unknown) => clienteHttp.post<T>(ruta, cuerpo),
+  crear: <T>(ruta: string, cuerpo: unknown) =>
+    clienteHttp.post<T>(ruta, cuerpo),
   actualizar: <T>(ruta: string, id: number | string, cuerpo: unknown) =>
     clienteHttp.put<T>(`${ruta}/${encodeURIComponent(String(id))}`, cuerpo),
   cambiarEstado: <T>(ruta: string, id: number | string, idEstado: number) =>
-    clienteHttp.patch<T>(`${ruta}/${encodeURIComponent(String(id))}/estado`, { idEstado }),
-  eliminar: (ruta: string, id: number | string) => clienteHttp.delete<void>(`${ruta}/${encodeURIComponent(String(id))}`),
+    clienteHttp.patch<T>(`${ruta}/${encodeURIComponent(String(id))}/estado`, {
+      idEstado,
+    }),
+  eliminar: (ruta: string, id: number | string) =>
+    clienteHttp.delete<void>(`${ruta}/${encodeURIComponent(String(id))}`),
   // Foto a Vercel Blob: devuelve la URL pública
   subirImagen: (archivo: File) => {
     const datos = new FormData()
@@ -42,7 +46,10 @@ export function mensajeError(error: unknown): string {
   if (error instanceof TypeError) {
     return "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo."
   }
-  return (error as ErrorApi | undefined)?.mensaje ?? "No fue posible completar la operación."
+  return (
+    (error as ErrorApi | undefined)?.mensaje ??
+    "No fue posible completar la operación."
+  )
 }
 
 interface DetalleValidacion {
@@ -77,7 +84,9 @@ const traducir = ({ type, msg, ctx }: DetalleValidacion) => {
       return "Escribe una fecha válida."
     case "value_error":
       // Las reglas del backend llegan como "Value error, <mensaje en español>"
-      return msg?.includes("email") ? "Escribe un correo válido." : (msg?.replace(/^Value error,\s*/, "") ?? "Valor no válido.")
+      return msg?.includes("email")
+        ? "Escribe un correo válido."
+        : (msg?.replace(/^Value error,\s*/, "") ?? "Valor no válido.")
     default:
       return msg ?? "Valor no válido."
   }

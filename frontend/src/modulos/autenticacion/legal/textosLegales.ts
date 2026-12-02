@@ -26,7 +26,7 @@ export const TERMINOS: SeccionLegal[] = [
   {
     titulo: "2. Uso de la cuenta",
     parrafos: [
-      "Tu usuario es tu número de documento. La contraseña es personal: no la compartas. Si crees que alguien más la conoce, cámbiala con \"¿Olvidaste tu contraseña?\".",
+      'Tu usuario es tu número de documento. La contraseña es personal: no la compartas. Si crees que alguien más la conoce, cámbiala con "¿Olvidaste tu contraseña?".',
       "Solo puedes usar la plataforma para lo que corresponde a tu rol (administración, instructor, estudiante o acudiente).",
     ],
   },

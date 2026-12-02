@@ -17,13 +17,22 @@ const BASE = "/portal-estudiante"
 
 export const portalEstudianteServicio = {
   perfil: () => clienteHttp.get<PerfilDto>(`${BASE}/perfil`),
-  clases: async () => clasesAModelo(await clienteHttp.get<ClasesDto>(`${BASE}/clases`)),
-  finanzas: async () => finanzasAModelo(await clienteHttp.get<FinanzasDto>(`${BASE}/finanzas`)),
-  talleres: async () => talleresAModelo(await clienteHttp.get<TalleresDto>(`${BASE}/talleres`)),
+  clases: async () =>
+    clasesAModelo(await clienteHttp.get<ClasesDto>(`${BASE}/clases`)),
+  finanzas: async () =>
+    finanzasAModelo(await clienteHttp.get<FinanzasDto>(`${BASE}/finanzas`)),
+  talleres: async () =>
+    talleresAModelo(await clienteHttp.get<TalleresDto>(`${BASE}/talleres`)),
   convocatorias: async () =>
-    convocatoriasAModelo(await clienteHttp.get<ConvocatoriasDto>(`${BASE}/convocatorias`)),
+    convocatoriasAModelo(
+      await clienteHttp.get<ConvocatoriasDto>(`${BASE}/convocatorias`),
+    ),
   noticias: async () =>
-    (await clienteHttp.get<NoticiaPublicaDto[]>("/noticias/publicas?limite=12")).map(noticiaAModelo),
+    (
+      await clienteHttp.get<NoticiaPublicaDto[]>("/noticias/publicas?limite=12")
+    ).map(noticiaAModelo),
   postularse: (idConvocatoria: number) =>
-    clienteHttp.post<unknown>(`${BASE}/convocatorias/${idConvocatoria}/postulacion`),
+    clienteHttp.post<unknown>(
+      `${BASE}/convocatorias/${idConvocatoria}/postulacion`,
+    ),
 }

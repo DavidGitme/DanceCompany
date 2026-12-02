@@ -1,58 +1,90 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
-import { ModuleConfig } from '@/app/admin/tipos';
+import { ModuleConfig } from "@/app/admin/tipos"
 
 interface DetailWidgetProps {
-  open: boolean;
-  config: ModuleConfig;
-  row: any | null;
+  open: boolean
+  config: ModuleConfig
+  row: any | null
   // Se conservan por compatibilidad: la ficha ya no muestra acciones de modificación
-  onEdit?: () => void;
-  onClose: () => void;
-  onDelete?: () => void;
-  extraContent?: React.ReactNode;
+  onEdit?: () => void
+  onClose: () => void
+  onDelete?: () => void
+  extraContent?: React.ReactNode
 }
 
 const CloseIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="w-5 h-5">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    className="w-5 h-5"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M6 18L18 6M6 6l12 12"
+    />
   </svg>
-);
+)
 
 function Initials({ name }: { name: string }) {
-  const parts = name?.split(' ') ?? ['?'];
-  const initials = parts.slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const parts = name?.split(" ") ?? ["?"]
+  const initials = parts
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
   return (
     <div className="w-16 h-16 rounded-[20px] bg-purple-700/25 border border-purple-700/40 flex items-center justify-center flex-shrink-0">
       <span className="font-display text-2xl text-accent">{initials}</span>
     </div>
-  );
+  )
 }
 
-export default function DetailWidget({ open, config, row, onClose, extraContent }: DetailWidgetProps) {
-  if (!row) return null;
+export default function DetailWidget({
+  open,
+  config,
+  row,
+  onClose,
+  extraContent,
+}: DetailWidgetProps) {
+  if (!row) return null
 
-  const title = config.detailTitle?.(row) ?? String(row[config.columns[0]?.key] ?? '');
-  const subtitle = config.detailSubtitle?.(row) ?? config.title;
-  const fields = config.detailFields ?? config.columns.map(c => ({ key: c.key, label: c.label, render: c.render, wide: false }));
+  const title =
+    config.detailTitle?.(row) ?? String(row[config.columns[0]?.key] ?? "")
+  const subtitle = config.detailSubtitle?.(row) ?? config.title
+  const fields =
+    config.detailFields ??
+    config.columns.map((c) => ({
+      key: c.key,
+      label: c.label,
+      render: c.render,
+      wide: false,
+    }))
 
   return (
     <>
       {/* Backdrop */}
       <div
         className={[
-          'fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300',
-          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-        ].join(' ')}
+          "fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300",
+          open
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none",
+        ].join(" ")}
         onClick={onClose}
       />
 
       {/* Card */}
       <div
         className={[
-          'fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300',
-          'w-full max-w-md',
-          open ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none',
-        ].join(' ')}
+          "fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-300",
+          "w-full max-w-md",
+          open
+            ? "opacity-100 scale-100"
+            : "opacity-0 scale-95 pointer-events-none",
+        ].join(" ")}
       >
         <div className="rounded-[20px] bg-surface border border-border overflow-hidden shadow-2xl shadow-black/60">
           {/* Header */}
@@ -69,8 +101,12 @@ export default function DetailWidget({ open, config, row, onClose, extraContent 
             <div className="flex items-center gap-4">
               <Initials name={title} />
               <div className="min-w-0">
-                <h2 className="font-display text-2xl text-text leading-tight truncate">{title}</h2>
-                <p className="font-condensed text-sm uppercase tracking-wider text-accent mt-0.5">{subtitle}</p>
+                <h2 className="font-display text-2xl text-text leading-tight truncate">
+                  {title}
+                </h2>
+                <p className="font-condensed text-sm uppercase tracking-wider text-accent mt-0.5">
+                  {subtitle}
+                </p>
               </div>
             </div>
           </div>
@@ -78,10 +114,13 @@ export default function DetailWidget({ open, config, row, onClose, extraContent 
           {/* Fields grid */}
           <div className="px-6 py-5 grid grid-cols-2 gap-x-6 gap-y-4 max-h-[40vh] overflow-y-auto">
             {fields.map((field, fieldIndex) => {
-              const val = row[field.key];
-              if (val === undefined || val === null || val === '') return null;
+              const val = row[field.key]
+              if (val === undefined || val === null || val === "") return null
               return (
-                <div key={`${field.key}-${field.label}-${fieldIndex}`} className={field.wide ? 'col-span-2' : ''}>
+                <div
+                  key={`${field.key}-${field.label}-${fieldIndex}`}
+                  className={field.wide ? "col-span-2" : ""}
+                >
                   <div className="font-condensed text-xs uppercase tracking-wider text-text-muted mb-1">
                     {field.label}
                   </div>
@@ -89,7 +128,7 @@ export default function DetailWidget({ open, config, row, onClose, extraContent 
                     {field.render ? field.render(val, row) : String(val)}
                   </div>
                 </div>
-              );
+              )
             })}
           </div>
 
@@ -111,5 +150,5 @@ export default function DetailWidget({ open, config, row, onClose, extraContent 
         </div>
       </div>
     </>
-  );
+  )
 }

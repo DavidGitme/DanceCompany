@@ -81,5 +81,6 @@ export const clienteHttp = {
     solicitar<T>(ruta, { method: "PATCH", body: JSON.stringify(cuerpo) }),
   delete: <T>(ruta: string) => solicitar<T>(ruta, { method: "DELETE" }),
   // Archivos: el navegador arma el multipart (sin Content-Type manual)
-  subir: <T>(ruta: string, datos: FormData) => solicitar<T>(ruta, { method: "POST", body: datos }),
+  subir: <T>(ruta: string, datos: FormData) =>
+    solicitar<T>(ruta, { method: "POST", body: datos }),
 }

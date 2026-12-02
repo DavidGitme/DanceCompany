@@ -93,7 +93,7 @@ export interface TalleresDto {
     monto: string
     metodo: string
   }[]
-  disponibles: { idTaller: number; descripcion: string; valor: string }[]
+  disponibles: { idTaller: number descripcion: string valor: string }[]
 }
 
 export interface ConvocatoriasDto {
@@ -127,7 +127,7 @@ export interface NoticiaPublicaDto {
 
 // ---------- Modelos (lo que usan las páginas) ----------
 export type Perfil = PerfilDto
-export type BloqueHorario = { dia: string; inicio: string; fin: string }
+export type BloqueHorario = { dia: string inicio: string fin: string }
 
 export interface Clase {
   idMatricula: number
@@ -147,7 +147,14 @@ export interface Finanzas {
   totalPagado: number
   mensualidadesPendientes: number
   proximoVencimiento: string | null
-  matriculas: { id: number; grupo: string; valor: number; pagado: number; saldo: number; estado: string }[]
+  matriculas: {
+    id: number
+    grupo: string
+    valor: number
+    pagado: number
+    saldo: number
+    estado: string
+  }[]
   mensualidades: {
     id: number
     grupo: string
@@ -158,12 +165,25 @@ export interface Finanzas {
     saldo: number
     estado: string
   }[]
-  pagos: { id: number; concepto: string; monto: number; fecha: string; metodo: string; pagador: string }[]
+  pagos: {
+    id: number
+    concepto: string
+    monto: number
+    fecha: string
+    metodo: string
+    pagador: string
+  }[]
 }
 
 export interface Talleres {
-  inscritos: { id: number; taller: string; fecha: string; monto: number; metodo: string }[]
-  disponibles: { id: number; descripcion: string; valor: number }[]
+  inscritos: {
+    id: number
+    taller: string
+    fecha: string
+    monto: number
+    metodo: string
+  }[]
+  disponibles: { id: number descripcion: string valor: number }[]
 }
 
 export interface Convocatorias {
@@ -176,7 +196,13 @@ export interface Convocatorias {
     fechaFin: string | null
     yaPostulado: boolean
   }[]
-  postulaciones: { id: number; convocatoria: string; vigencia: string; estado: string; beneficio: string | null }[]
+  postulaciones: {
+    id: number
+    convocatoria: string
+    vigencia: string
+    estado: string
+    beneficio: string | null
+  }[]
 }
 
 export interface Noticia {
@@ -190,7 +216,10 @@ export interface Noticia {
 
 const dinero = (valor: string | number | null | undefined) => Number(valor ?? 0)
 
-export const clasesAModelo = (dto: ClasesDto): { vigentes: Clase[]; historial: Clase[] } => {
+export const clasesAModelo = (dto: ClasesDto): {
+  vigentes: Clase[]
+  historial: Clase[]
+} => {
   const clase = (c: ClaseDto): Clase => ({
     idMatricula: c.idMatricula,
     grupo: c.grupo,
@@ -201,9 +230,16 @@ export const clasesAModelo = (dto: ClasesDto): { vigentes: Clase[]; historial: C
     aula: c.idAula,
     fechaMatricula: c.fecha_matricula,
     estado: c.estado,
-    horarios: c.horarios.map((h) => ({ dia: h.dia_semana, inicio: h.hora_inicio, fin: h.hora_fin })),
+    horarios: c.horarios.map((h) => ({
+      dia: h.dia_semana,
+      inicio: h.hora_inicio,
+      fin: h.hora_fin,
+    })),
   })
-  return { vigentes: dto.vigentes.map(clase), historial: dto.historial.map(clase) }
+  return {
+    vigentes: dto.vigentes.map(clase),
+    historial: dto.historial.map(clase),
+  }
 }
 
 export const finanzasAModelo = (dto: FinanzasDto): Finanzas => ({
@@ -247,7 +283,11 @@ export const talleresAModelo = (dto: TalleresDto): Talleres => ({
     monto: dinero(i.monto),
     metodo: i.metodo,
   })),
-  disponibles: dto.disponibles.map((t) => ({ id: t.idTaller, descripcion: t.descripcion, valor: dinero(t.valor) })),
+  disponibles: dto.disponibles.map((t) => ({
+    id: t.idTaller,
+    descripcion: t.descripcion,
+    valor: dinero(t.valor),
+  })),
 })
 
 export const convocatoriasAModelo = (dto: ConvocatoriasDto): Convocatorias => ({

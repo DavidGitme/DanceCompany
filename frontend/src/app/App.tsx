@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Analytics } from "@vercel/analytics/react"
 import Navbar from "@/modulos/landing/componentes/Navbar"
 import Hero from "@/modulos/landing/componentes/Hero"
 import ValueProposition from "@/modulos/landing/componentes/Nosotros"
@@ -29,11 +30,15 @@ import { useTema } from "@/nucleo/tema/TemaContext"
 
 // Enlace del correo: /restablecer?token=...
 const tokenDelEnlace = () =>
-  window.location.pathname === "/restablecer" ? new URLSearchParams(window.location.search).get("token") : null
+  window.location.pathname === "/restablecer"
+    ? new URLSearchParams(window.location.search).get("token")
+    : null
 
 // Enlace del correo de preinscripción: /confirmar-preinscripcion?token=...
 const tokenPreinscripcion = () =>
-  window.location.pathname === "/confirmar-preinscripcion" ? new URLSearchParams(window.location.search).get("token") : null
+  window.location.pathname === "/confirmar-preinscripcion"
+    ? new URLSearchParams(window.location.search).get("token")
+    : null
 
 // Tras iniciar sesión, cada rol entra directo a su dashboard:
 // instructor -> portal del instructor; estudiante y administración -> "admin"
@@ -45,14 +50,24 @@ function destinoSegunRol(usuario: UsuarioSesion): RutaAplicacion {
 }
 
 // Cuenta válida pero sin una vista asignada (por ahora, el rol Acudiente)
-function SinVistaAsignada({ nombre, onSalir }: { nombre: string; onSalir: () => void }) {
+function SinVistaAsignada({
+  nombre,
+  onSalir,
+}: {
+  nombre: string
+  onSalir: () => void
+}) {
   const { t } = useIdioma()
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
-        <h1 className="font-display text-3xl uppercase text-text">{t("Hola, {nombre}", { nombre })}</h1>
+        <h1 className="font-display text-3xl uppercase text-text">
+          {t("Hola, {nombre}", { nombre })}
+        </h1>
         <p className="mt-3 font-body text-sm text-text-soft">
-          {t("Tu cuenta está activa, pero todavía no tiene una vista asignada. Pide a la administración de la academia que revise tus roles.")}
+          {t(
+            "Tu cuenta está activa, pero todavía no tiene una vista asignada. Pide a la administración de la academia que revise tus roles.",
+          )}
         </p>
         <Button size="md" className="mt-6" onClick={onSalir}>
           {t("Cerrar sesión")}
@@ -95,6 +110,7 @@ export default function App() {
             setPage("home")
           }}
         />
+        <Analytics />
       </div>
     )
   }
@@ -110,6 +126,7 @@ export default function App() {
             setPage("login")
           }}
         />
+        <Analytics />
       </div>
     )
   }
@@ -118,7 +135,12 @@ export default function App() {
   if (usuario?.terminosPendientes && page !== "home" && page !== "login") {
     return (
       <div className={rootClass}>
-        <AceptarTerminos nombre={usuario.nombre} onAceptado={marcarTerminosAceptados} onSalir={salir} />
+        <AceptarTerminos
+          nombre={usuario.nombre}
+          onAceptado={marcarTerminosAceptados}
+          onSalir={salir}
+        />
+        <Analytics />
       </div>
     )
   }
@@ -128,6 +150,7 @@ export default function App() {
       <div className={rootClass}>
         {loginConRedireccion}
         <AvisoCookies />
+        <Analytics />
       </div>
     )
   }
@@ -138,6 +161,7 @@ export default function App() {
         <RutaProtegida alNoAutorizado={loginConRedireccion}>
           <PortalInstructor onSalir={salir} />
         </RutaProtegida>
+        <Analytics />
       </div>
     )
   }
@@ -147,6 +171,7 @@ export default function App() {
     return (
       <div className={rootClass}>
         <PortalEstudiante nombre={usuario.nombre} onSalir={salir} />
+        <Analytics />
       </div>
     )
   }
@@ -166,6 +191,7 @@ export default function App() {
         >
           <AdminPanel onExit={salir} />
         </RutaProtegida>
+        <Analytics />
       </div>
     )
   }
@@ -198,12 +224,17 @@ export default function App() {
       <div className="fixed bottom-6 right-6 z-40 lg:hidden">
         <Button
           size="md"
-          onClick={() => document.querySelector("#preinscripcion")?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() =>
+            document
+              .querySelector("#preinscripcion")
+              ?.scrollIntoView({ behavior: "smooth" })
+          }
           className="shadow-2xl shadow-purple-700/40"
         >
           {t("Inscríbete")}
         </Button>
       </div>
+      <Analytics />
     </div>
   )
 }

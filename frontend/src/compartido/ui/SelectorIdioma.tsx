@@ -1,13 +1,17 @@
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 import type { Idioma } from "@/nucleo/i18n/IdiomaContext"
 
-const OPCIONES: { valor: Idioma; etiqueta: string; nombre: string }[] = [
+const OPCIONES: { valor: Idioma etiqueta: string nombre: string }[] = [
   { valor: "es", etiqueta: "ES", nombre: "Español" },
   { valor: "en", etiqueta: "EN", nombre: "English" },
 ]
 
 /** Selector de idioma ES | EN. Hereda el color del texto que lo rodea. */
-export default function SelectorIdioma({ className = "" }: { className?: string }) {
+export default function SelectorIdioma({
+  className = "",
+}: {
+  className?: string
+}) {
   const { idioma, cambiarIdioma, t } = useIdioma()
   return (
     <div
@@ -28,7 +32,9 @@ export default function SelectorIdioma({ className = "" }: { className?: string 
             onClick={() => cambiarIdioma(o.valor)}
             className={[
               "h-full rounded-full px-2.5 transition-colors duration-200",
-              activo ? "bg-purple-700 text-white" : "opacity-70 hover:opacity-100",
+              activo
+                ? "bg-purple-700 text-white"
+                : "opacity-70 hover:opacity-100",
             ].join(" ")}
           >
             {o.etiqueta}

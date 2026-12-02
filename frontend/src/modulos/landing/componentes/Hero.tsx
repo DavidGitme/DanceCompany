@@ -1,5 +1,5 @@
-import HeroClaro from './HeroClaro';
-import HeroOscuro from './HeroOscuro';
+import HeroClaro from "./HeroClaro"
+import HeroOscuro from "./HeroOscuro"
 
 /** Portada: el modo oscuro conserva su diseño original; el modo claro tiene su propio diseño. */
 export default function Hero() {
@@ -12,5 +12,5 @@ export default function Hero() {
         <HeroOscuro />
       </div>
     </section>
-  );
+  )
 }

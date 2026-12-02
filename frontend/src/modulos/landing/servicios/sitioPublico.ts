@@ -2,10 +2,31 @@ import { clienteHttp } from "@/nucleo/http/clienteHttp"
 
 // Rutas sin sesión del sitio público (backend/app/presentacion/rutas/publico.py)
 
-export interface PlanPublico { idPlan: number; nombre: string; meses: number; valor: string; descripcion: string | null }
-export interface SedePublica { idSede: number; nombre: string; direccion: string | null; horaApertura: string | null; horaCierre: string | null }
-export interface FranjaOcupada { horaInicio: string; horaFin: string; motivo: string }
-export interface AulaDisponible { idAula: number; nombre: string; capacidad: number; ocupado: FranjaOcupada[] }
+export interface PlanPublico {
+  idPlan: number
+  nombre: string
+  meses: number
+  valor: string
+  descripcion: string | null
+}
+export interface SedePublica {
+  idSede: number
+  nombre: string
+  direccion: string | null
+  horaApertura: string | null
+  horaCierre: string | null
+}
+export interface FranjaOcupada {
+  horaInicio: string
+  horaFin: string
+  motivo: string
+}
+export interface AulaDisponible {
+  idAula: number
+  nombre: string
+  capacidad: number
+  ocupado: FranjaOcupada[]
+}
 export interface Disponibilidad {
   idSede: number
   sede: string
@@ -60,17 +81,31 @@ export interface PreinscripcionCreada {
 export const sitioPublico = {
   planes: () => clienteHttp.get<PlanPublico[]>("/publico/planes"),
   sedes: () => clienteHttp.get<SedePublica[]>("/publico/sedes"),
-  estilos: () => clienteHttp.get<{ idEstilo: number; nombre: string }[]>("/publico/estilos"),
-  tiposDocumento: () => clienteHttp.get<{ id: number; nombre: string }[]>("/publico/tipos-documento"),
+  estilos: () =>
+    clienteHttp.get<{ idEstilo: number nombre: string }[]>("/publico/estilos"),
+  tiposDocumento: () =>
+    clienteHttp.get<{ id: number nombre: string }[]>(
+      "/publico/tipos-documento",
+    ),
   disponibilidad: (sede: number, fecha: string) =>
-    clienteHttp.get<Disponibilidad>(`/publico/disponibilidad?sede=${sede}&fecha=${fecha}`),
+    clienteHttp.get<Disponibilidad>(
+      `/publico/disponibilidad?sede=${sede}&fecha=${fecha}`,
+    ),
   solicitarEspacio: (cuerpo: unknown) =>
-    clienteHttp.post<{ idSolicitud: number; estado: string; correoEnviado: boolean }>("/publico/solicitudes-espacio", cuerpo),
-  estadoPreinscripcion: () => clienteHttp.get<EstadoPreinscripcion>("/publico/preinscripcion"),
+    clienteHttp.post<{
+      idSolicitud: number
+      estado: string
+      correoEnviado: boolean
+    }>("/publico/solicitudes-espacio", cuerpo),
+  estadoPreinscripcion: () =>
+    clienteHttp.get<EstadoPreinscripcion>("/publico/preinscripcion"),
   preinscribir: (cuerpo: unknown) =>
     clienteHttp.post<PreinscripcionCreada>("/publico/preinscripciones", cuerpo),
   confirmarPreinscripcion: (token: string) =>
-    clienteHttp.post<{ mensaje: string }>("/publico/preinscripciones/confirmar", { token }),
+    clienteHttp.post<{ mensaje: string }>(
+      "/publico/preinscripciones/confirmar",
+      { token },
+    ),
 }
 
 // Minutos desde medianoche ("18:30" -> 1110) y de vuelta
@@ -83,7 +118,16 @@ export const aHora = (minutos: number) =>
 
 // "2027-01-10T18:00:00" → "10 de enero, 6:00 p. m."
 export const fechaHoraLegible = (iso: string) =>
-  new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
+  new Date(iso).toLocaleString("es-CO", {
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  })
 
 export const pesosCop = (valor: number | string) =>
-  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Number(valor))
+  new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 0,
+  }).format(Number(valor))

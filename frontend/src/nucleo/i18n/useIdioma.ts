@@ -6,7 +6,11 @@ const respaldo: ContextoIdioma = {
   idioma: "es",
   cambiarIdioma: () => undefined,
   t: (texto, variables) =>
-    variables ? texto.replace(/\{(\w+)\}/g, (_, c: string) => String(variables[c] ?? `{${c}}`)) : texto,
+    variables
+      ? texto.replace(/\{(\w+)\}/g, (_, c: string) =>
+          String(variables[c] ?? `{${c}}`),
+        )
+      : texto,
 }
 
 export function useIdioma(): ContextoIdioma {

@@ -21,11 +21,7 @@ import {
   type GrupoInstructor,
 } from "@/modulos/instructores"
 
-type VistaInstructor =
-  | "inicio"
-  | "grupos"
-  | "estudiantes"
-  | "perfil"
+type VistaInstructor = "inicio" | "grupos" | "estudiantes" | "perfil"
 
 interface PortalInstructorProps {
   onSalir: () => void
@@ -52,7 +48,8 @@ const DatosPortalContext = createContext<DatosPortalInstructor | null>(null)
 
 function useDatosPortal() {
   const datos = useContext(DatosPortalContext)
-  if (!datos) throw new Error("useDatosPortal debe usarse dentro de PortalInstructor")
+  if (!datos)
+    throw new Error("useDatosPortal debe usarse dentro de PortalInstructor")
   return datos
 }
 
@@ -201,7 +198,9 @@ function ContenidoPortal({ onSalir }: PortalInstructorProps) {
               <p className="truncate text-sm font-semibold text-text">
                 {instructor.nombre}
               </p>
-              <p className="truncate text-xs text-text-muted">{tr("Instructor")}</p>
+              <p className="truncate text-xs text-text-muted">
+                {tr("Instructor")}
+              </p>
             </div>
           </div>
           <button
@@ -229,7 +228,9 @@ function ContenidoPortal({ onSalir }: PortalInstructorProps) {
                 {tr("Panel de instructor")}
               </p>
               <p className="hidden text-sm text-text-muted sm:block">
-                {new Intl.DateTimeFormat(tr("es-CO"), { dateStyle: "full" }).format(new Date())}
+                {new Intl.DateTimeFormat(tr("es-CO"), {
+                  dateStyle: "full",
+                }).format(new Date())}
               </p>
             </div>
           </div>
@@ -353,7 +354,9 @@ function InicioInstructor({ onVerGrupos }: { onVerGrupos: () => void }) {
               {tr("Grupos asignados")}
             </h2>
             <p className="mt-1 text-sm text-text-muted">
-              {tr("Consulta los días, horarios, sedes y estudiantes de cada grupo.")}
+              {tr(
+                "Consulta los días, horarios, sedes y estudiantes de cada grupo.",
+              )}
             </p>
           </div>
           <Button size="sm" onClick={onVerGrupos}>
@@ -490,10 +493,7 @@ function GruposInstructor({
                     icono="ubicacion"
                     texto={`${grupo.sede} · ${grupo.aula}`}
                   />
-                  <DatoCompacto
-                    icono="calendario"
-                    texto={grupo.dias}
-                  />
+                  <DatoCompacto icono="calendario" texto={grupo.dias} />
                   <DatoCompacto icono="reloj" texto={grupo.horario} />
                   <DatoCompacto
                     icono="usuarios"
@@ -537,10 +537,8 @@ function GruposInstructor({
 }
 
 function EstudiantesInstructor() {
-  const {
-    grupos: gruposInstructor,
-    estudiantes: estudiantesInstructor,
-  } = useDatosPortal()
+  const { grupos: gruposInstructor, estudiantes: estudiantesInstructor } =
+    useDatosPortal()
   const [busqueda, setBusqueda] = useState("")
   const [grupo, setGrupo] = useState("")
   const [estado, setEstado] = useState("")
@@ -630,7 +628,7 @@ function EstudiantesInstructor() {
               </tr>
             </thead>
             <tbody>
-             {paginacionEstudiantes.visibles.map((estudiante) => {
+              {paginacionEstudiantes.visibles.map((estudiante) => {
                 const grupoEstudiante = gruposInstructor.find(
                   (item) => item.idGrupo === estudiante.idGrupo,
                 )!
@@ -680,14 +678,14 @@ function EstudiantesInstructor() {
             descripcion="No existen resultados para los filtros seleccionados."
           />
         )}
-       <Paginacion
-      pagina={paginacionEstudiantes.pagina}
-      totalPaginas={paginacionEstudiantes.totalPaginas}
-      total={paginacionEstudiantes.total}
-      tamano={paginacionEstudiantes.tamano}
-      onPagina={paginacionEstudiantes.setPagina}
-      onTamano={paginacionEstudiantes.setTamano}
-      />
+        <Paginacion
+          pagina={paginacionEstudiantes.pagina}
+          totalPaginas={paginacionEstudiantes.totalPaginas}
+          total={paginacionEstudiantes.total}
+          tamano={paginacionEstudiantes.tamano}
+          onPagina={paginacionEstudiantes.setPagina}
+          onTamano={paginacionEstudiantes.setTamano}
+        />
       </div>
 
       {detalle && (
@@ -730,15 +728,25 @@ function DetalleGrupo({
             <p className="font-condensed text-xs uppercase tracking-widest text-accent">
               {tr("Detalle de grupo")}
             </p>
-            <h1 className="mt-1 font-display text-4xl uppercase">{grupo.nombre}</h1>
+            <h1 className="mt-1 font-display text-4xl uppercase">
+              {grupo.nombre}
+            </h1>
             <p className="mt-2 text-sm text-text-muted">
               {grupo.estilo} · Nivel {grupo.nivel}
             </p>
           </div>
         </div>
         <div className="grid gap-4 border-t border-border p-6 sm:grid-cols-2 lg:grid-cols-4">
-          <DatoIcono icono="perfil" etiqueta="Instructor" valor={instructor.nombre} />
-          <DatoIcono icono="ubicacion" etiqueta="Ubicación" valor={`${grupo.sede} · ${grupo.aula}`} />
+          <DatoIcono
+            icono="perfil"
+            etiqueta="Instructor"
+            valor={instructor.nombre}
+          />
+          <DatoIcono
+            icono="ubicacion"
+            etiqueta="Ubicación"
+            valor={`${grupo.sede} · ${grupo.aula}`}
+          />
           <DatoIcono icono="calendario" etiqueta="Días" valor={grupo.dias} />
           <DatoIcono icono="reloj" etiqueta="Horario" valor={grupo.horario} />
         </div>
@@ -746,12 +754,17 @@ function DetalleGrupo({
       <section className={`${superficie} overflow-hidden`}>
         <div className="flex items-center justify-between border-b border-border p-5">
           <div>
-            <h2 className="font-display text-2xl uppercase">{tr("Estudiantes del grupo")}</h2>
+            <h2 className="font-display text-2xl uppercase">
+              {tr("Estudiantes del grupo")}
+            </h2>
             <p className="mt-1 text-sm text-text-muted">
               {estudiantes.length} estudiantes asignados
             </p>
           </div>
-          <IconoInstructor nombre="estudiantes" className="h-6 w-6 text-accent" />
+          <IconoInstructor
+            nombre="estudiantes"
+            className="h-6 w-6 text-accent"
+          />
         </div>
         <div className="divide-y divide-border">
           {paginacion.visibles.map((estudiante) => (
@@ -762,20 +775,22 @@ function DetalleGrupo({
               <Avatar nombre={estudiante.nombre} pequeno />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-text">{estudiante.nombre}</p>
-                <p className="text-xs text-text-muted">{estudiante.documento}</p>
+                <p className="text-xs text-text-muted">
+                  {estudiante.documento}
+                </p>
               </div>
               <StatusBadge status={estudiante.estado} />
             </div>
           ))}
         </div>
         <Paginacion
-  pagina={paginacion.pagina}
-  totalPaginas={paginacion.totalPaginas}
-  total={paginacion.total}
-  tamano={paginacion.tamano}
-  onPagina={paginacion.setPagina}
-  onTamano={paginacion.setTamano}
-/>
+          pagina={paginacion.pagina}
+          totalPaginas={paginacion.totalPaginas}
+          total={paginacion.total}
+          tamano={paginacion.tamano}
+          onPagina={paginacion.setPagina}
+          onTamano={paginacion.setTamano}
+        />
       </section>
     </div>
   )
@@ -786,8 +801,10 @@ const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const TELEFONO_VALIDO = /^[0-9+()\s-]{0,20}$/
 
 function errorClave(clave: string) {
-  if (clave.length < 8 || clave.length > 128) return tr("La contraseña debe tener entre 8 y 128 caracteres.")
-  if (!/[a-zA-ZÀ-ÿ]/.test(clave) || !/[0-9]/.test(clave)) return tr("La contraseña debe tener al menos una letra y un número.")
+  if (clave.length < 8 || clave.length > 128)
+    return tr("La contraseña debe tener entre 8 y 128 caracteres.")
+  if (!/[a-zA-ZÀ-ÿ]/.test(clave) || !/[0-9]/.test(clave))
+    return tr("La contraseña debe tener al menos una letra y un número.")
   return ""
 }
 
@@ -805,10 +822,21 @@ function PerfilInstructor() {
   const [mensaje, setMensaje] = useState("")
   const [cambiarClave, setCambiarClave] = useState(false)
 
-  const hayCambios = correo.trim() !== perfil.correo || telefono.trim() !== perfil.telefono
-  const errorCorreo = correo.trim() && !CORREO_VALIDO.test(correo.trim()) ? tr("Escribe un correo válido.") : ""
-  const errorTelefono = !TELEFONO_VALIDO.test(telefono.trim()) ? tr("El teléfono solo puede tener números, espacios y los signos + ( ) -.") : ""
-  const puedeGuardar = hayCambios && !!correo.trim() && !errorCorreo && !errorTelefono && !guardando
+  const hayCambios =
+    correo.trim() !== perfil.correo || telefono.trim() !== perfil.telefono
+  const errorCorreo =
+    correo.trim() && !CORREO_VALIDO.test(correo.trim())
+      ? tr("Escribe un correo válido.")
+      : ""
+  const errorTelefono = !TELEFONO_VALIDO.test(telefono.trim())
+    ? tr("El teléfono solo puede tener números, espacios y los signos + ( ) -.")
+    : ""
+  const puedeGuardar =
+    hayCambios &&
+    !!correo.trim() &&
+    !errorCorreo &&
+    !errorTelefono &&
+    !guardando
 
   const avisar = (texto: string) => {
     setMensaje(texto)
@@ -827,13 +855,19 @@ function PerfilInstructor() {
     setGuardando(true)
     setError("")
     try {
-      const actualizado = await portalInstructorServicio.actualizarContacto(correo.trim(), telefono.trim())
+      const actualizado = await portalInstructorServicio.actualizarContacto(
+        correo.trim(),
+        telefono.trim(),
+      )
       setPerfil(actualizado)
       setCorreo(actualizado.correo)
       setTelefono(actualizado.telefono)
       avisar(tr("Tu información se actualizó correctamente."))
     } catch (causa) {
-      setError((causa as { mensaje?: string })?.mensaje ?? tr("No fue posible guardar los cambios."))
+      setError(
+        (causa as { mensaje?: string })?.mensaje ??
+          tr("No fue posible guardar los cambios."),
+      )
     } finally {
       setGuardando(false)
     }
@@ -848,10 +882,18 @@ function PerfilInstructor() {
       />
       {mensaje && <MensajeExito texto={mensaje} />}
 
-      <form onSubmit={guardar} className={`${superficie} overflow-hidden`} noValidate>
+      <form
+        onSubmit={guardar}
+        className={`${superficie} overflow-hidden`}
+        noValidate
+      >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
-          <h2 className="font-display text-xl uppercase">{tr("Edita tu perfil")}</h2>
-          <span className="font-condensed text-xs uppercase tracking-wider text-text-muted">{tr("Instructor")}</span>
+          <h2 className="font-display text-xl uppercase">
+            {tr("Edita tu perfil")}
+          </h2>
+          <span className="font-condensed text-xs uppercase tracking-wider text-text-muted">
+            {tr("Instructor")}
+          </span>
         </header>
 
         <div className="flex flex-col gap-8 px-6 py-6 md:flex-row">
@@ -865,8 +907,15 @@ function PerfilInstructor() {
               tipo="email"
               valor={correo}
               onChange={setCorreo}
-              error={errorCorreo || (!correo.trim() && hayCambios ? tr("El correo es obligatorio.") : "")}
-              ayuda={tr("Lo usamos para enviarte el enlace si olvidas tu contraseña.")}
+              error={
+                errorCorreo ||
+                (!correo.trim() && hayCambios
+                  ? tr("El correo es obligatorio.")
+                  : "")
+              }
+              ayuda={tr(
+                "Lo usamos para enviarte el enlace si olvidas tu contraseña.",
+              )}
             />
             <CampoEditable
               id="perfil-telefono"
@@ -879,10 +928,20 @@ function PerfilInstructor() {
 
             <div className="flex items-center justify-between gap-6 rounded-xl border border-border bg-surface-alt p-4">
               <div>
-                <p className="text-sm font-semibold text-text">{tr("Contraseña")}</p>
-                <p className="mt-0.5 text-sm text-text-muted">{tr("Para cambiarla necesitas escribir la actual.")}</p>
+                <p className="text-sm font-semibold text-text">
+                  {tr("Contraseña")}
+                </p>
+                <p className="mt-0.5 text-sm text-text-muted">
+                  {tr("Para cambiarla necesitas escribir la actual.")}
+                </p>
               </div>
-              <Button type="button" size="sm" variant="outline" className="shrink-0 whitespace-nowrap" onClick={() => setCambiarClave(true)}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="shrink-0 whitespace-nowrap"
+                onClick={() => setCambiarClave(true)}
+              >
                 {tr("Cambiar contraseña")}
               </Button>
             </div>
@@ -891,30 +950,57 @@ function PerfilInstructor() {
           {/* Identidad */}
           <aside className="flex flex-1 flex-col items-center gap-5 text-center">
             <div className="self-stretch text-left">
-              <p className="text-sm font-semibold text-text">{tr("Tu cuenta")}</p>
-              <p className="mt-0.5 text-sm text-text-muted">{tr("Nombre y documento los actualiza la sede.")}</p>
+              <p className="text-sm font-semibold text-text">
+                {tr("Tu cuenta")}
+              </p>
+              <p className="mt-0.5 text-sm text-text-muted">
+                {tr("Nombre y documento los actualiza la sede.")}
+              </p>
             </div>
             <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-purple-900 to-purple-400 font-display text-4xl text-white shadow-xl shadow-purple-700/25">
               {iniciales(perfil.nombre)}
             </div>
             <div>
-              <h3 className="font-display text-2xl uppercase text-text">{perfil.nombre}</h3>
+              <h3 className="font-display text-2xl uppercase text-text">
+                {perfil.nombre}
+              </h3>
               <p className="mt-1 text-sm text-accent">{tr("Instructor")}</p>
-              {perfil.especialidad && <p className="mt-3 text-sm text-text-muted">{perfil.especialidad}</p>}
+              {perfil.especialidad && (
+                <p className="mt-3 text-sm text-text-muted">
+                  {perfil.especialidad}
+                </p>
+              )}
             </div>
             <div className="flex w-full items-center justify-between rounded-xl border border-border bg-surface-alt px-4 py-3">
-              <span className="text-sm text-text-soft">{tr("Acceso habilitado")}</span>
+              <span className="text-sm text-text-soft">
+                {tr("Acceso habilitado")}
+              </span>
               <StatusBadge status="Activo" />
             </div>
           </aside>
         </div>
 
         <footer className="flex flex-col items-start justify-between gap-4 border-t border-border bg-surface-alt/60 px-6 py-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-text-muted" role={error ? "alert" : undefined}>
-            {error ? <span className="text-red-400">{error}</span> : hayCambios ? tr("Tienes cambios sin guardar.") : tr("Todo está al día.")}
+          <p
+            className="text-sm text-text-muted"
+            role={error ? "alert" : undefined}
+          >
+            {error ? (
+              <span className="text-red-400">{error}</span>
+            ) : hayCambios ? (
+              tr("Tienes cambios sin guardar.")
+            ) : (
+              tr("Todo está al día.")
+            )}
           </p>
           <div className="flex gap-3">
-            <Button type="button" size="sm" variant="ghost" onClick={cancelar} disabled={!hayCambios || guardando}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={cancelar}
+              disabled={!hayCambios || guardando}
+            >
               {tr("Cancelar")}
             </Button>
             <Button type="submit" size="sm" disabled={!puedeGuardar}>
@@ -937,7 +1023,13 @@ function PerfilInstructor() {
   )
 }
 
-function ModalCambiarClave({ onClose, onListo }: { onClose: () => void; onListo: () => void }) {
+function ModalCambiarClave({
+  onClose,
+  onListo,
+}: {
+  onClose: () => void
+  onListo: () => void
+}) {
   const [actual, setActual] = useState("")
   const [nueva, setNueva] = useState("")
   const [confirmar, setConfirmar] = useState("")
@@ -946,8 +1038,10 @@ function ModalCambiarClave({ onClose, onListo }: { onClose: () => void; onListo:
 
   const enviar = async (evento: FormEvent) => {
     evento.preventDefault()
-    const problema =
-      !actual ? tr("Escribe tu contraseña actual.") : errorClave(nueva) || (nueva !== confirmar ? tr("Las contraseñas no coinciden.") : "")
+    const problema = !actual
+      ? tr("Escribe tu contraseña actual.")
+      : errorClave(nueva) ||
+        (nueva !== confirmar ? tr("Las contraseñas no coinciden.") : "")
     if (problema) {
       setError(problema)
       return
@@ -958,7 +1052,10 @@ function ModalCambiarClave({ onClose, onListo }: { onClose: () => void; onListo:
       await portalInstructorServicio.cambiarClave(actual, nueva)
       onListo()
     } catch (causa) {
-      setError((causa as { mensaje?: string })?.mensaje ?? tr("No fue posible cambiar la contraseña."))
+      setError(
+        (causa as { mensaje?: string })?.mensaje ??
+          tr("No fue posible cambiar la contraseña."),
+      )
     } finally {
       setGuardando(false)
     }
@@ -968,12 +1065,32 @@ function ModalCambiarClave({ onClose, onListo }: { onClose: () => void; onListo:
     <Modal titulo={tr("Cambiar contraseña")} onClose={onClose}>
       <form onSubmit={enviar} className="space-y-4" noValidate>
         {[
-          { id: "clave-actual", etiqueta: "Contraseña actual", valor: actual, cambiar: setActual, auto: "current-password" },
-          { id: "clave-nueva", etiqueta: "Nueva contraseña", valor: nueva, cambiar: setNueva, auto: "new-password" },
-          { id: "clave-confirmar", etiqueta: "Confirmar contraseña", valor: confirmar, cambiar: setConfirmar, auto: "new-password" },
+          {
+            id: "clave-actual",
+            etiqueta: "Contraseña actual",
+            valor: actual,
+            cambiar: setActual,
+            auto: "current-password",
+          },
+          {
+            id: "clave-nueva",
+            etiqueta: "Nueva contraseña",
+            valor: nueva,
+            cambiar: setNueva,
+            auto: "new-password",
+          },
+          {
+            id: "clave-confirmar",
+            etiqueta: "Confirmar contraseña",
+            valor: confirmar,
+            cambiar: setConfirmar,
+            auto: "new-password",
+          },
         ].map((c) => (
           <label key={c.id} htmlFor={c.id} className="block">
-            <span className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted">{tr(c.etiqueta)}</span>
+            <span className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted">
+              {tr(c.etiqueta)}
+            </span>
             <input
               id={c.id}
               type="password"
@@ -984,7 +1101,9 @@ function ModalCambiarClave({ onClose, onListo }: { onClose: () => void; onListo:
             />
           </label>
         ))}
-        <p className="text-xs text-text-muted">{tr("Mínimo 8 caracteres, con al menos una letra y un número.")}</p>
+        <p className="text-xs text-text-muted">
+          {tr("Mínimo 8 caracteres, con al menos una letra y un número.")}
+        </p>
         {error && (
           <p role="alert" className="text-sm text-red-400">
             {error}
@@ -1081,7 +1200,9 @@ function DetalleEstudiante({
             ))}
           </div>
           <p className="mt-4 rounded-xl border border-border bg-surface-alt p-3 text-xs leading-relaxed text-text-muted">
-            {tr("Esta información es únicamente de consulta. Los pagos solo pueden ser modificados por el personal administrativo.")}
+            {tr(
+              "Esta información es únicamente de consulta. Los pagos solo pueden ser modificados por el personal administrativo.",
+            )}
           </p>
         </div>
       </aside>
@@ -1134,13 +1255,19 @@ function TarjetaMetrica({
             {etiqueta}
           </p>
           <p
-            className={`mt-3 font-display text-4xl ${alerta ? "text-amber-400" : "text-text"}`}
+            className={`mt-3 font-display text-4xl ${
+              alerta ? "text-amber-400" : "text-text"
+            }`}
           >
             {String(valor).padStart(2, "0")}
           </p>
         </div>
         <span
-          className={`rounded-xl p-3 ${alerta ? "bg-amber-500/10 text-amber-400" : "bg-purple-400/10 text-accent"}`}
+          className={`rounded-xl p-3 ${
+            alerta
+              ? "bg-amber-500/10 text-amber-400"
+              : "bg-purple-400/10 text-accent"
+          }`}
         >
           <IconoInstructor nombre={icono} />
         </span>
@@ -1221,7 +1348,9 @@ function MenuFiltros({
         )}
         <IconoInstructor
           nombre="chevron"
-          className={`h-4 w-4 transition-transform ${abierto ? "rotate-180" : ""}`}
+          className={`h-4 w-4 transition-transform ${
+            abierto ? "rotate-180" : ""
+          }`}
         />
       </button>
       {abierto && (
@@ -1338,7 +1467,7 @@ function DatoCompacto({
   )
 }
 
-function DatoTexto({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+function DatoTexto({ etiqueta, valor }: { etiqueta: string valor: string }) {
   return (
     <div>
       <p className="font-condensed text-xs uppercase tracking-wider text-text-muted">
@@ -1349,11 +1478,15 @@ function DatoTexto({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   )
 }
 
-function CampoLectura({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+function CampoLectura({ etiqueta, valor }: { etiqueta: string valor: string }) {
   return (
     <div>
-      <span className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted">{tr(etiqueta)}</span>
-      <div className="rounded-xl border border-border bg-surface-alt px-4 py-2.5 text-sm text-text-soft">{valor || "—"}</div>
+      <span className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted">
+        {tr(etiqueta)}
+      </span>
+      <div className="rounded-xl border border-border bg-surface-alt px-4 py-2.5 text-sm text-text-soft">
+        {valor || "—"}
+      </div>
     </div>
   )
 }
@@ -1378,7 +1511,10 @@ function CampoEditable({
   const idAyuda = `${id}-ayuda`
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block font-condensed text-xs uppercase tracking-wider text-text-muted"
+      >
         {tr(etiqueta)}
       </label>
       <input
@@ -1391,7 +1527,12 @@ function CampoEditable({
         aria-describedby={error || ayuda ? idAyuda : undefined}
       />
       {(error || ayuda) && (
-        <p id={idAyuda} className={`mt-1.5 text-xs ${error ? "text-red-400" : "text-text-muted"}`}>
+        <p
+          id={idAyuda}
+          className={`mt-1.5 text-xs ${
+            error ? "text-red-400" : "text-text-muted"
+          }`}
+        >
           {error || ayuda}
         </p>
       )}
@@ -1429,7 +1570,9 @@ function EstadoVacio({
 }) {
   return (
     <div
-      className={`${superficie} flex flex-col items-center justify-center px-6 text-center ${compacto ? "border-0 py-12 shadow-none" : "py-20"}`}
+      className={`${superficie} flex flex-col items-center justify-center px-6 text-center ${
+        compacto ? "border-0 py-12 shadow-none" : "py-20"
+      }`}
     >
       <span className="rounded-2xl bg-surface-alt p-4 text-text-muted">
         <IconoInstructor nombre="buscar" className="h-7 w-7" />
