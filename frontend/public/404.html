@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Página no encontrada · F&amp;A Dance Company</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@700&family=Inter:wght@400&display=swap" />
+    <style>
+      /* Colores = tokens de src/estilos/index.css (claro y oscuro) */
+      :root { --page: #f6f3fa; --text: #1d1528; --soft: #5a4d6b; --accent: #5a4577; --on-accent: #f5f1f9; }
+      @media (prefers-color-scheme: dark) {
+        :root { --page: #1a1624; --text: #f4f0f9; --soft: rgba(236, 230, 245, 0.8); --accent: #b4a2d6; --on-accent: #1b1326; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--page); color: var(--text); font-family: Inter, system-ui, sans-serif; padding: 2rem; }
+      main { max-width: 36rem; }
+      .codigo { font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+      h1 { font-family: Anton, sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1; margin: 0.5rem 0 1rem; }
+      p { color: var(--soft); font-size: 1.125rem; line-height: 1.6; }
+      .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+      a { display: inline-block; border-radius: 999px; padding: 0.85rem 1.5rem; font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; min-height: 44px; }
+      .primario { background: var(--accent); color: var(--on-accent); }
+      .secundario { border: 1px solid var(--accent); color: var(--accent); }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="codigo">Error 404</p>
+      <h1>Este paso no está en la coreografía</h1>
+      <p>La página que buscas no existe o cambió de lugar. Vuelve al inicio o mira las sedes y horarios.</p>
+      <div class="acciones">
+        <a class="primario" href="/">Volver al inicio</a>
+        <a class="secundario" href="/#sedes">Ver sedes y horarios</a>
+      </div>
+    </main>
+  </body>
+</html>

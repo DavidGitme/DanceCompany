@@ -1,7 +1,7 @@
 {
-  "description": "Facilitates modular project organization by separating key sections and reusable components for efficient development and easy maintenance.",
+  "language": "es",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,

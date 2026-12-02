@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import CampoTrampa, { esBot } from '@/compartido/ui/CampoTrampa';
 import Button from '@/compartido/ui/Button';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
@@ -156,6 +157,7 @@ export default function RentalForm() {
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
+    if (esBot(e.currentTarget as HTMLFormElement)) return; // honeypot lleno: no se envía
     setIntento(true);
     setErrorServidor(null);
     if (Object.keys(errores).length) {
@@ -268,7 +270,8 @@ export default function RentalForm() {
                 </div>
               )}
 
-              <form onSubmit={enviar} noValidate className="flex flex-col gap-8">
+              <form onSubmit={enviar} noValidate className="relative flex flex-col gap-8">
+                <CampoTrampa />
                 {/* 1. Espacio */}
                 <fieldset className="flex flex-col gap-6">
                   <legend className="mb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent">{t('1. Espacio y horario')}</legend>
@@ -396,6 +399,13 @@ export default function RentalForm() {
                 {errorServidor && (
                   <p role="alert" className="border border-red-500/30 bg-red-500/10 p-3 font-body text-sm text-red-700 dark:text-red-300">{errorServidor}</p>
                 )}
+
+                <p className="font-body text-xs text-text-muted">
+                  {t('Usamos tus datos solo para responder esta solicitud.')}{' '}
+                  <a href="/politica-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+                    {t('Política de datos personales')}
+                  </a>
+                </p>
 
                 <Button type="submit" size="lg" fullWidth disabled={enviando}>
                   {enviando ? t('Enviando…') : t('Enviar solicitud')}

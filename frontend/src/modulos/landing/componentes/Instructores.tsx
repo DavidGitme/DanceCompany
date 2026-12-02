@@ -97,6 +97,10 @@ export default function Instructors() {
                 <img
                   src={inst.img}
                   alt={inst.name}
+                  loading="lazy"
+                  decoding="async"
+                  width={600}
+                  height={800}
                   className={[
                     "absolute inset-0 w-full h-full object-cover object-[center_25%] transition-all duration-700 motion-reduce:transition-none",
                     active ? "scale-100 grayscale-[30%]" : "scale-110 grayscale",
