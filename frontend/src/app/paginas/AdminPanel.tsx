@@ -2,6 +2,7 @@ import { tr } from "@/nucleo/i18n/IdiomaContext"
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react"
 import Sidebar from "@/app/admin/Sidebar"
 import SelectorIdioma from "@/compartido/ui/SelectorIdioma"
+import ThemeToggle from "@/compartido/ui/ThemeToggle"
 import Dashboard from "@/app/admin/Dashboard"
 import AvisoDemo from "@/app/admin/AvisoDemo"
 import { buscarModulo, navegacion } from "@/app/admin/navegacion"
@@ -355,6 +356,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
               </ol>
             </nav>
             <SelectorIdioma className="h-8 text-text-soft" />
+            <ThemeToggle className="text-text-soft" />
           </header>
 
           <main
