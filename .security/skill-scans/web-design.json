@@ -1,0 +1,1367 @@
+{
+  "skill": {
+    "name": "web-design",
+    "source": "/home/claude/dancecompany/.claude/skills/web-design",
+    "scanned_at": "2026-12-02T05:03:41.002046+00:00",
+    "origin": {
+      "type": "directory",
+      "source": ".claude/skills/web-design"
+    }
+  },
+  "risk_assessment": {
+    "score": 59,
+    "severity": "HIGH",
+    "recommendation": "DO_NOT_INSTALL",
+    "max_issue_severity": "HIGH"
+  },
+  "components": [
+    {
+      "path": "LICENSE",
+      "type": "other",
+      "lines": 21,
+      "executable": false,
+      "size_bytes": 1069,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "SKILL.md",
+      "type": "markdown",
+      "lines": 382,
+      "executable": false,
+      "size_bytes": 19808,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/design-md-template.md",
+      "type": "markdown",
+      "lines": 221,
+      "executable": false,
+      "size_bytes": 5380,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/icon-library.md",
+      "type": "markdown",
+      "lines": 129,
+      "executable": false,
+      "size_bytes": 4102,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/interaction-patterns.md",
+      "type": "markdown",
+      "lines": 663,
+      "executable": false,
+      "size_bytes": 15600,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/motion-library.md",
+      "type": "markdown",
+      "lines": 245,
+      "executable": false,
+      "size_bytes": 11966,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/quality-checklist.md",
+      "type": "markdown",
+      "lines": 53,
+      "executable": false,
+      "size_bytes": 2234,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/scene-defaults.md",
+      "type": "markdown",
+      "lines": 226,
+      "executable": false,
+      "size_bytes": 6486,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/scroll-story-patterns.md",
+      "type": "markdown",
+      "lines": 377,
+      "executable": false,
+      "size_bytes": 12551,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/style-seeds.md",
+      "type": "markdown",
+      "lines": 211,
+      "executable": false,
+      "size_bytes": 5759,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "references/text-decoration-rules.md",
+      "type": "markdown",
+      "lines": 59,
+      "executable": false,
+      "size_bytes": 1772,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "scripts/crawl_website.py",
+      "type": "python",
+      "lines": 368,
+      "executable": true,
+      "size_bytes": 14279,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "scripts/extract_design_tokens.py",
+      "type": "python",
+      "lines": 570,
+      "executable": true,
+      "size_bytes": 20537,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    },
+    {
+      "path": "scripts/fetch_unsplash_images.py",
+      "type": "python",
+      "lines": 223,
+      "executable": true,
+      "size_bytes": 8197,
+      "source_url": null,
+      "source_identity": null,
+      "source_digest": null
+    }
+  ],
+  "structured_summaries": [],
+  "issues": [
+    {
+      "id": "AE1",
+      "finding_id": "finding-33ef24df6e3041dd9787c6e8d9c6ea72",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 98,
+        "end_line": null
+      },
+      "finding": "references/interaction-patterns.md (partial)",
+      "explanation": "Referenced artifact was not completely inspected",
+      "remediation": "Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "code_snippet": "\u67e5\u9605 `references/interaction-patterns.md` \u83b7\u53d6\u5bf9\u5e94\u6863\u4f4d\u7684\u5b8c\u6574\u4ee3\u7801\u3002",
+      "intent": null,
+      "tags": [
+        "coverage",
+        "reference",
+        "target-disposition:partial"
+      ],
+      "evidence": {
+        "target_path": "references/interaction-patterns.md",
+        "target_disposition": "partial",
+        "reasons": [
+          {
+            "reason_code": "static_parse_limit",
+            "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+            "phase": "static",
+            "analyzers": [
+              "static_patterns_tool_misuse"
+            ]
+          }
+        ]
+      },
+      "match_fingerprint": "e71899b6734d84540aebdf2f4a52c833b192c9dab47e631ace9d181c710a698a",
+      "occurrences": [
+        {
+          "file": "SKILL.md",
+          "start_line": 98,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "AE1",
+      "finding_id": "finding-b36f6ef590ae40619c638e5546ca248b",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 370,
+        "end_line": null
+      },
+      "finding": "references/interaction-patterns.md (partial)",
+      "explanation": "Referenced artifact was not completely inspected",
+      "remediation": "Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "code_snippet": "| `references/interaction-patterns.md` | L1/L2/L3 \u4e09\u6863\u4ea4\u4e92\u4ee3\u7801\u5e93 | Phase A + B |",
+      "intent": null,
+      "tags": [
+        "coverage",
+        "reference",
+        "target-disposition:partial"
+      ],
+      "evidence": {
+        "target_path": "references/interaction-patterns.md",
+        "target_disposition": "partial",
+        "reasons": [
+          {
+            "reason_code": "static_parse_limit",
+            "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+            "phase": "static",
+            "analyzers": [
+              "static_patterns_tool_misuse"
+            ]
+          }
+        ]
+      },
+      "match_fingerprint": "e71899b6734d84540aebdf2f4a52c833b192c9dab47e631ace9d181c710a698a",
+      "occurrences": [
+        {
+          "file": "SKILL.md",
+          "start_line": 370,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "AE1",
+      "finding_id": "finding-2a6e075ebbb4483b92c17e09de11c9db",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 293,
+        "end_line": null
+      },
+      "finding": "references/scroll-story-patterns.md (partial)",
+      "explanation": "Referenced artifact was not completely inspected",
+      "remediation": "Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "code_snippet": "L3 \u9875\u9762\uff08\u7528\u6237\u8bf4\"\u50cf doubao / apple / stripe \u90a3\u6837\"\u3001\"\u8981\u6709 3D\"\u3001\"\u666e\u901a\"\u3001\"\u8981\u7535\u5f71\u611f\"\u7b49\uff09\u9664\u4e0a\u8ff0 6 \u7c7b\u52a8\u6548\u5916\uff0c**\u5fc5\u987b\u518d\u81f3\u5c11\u8986\u76d6 3/4 \u7684 scroll-story \u6a21\u5f0f**\uff0c\u8be6\u7ec6\u6a21\u677f\u89c1 `references/scroll-story-patterns.md`\uff1a",
+      "intent": null,
+      "tags": [
+        "coverage",
+        "reference",
+        "target-disposition:partial"
+      ],
+      "evidence": {
+        "target_path": "references/scroll-story-patterns.md",
+        "target_disposition": "partial",
+        "reasons": [
+          {
+            "reason_code": "static_parse_limit",
+            "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+            "phase": "static",
+            "analyzers": [
+              "static_patterns_tool_misuse"
+            ]
+          }
+        ]
+      },
+      "match_fingerprint": "386243b703b673d011b31683a2b177cd78a26d0ece4ff6a6529572ce4ca8d250",
+      "occurrences": [
+        {
+          "file": "SKILL.md",
+          "start_line": 293,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "AE1",
+      "finding_id": "finding-77d0e39204434e968fb6204236965997",
+      "category": "analysis-evasion",
+      "pattern": "Incomplete referenced artifact analysis",
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 372,
+        "end_line": null
+      },
+      "finding": "references/scroll-story-patterns.md (partial)",
+      "explanation": "Referenced artifact was not completely inspected",
+      "remediation": "Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "code_snippet": "| `references/scroll-story-patterns.md` | L3 \u7535\u5f71\u7ea7 scroll-story \u62db\u5f0f\u5e93\uff08\u5361\u7247\u661f\u5ea7 / \u5de6pin\u53f3swap / \u6c47\u805a\u8f6c\u573a / WebGL \u7b7e\u540d\uff09 | Phase B\uff08L3 \u5224\u5b9a\u540e\uff09+ Phase C |",
+      "intent": null,
+      "tags": [
+        "coverage",
+        "reference",
+        "target-disposition:partial"
+      ],
+      "evidence": {
+        "target_path": "references/scroll-story-patterns.md",
+        "target_disposition": "partial",
+        "reasons": [
+          {
+            "reason_code": "static_parse_limit",
+            "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+            "phase": "static",
+            "analyzers": [
+              "static_patterns_tool_misuse"
+            ]
+          }
+        ]
+      },
+      "match_fingerprint": "386243b703b673d011b31683a2b177cd78a26d0ece4ff6a6529572ce4ca8d250",
+      "occurrences": [
+        {
+          "file": "SKILL.md",
+          "start_line": 372,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "LP3",
+      "finding_id": "finding-a8d1010f0be04ee9875e3aded4583658",
+      "category": "MCP Least Privilege",
+      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, network, shell.",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "SKILL.md",
+        "start_line": 1,
+        "end_line": null
+      },
+      "finding": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, network, shell.",
+      "explanation": "Without declared permissions the skill's intent is opaque and cannot be validated.",
+      "remediation": "Clarify the skill's intended tool scope and review how the host runtime enforces it; runtime permissions are unknown unless separately verified. For Claude Code / Agent Skills SKILL.md, 'allowed-tools' records preapproved tools, not a permission ceiling; add a tool only when it is independently approved as necessary, not to silence this finding. For MCP server manifests, use a 'permissions' list naming the required capabilities.",
+      "code_snippet": null,
+      "intent": null,
+      "tags": [
+        "ASI02"
+      ],
+      "evidence": {},
+      "match_fingerprint": null,
+      "occurrences": [
+        {
+          "file": "SKILL.md",
+          "start_line": 1,
+          "end_line": null
+        }
+      ],
+      "surface": "instructions"
+    },
+    {
+      "id": "AST4",
+      "finding_id": "finding-ded720eead094aac811cc8c24414b51e",
+      "category": "Dangerous Code Execution",
+      "pattern": "subprocess module call",
+      "severity": "MEDIUM",
+      "confidence": 0.7,
+      "location": {
+        "file": "scripts/extract_design_tokens.py",
+        "start_line": 53,
+        "end_line": 58,
+        "start_column": 17,
+        "end_column": 9
+      },
+      "finding": "subprocess.run(\n            [\"curl\", \"-Ls\", \"--max-time\", str(timeout), url],\n            capture_output=True,\n            text=False,\n            check=True,\n        )",
+      "explanation": "subprocess module calls execute external commands. Without careful input validation, this enables command injection.",
+      "remediation": "Use subprocess.run() with shell=False and an explicit argument list. Validate all inputs and avoid passing user-controlled data to commands.",
+      "code_snippet": "    except Exception:\n        # Fallback to curl because some sites work in curl but fail urllib TLS validation\n        # in local environments with incomplete certificate chains.\n        result = subprocess.run(\n            [\"curl\", \"-Ls\", \"--max-time\", str(timeout), url],\n            capture_output=True,\n            text=False,",
+      "intent": null,
+      "tags": [
+        "Dangerous Code Execution"
+      ],
+      "evidence": {},
+      "match_fingerprint": "059dd4592acf9e13d5267f6ee519276271db7ae7665c1ebac8a7ff98d5d5fe30",
+      "occurrences": [
+        {
+          "file": "scripts/extract_design_tokens.py",
+          "start_line": 53,
+          "end_line": 58,
+          "start_column": 17,
+          "end_column": 9
+        }
+      ],
+      "surface": "code"
+    }
+  ],
+  "suppressed_count": 0,
+  "suppressed": [],
+  "metadata": {
+    "has_executable_scripts": true,
+    "skillspector_version": "2.13.7",
+    "llm_requested": false,
+    "llm_available": false,
+    "meta_analysis_applied": false,
+    "inference_usage": [],
+    "llm_provenance": {
+      "schema_version": 1,
+      "provider": {
+        "configured_adapter": "unknown",
+        "resolved_adapter": "unknown",
+        "effective_adapter": "not_applicable",
+        "effective_adapters": [],
+        "service": "unknown",
+        "routing": {
+          "deployment_override": null,
+          "deployment_source": "unknown",
+          "api_version": null,
+          "api_version_source": "unknown"
+        }
+      },
+      "analyzers": [
+        {
+          "analyzer_id": "mcp_tool_poisoning",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.13.7",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "6fbea4d5f2500435ae0cd66ee9ca794d89afe927",
+              "source": "package_vcs_metadata"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_developer_intent",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.13.7",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "6fbea4d5f2500435ae0cd66ee9ca794d89afe927",
+              "source": "package_vcs_metadata"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_quality_policy",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.13.7",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "6fbea4d5f2500435ae0cd66ee9ca794d89afe927",
+              "source": "package_vcs_metadata"
+            }
+          }
+        },
+        {
+          "analyzer_id": "semantic_security_discovery",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.13.7",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "6fbea4d5f2500435ae0cd66ee9ca794d89afe927",
+              "source": "package_vcs_metadata"
+            }
+          }
+        },
+        {
+          "analyzer_id": "meta_analyzer",
+          "model": "z-ai/glm-5.3-flash",
+          "model_source": "resolved_configuration",
+          "analyzer_revision": {
+            "value": "2.13.7",
+            "source": "skillspector_package",
+            "source_revision": {
+              "value": "6fbea4d5f2500435ae0cd66ee9ca794d89afe927",
+              "source": "package_vcs_metadata"
+            }
+          }
+        }
+      ],
+      "sampling": {
+        "temperature": {
+          "requested": null,
+          "source": "provider_default",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        },
+        "seed": {
+          "requested": null,
+          "source": "unset",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        },
+        "reasoning_effort": {
+          "requested": null,
+          "source": "provider_default",
+          "forwarded_to_client": null,
+          "adapter_support": false,
+          "provider_support": "unknown"
+        }
+      },
+      "determinism": {
+        "classification": "not_applicable",
+        "control_status": "not_applied",
+        "provider_guarantee": false,
+        "reason": "LLM analysis was not executed for this scan."
+      }
+    },
+    "filtering_mode": "heuristic"
+  },
+  "execution_successful": true,
+  "analysis_completeness": {
+    "total_components": 14,
+    "scanned_components": 12,
+    "coverage_percent": 85.7,
+    "is_complete": false,
+    "status": "partial",
+    "execution_successful": true,
+    "fully_inspected_files": 12,
+    "partially_inspected_files": 2,
+    "entirely_uninspected_files": 0,
+    "ledger_exceptions": [
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 46,
+        "end_line": 46,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 85,
+        "end_line": 85,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 103,
+        "end_line": 103,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 104,
+        "end_line": 104,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 105,
+        "end_line": 105,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 353,
+        "end_line": 353,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 378,
+        "end_line": 378,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "static",
+        "reason_code": "static_parse_limit",
+        "message": "A security-relevant expression could not be fully resolved by the bounded static parser. Full inspection depends on information available only when this code runs. Check: runtime command identity; location: reported source range; unchecked scope: command word. Relevant parser input not fully checked.",
+        "path": "references/interaction-patterns.md",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false,
+        "analyzers": [
+          "static_patterns_tool_misuse"
+        ],
+        "parser_diagnostic": {
+          "cause": "runtime_dependent",
+          "check": "runtime_command_identity",
+          "source_start_offset": 3833,
+          "source_end_offset": 3859,
+          "start_line": 184,
+          "end_line": 184,
+          "unchecked_scope": "command_word",
+          "observed_is_lower_bound": false,
+          "full_input_checked": false,
+          "location_precision": "source_span"
+        }
+      },
+      {
+        "outcome": "partial",
+        "phase": "static",
+        "reason_code": "static_parse_limit",
+        "message": "A security-relevant expression could not be fully resolved by the bounded static parser. Full inspection depends on information available only when this code runs. Check: runtime command identity; location: reported source range; unchecked scope: command word. Relevant parser input not fully checked.",
+        "path": "references/scroll-story-patterns.md",
+        "start_line": null,
+        "end_line": null,
+        "fatal": false,
+        "analyzers": [
+          "static_patterns_tool_misuse"
+        ],
+        "parser_diagnostic": {
+          "cause": "runtime_dependent",
+          "check": "runtime_command_identity",
+          "source_start_offset": 1770,
+          "source_end_offset": 1801,
+          "start_line": 75,
+          "end_line": 75,
+          "unchecked_scope": "command_word",
+          "observed_is_lower_bound": false,
+          "full_input_checked": false,
+          "location_precision": "source_span"
+        }
+      }
+    ],
+    "scope_exclusions": [],
+    "analyzer_statuses": [
+      {
+        "analyzer_id": "artifact_integrity",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "behavioral_ast",
+        "status": "completed",
+        "planned_work": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "behavioral_taint_tracking",
+        "status": "completed",
+        "planned_work": 3,
+        "completed": 3,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "bundled_execution_surface",
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
+      },
+      {
+        "analyzer_id": "mcp_least_privilege",
+        "status": "completed",
+        "planned_work": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "mcp_rug_pull",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "mcp_tool_poisoning",
+        "status": "completed",
+        "planned_work": 1,
+        "completed": 1,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "meta_analyzer",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "reference_coverage",
+        "status": "completed",
+        "planned_work": 4,
+        "completed": 4,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "semantic_developer_intent",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "semantic_quality_policy",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "semantic_security_discovery",
+        "status": "disabled",
+        "planned_work": 0,
+        "completed": 0,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0,
+        "reason_code": "disabled_by_configuration",
+        "message": "Analyzer was disabled by the requested configuration."
+      },
+      {
+        "analyzer_id": "static_patterns_agent_snooping",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_anti_refusal",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_data_exfiltration",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_deserialization",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_excessive_agency",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_harmful_content",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_memory_poisoning",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_output_handling",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_privilege_escalation",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_prompt_injection",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_rogue_agent",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_ssrf",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_supply_chain",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_system_prompt_leakage",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_patterns_tool_misuse",
+        "status": "degraded",
+        "planned_work": 14,
+        "completed": 12,
+        "partial": 2,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      },
+      {
+        "analyzer_id": "static_yara",
+        "status": "completed",
+        "planned_work": 14,
+        "completed": 14,
+        "partial": 0,
+        "skipped": 0,
+        "failed": 0,
+        "unaccounted": 0
+      }
+    ],
+    "references": [
+      {
+        "source_path": "SKILL.md",
+        "line": 46,
+        "column": 12,
+        "evidence": "python3 scripts/crawl_website.py --url [URL] --output ./crawl-output --scroll-delay 600",
+        "target_path": "scripts/crawl_website.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "plain_path"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 46,
+        "column": 58,
+        "evidence": "python3 scripts/crawl_website.py --url [URL] --output ./crawl-output --scroll-delay 600",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "plain_path"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 52,
+        "column": 12,
+        "evidence": "python3 scripts/extract_design_tokens.py --url [URL] --format json",
+        "target_path": "scripts/extract_design_tokens.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "plain_path"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 68,
+        "column": 13,
+        "evidence": "- \u9884\u7f6e\u6587\u4ef6\u4e5f\u65e0 \u2192 `extract_design_tokens.py` \u5c1d\u8bd5\u9759\u6001\u63d0\u53d6",
+        "target_path": "scripts/extract_design_tokens.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 83,
+        "column": 4,
+        "evidence": "\u4ece `references/style-seeds.md` \u5339\u914d\u6700\u8fd1\u4f3c\u7684\u79cd\u5b50\uff0810 \u79cd\u9884\u8bbe\u65b9\u5411\uff09\uff0c\u5c55\u793a\u7ed9\u7528\u6237\u786e\u8ba4\u6216\u6df7\u642d\u3002",
+        "target_path": "references/style-seeds.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 85,
+        "column": 15,
+        "evidence": "\u7528\u6237\u63d0\u5230\u5177\u4f53\u54c1\u724c\u65f6\uff0c\u67e5\u9605 `references/design-systems/INDEX.md` \u6309\u7c7b\u522b\u68c0\u7d22\uff0c\u6309\u9700\u8bfb\u53d6\u5bf9\u5e94\u54c1\u724c\u6587\u4ef6\uff0858 \u4e2a\u771f\u5b9e\u7f51\u7ad9\u8bbe\u8ba1\u89c4\u8303\uff0c\u6bcf\u4e2a ~300 \u884c\uff09\u3002\u54c1\u724c\u6587\u4ef6\u53ea\u542b\u9759\u6001\u8bbe\u8ba1\u7cfb\u7edf\uff0c\u52a8\u6548\u4ecd\u9700\u6309\u4ea4\u4e92\u6863\u4f4d\u8865\u5145\u3002",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 98,
+        "column": 5,
+        "evidence": "\u67e5\u9605 `references/interaction-patterns.md` \u83b7\u53d6\u5bf9\u5e94\u6863\u4f4d\u7684\u5b8c\u6574\u4ee3\u7801\u3002",
+        "target_path": "references/interaction-patterns.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 103,
+        "column": 5,
+        "evidence": "1. `PRD.md` / `prd.md`",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 103,
+        "column": 16,
+        "evidence": "1. `PRD.md` / `prd.md`",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 104,
+        "column": 5,
+        "evidence": "2. `SPEC.md` / `spec.md`",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 104,
+        "column": 17,
+        "evidence": "2. `SPEC.md` / `spec.md`",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 105,
+        "column": 5,
+        "evidence": "3. `README.md` \u6216\u4efb\u4f55 `.md` \u2014 \u82e5\u542b\u300c\u4ea7\u54c1\u5b9a\u4f4d / Target Users / Pages / \u6838\u5fc3\u9875\u9762\u300d\u7b49\u5173\u952e\u5b57\u6bb5",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 122,
+        "column": 13,
+        "evidence": "- \u65e0\u9884\u7f6e \u2192 \u8c03\u7528 `scripts/crawl_website.py` \u6293\u53d6\u63d0\u53d6",
+        "target_path": "scripts/crawl_website.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 123,
+        "column": 25,
+        "evidence": "- PRD \u6ca1\u63d0 \u2192 \u6309\u4ea7\u54c1\u7c7b\u578b + \u8c03\u6027\u4ece `references/style-seeds.md` \u5339\u914d\u6700\u8fd1\u79cd\u5b50",
+        "target_path": "references/style-seeds.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 142,
+        "column": 27,
+        "evidence": "**\u5fc5\u987b\u751f\u6210 DESIGN.md \u6587\u4ef6\u3002** \u6309 `references/design-md-template.md` \u6a21\u677f\u8f93\u51fa 9 \u4e2a\u7ae0\u8282\uff1a",
+        "target_path": "references/design-md-template.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 154,
+        "column": 47,
+        "evidence": "**\u6587\u5b57\u88c5\u9970\u89c4\u5219**\uff1a\u751f\u6210 Color Palette \u548c Typography \u540e\uff0c\u6309 `references/text-decoration-rules.md` \u51b3\u7b56\u8868\u5bf9\u6807\u9898\u9010\u7ea7\u5224\u65ad\u662f\u5426\u6dfb\u52a0\u6e10\u53d8/\u6295\u5f71\u3002",
+        "target_path": "references/text-decoration-rules.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 164,
+        "column": 21,
+        "evidence": "\u95ee\u7528\u6237\u505a\u4ec0\u4e48\u9875\u9762\uff0c\u6536\u96c6\u5177\u4f53\u5185\u5bb9\u3002\u67e5\u9605 `references/scene-defaults.md` \u83b7\u53d6\u8be5\u573a\u666f\u7684\u5e03\u5c40\u548c\u7ec4\u4ef6\u57fa\u7ebf\u3002",
+        "target_path": "references/scene-defaults.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 187,
+        "column": 47,
+        "evidence": "5. **\u56fe\u6807\u7b56\u7565**\uff1a\u9879\u76ee\u73b0\u6709\u5e93 > lucide-react > \u5185\u8054 SVG\uff08\u53c2\u8003 `references/icon-library.md`\uff09",
+        "target_path": "references/icon-library.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 194,
+        "column": 15,
+        "evidence": "- **\u8d28\u91cf\u6e05\u5355**\uff1a\u8bfb `references/quality-checklist.md` \u9010\u9879\u81ea\u68c0",
+        "target_path": "references/quality-checklist.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 252,
+        "column": 54,
+        "evidence": "DESIGN.md + \u751f\u6210\u4ee3\u7801\u5fc5\u987b**\u540c\u65f6**\u6ee1\u8db3\u4ee5\u4e0b\u5168\u90e8\u6761\u4ef6\uff0c\u4efb\u4f55\u4e00\u6761\u4e0d\u6ee1\u8db3\u90fd\u7b97\u672a\u5b8c\u6210\u3002\u5b8c\u6574\u7ec6\u9879\u89c1 `references/quality-checklist.md`\uff0c\u8fd9\u91cc\u662f\u6700\u6838\u5fc3\u7684\u7ea2\u7ebf\uff1a",
+        "target_path": "references/quality-checklist.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 278,
+        "column": 61,
+        "evidence": "**\u4efb\u4f55 L2 \u53ca\u4ee5\u4e0a\u9875\u9762\u5fc5\u987b\u5305\u542b\u4ee5\u4e0b 6 \u7c7b\u52a8\u6548\uff0c\u7f3a\u4e00\u4e0d\u53ef**\u3002\u4f18\u5148\u4ece [vue-bits / reactbits](https://github.com/DavidHDev/vue-bits) \u76ee\u5f55\u6311\uff08\u67e5 `references/motion-library.md`\uff09\uff0c\u80fd\u590d\u7528\u6e90\u7801\u5c31\u4e0d\u8981\u81ea\u5df1\u5199\u3002",
+        "target_path": null,
+        "status": "rejected",
+        "disposition": "out_of_scope",
+        "reference_kind": "markdown_link"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 278,
+        "column": 107,
+        "evidence": "**\u4efb\u4f55 L2 \u53ca\u4ee5\u4e0a\u9875\u9762\u5fc5\u987b\u5305\u542b\u4ee5\u4e0b 6 \u7c7b\u52a8\u6548\uff0c\u7f3a\u4e00\u4e0d\u53ef**\u3002\u4f18\u5148\u4ece [vue-bits / reactbits](https://github.com/DavidHDev/vue-bits) \u76ee\u5f55\u6311\uff08\u67e5 `references/motion-library.md`\uff09\uff0c\u80fd\u590d\u7528\u6e90\u7801\u5c31\u4e0d\u8981\u81ea\u5df1\u5199\u3002",
+        "target_path": "references/motion-library.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 293,
+        "column": 114,
+        "evidence": "L3 \u9875\u9762\uff08\u7528\u6237\u8bf4\"\u50cf doubao / apple / stripe \u90a3\u6837\"\u3001\"\u8981\u6709 3D\"\u3001\"\u666e\u901a\"\u3001\"\u8981\u7535\u5f71\u611f\"\u7b49\uff09\u9664\u4e0a\u8ff0 6 \u7c7b\u52a8\u6548\u5916\uff0c**\u5fc5\u987b\u518d\u81f3\u5c11\u8986\u76d6 3/4 \u7684 scroll-story \u6a21\u5f0f**\uff0c\u8be6\u7ec6\u6a21\u677f\u89c1 `references/scroll-story-patterns.md`\uff1a",
+        "target_path": "references/scroll-story-patterns.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 309,
+        "column": 16,
+        "evidence": "**\u98ce\u683c\u9002\u914d**\uff1a\u4e25\u683c\u53c2\u7167 `references/motion-library.md` \u7684\u300c\u6309\u98ce\u683c \u00d7 \u573a\u666f\u63a8\u8350\u7ec4\u5408\u300d\u2014\u2014Dark Editorial \u4e0d\u8981\u7528 GlitchText\uff0cPlayful \u4e0d\u8981\u7528 Aurora\uff0c\u8c03\u6027\u4e00\u81f4\u6bd4\u9177\u70ab\u91cd\u8981\u3002",
+        "target_path": "references/motion-library.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 317,
+        "column": 99,
+        "evidence": "**\u81f4\u8c22**\uff1a\u4f7f\u7528 vue-bits / reactbits \u6e90\u7801\u65f6\uff0c\u5728\u9875\u9762 footer \u6216 README \u6ce8\u660e \"Motion effects derived from [vue-bits](https://github.com/DavidHDev/vue-bits) by DavidHDev (MIT)\"\u3002",
+        "target_path": null,
+        "status": "rejected",
+        "disposition": "out_of_scope",
+        "reference_kind": "markdown_link"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 353,
+        "column": 76,
+        "evidence": "- \u6587\u6848\u96c6\u4e2d\u5230\u72ec\u7acb locale \u5bf9\u8c61\uff08`const messages = { zh: {...}, en: {...} }`\uff09\uff0c\u7ec4\u4ef6\u5185 `t('hero.title')` \u5f15\u7528",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 369,
+        "column": 4,
+        "evidence": "| `references/design-md-template.md` | DESIGN.md \u8f93\u51fa\u6a21\u677f\uff089 \u7ae0\u8282\uff09 | Phase B |",
+        "target_path": "references/design-md-template.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 370,
+        "column": 4,
+        "evidence": "| `references/interaction-patterns.md` | L1/L2/L3 \u4e09\u6863\u4ea4\u4e92\u4ee3\u7801\u5e93 | Phase A + B |",
+        "target_path": "references/interaction-patterns.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 371,
+        "column": 4,
+        "evidence": "| `references/motion-library.md` | vue-bits/reactbits \u6548\u679c\u76ee\u5f55 + \u6309\u98ce\u683c\u63a8\u8350\u7ec4\u5408 | Phase B\uff08\u9009\u578b\uff09+ Phase C\uff08\u843d\u5730\uff09 |",
+        "target_path": "references/motion-library.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 372,
+        "column": 4,
+        "evidence": "| `references/scroll-story-patterns.md` | L3 \u7535\u5f71\u7ea7 scroll-story \u62db\u5f0f\u5e93\uff08\u5361\u7247\u661f\u5ea7 / \u5de6pin\u53f3swap / \u6c47\u805a\u8f6c\u573a / WebGL \u7b7e\u540d\uff09 | Phase B\uff08L3 \u5224\u5b9a\u540e\uff09+ Phase C |",
+        "target_path": "references/scroll-story-patterns.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 373,
+        "column": 4,
+        "evidence": "| `references/style-seeds.md` | 10 \u79cd\u98ce\u683c\u79cd\u5b50 \u2192 Token \u6620\u5c04 | Phase A \u5bf9\u8bdd\u65f6 |",
+        "target_path": "references/style-seeds.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 374,
+        "column": 4,
+        "evidence": "| `references/scene-defaults.md` | 7 \u79cd\u573a\u666f\u7684\u5e03\u5c40/\u7ec4\u4ef6/\u4ea4\u4e92\u57fa\u7ebf | Phase C |",
+        "target_path": "references/scene-defaults.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 375,
+        "column": 4,
+        "evidence": "| `references/text-decoration-rules.md` | \u6587\u5b57\u6e10\u53d8/\u6295\u5f71\u51b3\u7b56\u8868 | Phase B |",
+        "target_path": "references/text-decoration-rules.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 376,
+        "column": 4,
+        "evidence": "| `references/icon-library.md` | lucide-react \u56fe\u6807\u901f\u67e5 | Phase C |",
+        "target_path": "references/icon-library.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 377,
+        "column": 4,
+        "evidence": "| `references/quality-checklist.md` | \u8d28\u91cf\u68c0\u67e5\u6e05\u5355 | Phase C \u5ba1\u8ba1 |",
+        "target_path": "references/quality-checklist.md",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 378,
+        "column": 4,
+        "evidence": "| `references/design-systems/INDEX.md` | 58 \u4e2a\u54c1\u724c\u8bbe\u8ba1\u7cfb\u7edf\u7d22\u5f15 | Phase A \u7528\u6237\u63d0\u5230\u54c1\u724c\u65f6 |",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 380,
+        "column": 4,
+        "evidence": "| `scripts/crawl_website.py` | Playwright \u722c\u866b\uff08\u622a\u56fe + Token + \u7ed3\u6784\uff09 | Phase A \u9996\u9009 |",
+        "target_path": "scripts/crawl_website.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 381,
+        "column": 4,
+        "evidence": "| `scripts/extract_design_tokens.py` | \u8f7b\u91cf Token \u63d0\u53d6\uff08\u9759\u6001\u7ad9\u5907\u9009\uff09 | Phase A \u5907\u9009 |",
+        "target_path": "scripts/extract_design_tokens.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      },
+      {
+        "source_path": "SKILL.md",
+        "line": 382,
+        "column": 4,
+        "evidence": "| `scripts/fetch_unsplash_images.py` | \u5360\u4f4d\u56fe\u5019\u9009 URL | Phase C |",
+        "target_path": "scripts/fetch_unsplash_images.py",
+        "status": "resolved",
+        "disposition": "analyzed",
+        "reference_kind": "quoted_or_code"
+      }
+    ],
+    "limitations": [
+      "Analyzer static_patterns_tool_misuse status: degraded."
+    ],
+    "findings_before_filtering": 6,
+    "findings_after_filtering": 6,
+    "dependency_inspection": {
+      "enabled": false,
+      "status": "not_requested",
+      "mode": "static_local",
+      "locked_entries": 0,
+      "inspected_artifacts": 0,
+      "artifacts": []
+    }
+  }
+}

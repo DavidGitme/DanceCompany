@@ -25,3 +25,6 @@ __pycache__/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Guardián de Claude Code
+.security/guardian.log
