@@ -547,3 +547,10 @@ textarea { cursor: text; }
   .paso-entra,
   .paso-entra-atras { animation: none; }
 }
+
+/* Reloj de sedes (HorariosPorSede): el arco del horario se dibuja al aparecer */
+.reloj-arco { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar-arco 1.4s cubic-bezier(.2,.7,.2,1) .25s forwards; }
+@keyframes dibujar-arco { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .reloj-arco { animation: none; stroke-dashoffset: 0; }
+}

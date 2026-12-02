@@ -14,6 +14,8 @@ export interface AcudienteSolicitudDto {
   idPersona?: number
   persona?: PersonaNuevaDto
   idParentesco: number
+  // El acudiente también paga (por defecto sí)
+  paga?: boolean
 }
 
 export interface InscripcionSolicitudDto {
@@ -25,8 +27,16 @@ export interface InscripcionSolicitudDto {
   fecha_nacimiento: string
   idSede: number
   acudientes: AcudienteSolicitudDto[]
+  // Otras personas que pagan por el estudiante (hasta 2)
+  responsablesPago?: AcudienteSolicitudDto[]
   idGrupo?: number
   valor_matricula?: number
+  idPlan?: number
+  cuotas?: number
+  aceptaTerminos?: boolean
+  terminosVersion?: string
+  // Preinscripción del sitio que se convierte en esta inscripción
+  idPreinscripcion?: number
   // Cuenta del portal: el usuario es el documento. Con clave la entrega la sede;
   // sin clave le llega al estudiante un enlace por correo para crearla
   crearCuenta?: boolean
@@ -43,6 +53,8 @@ export interface AcudienteDto {
   email: string | null
   idParentesco: number
   parentesco: string
+  esAcudiente?: boolean
+  paga?: boolean
 }
 
 // PUT /estudiantes/{id}/acudientes/{idAcudiente}

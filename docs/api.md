@@ -291,3 +291,26 @@ Sin sesión (`/publico`, los POST con límite de 5 envíos por minuto por IP):
 Panel: `/planes` (pagos), `/periodos-matricula` (matriculas), `/preinscripciones` (matriculas, por sede),
 `/solicitudes-espacio` (aulas, por sede), `/reportes/finanzas?periodo=YYYY-MM&meses=6` (pagos, por sede),
 `POST /instructores/{id}/invitacion` (reemplaza `POST /instructores/{id}/cuenta`), `GET /usuarios/candidatos`.
+
+## Convocatorias, preinscripción, matrícula y pagos (bd/08_convocatorias_matricula_pagos.sql)
+
+Flujo: **periodo → convocatoria → preinscripción → inscripción presencial → matrícula con cobros → pagos**.
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| GET | `/publico/preinscripcion` | Periodos abiertos con sus convocatorias, sedes, foto y cupos |
+| GET | `/publico/tipos-publico` | Infantil (5–11), Juvenil (12–17), Adultos (18+) |
+| POST | `/publico/preinscripciones` | Valida edad contra el público; menores de 18 exigen acudiente completo y autorización de datos. Si la convocatoria ya tiene el doble de sus cupos, la preinscripción queda **En lista de espera** y se avisa por correo con su posición |
+| GET | `/preinscripciones?estado=&sede=&convocatoria=&periodo=&publico=` | Panel; cada cambio de estado envía correo |
+| GET/PUT | `/matriculas/academia` | Precio único de matrícula y días de plazo (PUT solo administrador global) |
+| GET | `/matriculas/{id}/estado-cuenta` | Movimientos con saldo corrido (descargable en PDF desde el panel) |
+| GET | `/pagos/pagadores?estudiante=` | Quién puede pagar: acudientes con `paga` y responsables de pago |
+| GET | `/grupos/candidatos`, POST `/grupos/competencia`, PUT `/grupos/competencia/{id}` | Grupos de competencia con integrantes |
+| POST | `/archivos/imagenes` | Sube una foto a Vercel Blob (jpg/png/webp, máx. 4 MB) |
+
+Reglas:
+
+- Cobros: el plan define `cuotas` (meses divisible entre cuotas). Cada cobro se numera `CC-AAAA-NNNNN` a partir de su id (no se guarda). Si el valor no divide exacto, la diferencia va en la última cuota.
+- `pago.idPersona` reemplaza a `idAcudiente`: paga el propio estudiante adulto, un acudiente marcado `paga` o un responsable de pago (máx. 2). Así no se duplica a la persona como "acudiente de sí misma".
+- Fechas y horas en hora de Colombia (`America/Bogota`).
+- Pendiente de definir: reglas de retiro, incapacidad y transferencia de planes (tarjeta en el kanban).

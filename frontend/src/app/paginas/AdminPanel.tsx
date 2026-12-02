@@ -16,9 +16,10 @@ import { EdicionEstudiante, FichaEstudiante, InscripcionEstudiante, type Estudia
 import HorariosGrupoScreen from "@/modulos/grupos/paginas/HorariosGrupoScreen"
 import NoticiasScreen from "@/modulos/landing/paginas/NoticiasScreen"
 import { AdministrationProvider } from "@/modulos/pagos"
-import EstadoCuentaScreen from "@/modulos/pagos/paginas/EstadoCuentaScreen"
-import MensualidadesScreen from "@/modulos/pagos/paginas/MensualidadesScreen"
-import PagosScreen from "@/modulos/pagos/paginas/PagosScreen"
+import EstadoCuenta from "@/modulos/matriculas/componentes/EstadoCuenta"
+import CambiarEstadoCobro from "@/modulos/pagos/componentes/CambiarEstadoCobro"
+import PrecioMatricula from "@/modulos/pagos/componentes/PrecioMatricula"
+import type { PreinscripcionOrigen } from "@/modulos/estudiantes/componentes/InscripcionEstudiante"
 import RolesPrivilegiosScreen from "@/modulos/seguridad/paginas/RolesPrivilegiosScreen"
 import UsuariosScreen from "@/modulos/seguridad/paginas/UsuariosScreen"
 import InscripcionesTallerScreen from "@/modulos/talleres/paginas/InscripcionesTallerScreen"
@@ -37,7 +38,8 @@ const PANTALLAS_API: Record<string, DefinicionRecurso<any>> = {
   "adm-matriculas": recursos.matriculas,
   "adm-convocatorias": recursos.convocatorias,
   "adm-postulaciones": recursos.postulaciones,
-  "adm-grupos-competencia": recursos.gruposCompetencia,
+  "adm-mensualidades": recursos.mensualidades,
+  "adm-pagos": recursos.pagos,
   "seg-personas": recursos.personas,
   "seg-estados": recursos.estados,
   "adm-planes": recursos.planes,
@@ -61,9 +63,6 @@ type EstadosPorNombre = Record<string, number>
 const PANTALLAS_DEMO: Record<string, ReactElement> = {
   "adm-agendamientos-instructores": <HorariosGrupoScreen />,
   "adm-inscripciones-taller": <InscripcionesTallerScreen />,
-  "adm-mensualidades": <MensualidadesScreen />,
-  "adm-pagos": <PagosScreen />,
-  "adm-estado-cuenta": <EstadoCuentaScreen />,
   "adm-contenidos": <NoticiasScreen />,
 }
 
@@ -86,6 +85,12 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   })
   const [recargarLista, setRecargarLista] = useState(0)
   const [inscribiendo, setInscribiendo] = useState(false)
+  // Inscripción que sale de una preinscripción del sitio (datos llenos)
+  const [desdePreinscripcion, setDesdePreinscripcion] = useState<PreinscripcionOrigen | null>(null)
+  const [estadoCuenta, setEstadoCuenta] = useState<number | null>(null)
+  const [cambiandoCobro, setCambiandoCobro] = useState<recursos.Cobro | null>(null)
+  // Id del nivel Avanzado: valor por defecto del grupo de competencia
+  const [nivelAvanzado, setNivelAvanzado] = useState<string | undefined>()
   const [ficha, setFicha] = useState<EstudianteFicha | null>(null)
   // Fila del estudiante en edición (datos + acudiente); la ficha "Ver" es solo lectura
   const [editando, setEditando] = useState<recursos.Estudiante | null>(null)
@@ -126,6 +131,14 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const privilegiosModulo = actual?.permiso
     ? (["ver", "crear", "editar", "eliminar"] as const).filter((a) => puede(usuario, actual.permiso!, a))
     : undefined
+
+  useEffect(() => {
+    if (activeModule !== "grupos" || nivelAvanzado) return
+    recursoApi
+      .opciones<{ idNivel: number; nombre: string }>("/niveles/disponibles")
+      .then((lista) => setNivelAvanzado(String(lista.find((n) => n.nombre.toLowerCase() === "avanzado")?.idNivel ?? "")))
+      .catch(() => undefined)
+  }, [activeModule, nivelAvanzado])
 
   useEffect(() => {
     const ruta =
@@ -205,14 +218,43 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
         ) : null
     }
     if (modulo === "adm-preinscripciones" && editar) {
-      const { Atendida, Descartada } = estadosSitio.pre
+      const { Confirmada, Descartada } = estadosSitio.pre
+      const puedeInscribir = puede(usuario, "estudiantes", "crear")
       return (fila: recursos.Preinscripcion) =>
-        ["Por confirmar", "Confirmada"].includes(fila.estado) && Atendida && Descartada ? (
+        fila.idEstudiante === null && fila.estado !== "Descartada" ? (
           <>
-            {botonFila("Marcar como atendida", fila.nombre, "check", exito, () => decidir("/preinscripciones", fila.idPreinscripcion, Atendida, tr("La preinscripción de {nombre} quedó atendida.", { nombre: fila.nombre })))}
-            {botonFila("Descartar", fila.nombre, "cerrar", peligro, () => decidir("/preinscripciones", fila.idPreinscripcion, Descartada, tr("La preinscripción de {nombre} quedó descartada.", { nombre: fila.nombre })))}
+            {puedeInscribir && (
+              <button
+                type="button"
+                onClick={() => setDesdePreinscripcion(fila)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 font-condensed text-xs font-bold uppercase tracking-wider text-on-accent transition-colors hover:bg-accent-strong"
+                aria-label={`${tr("Inscribir")}: ${fila.nombre}`}
+              >
+                <Icono nombre="mas" />
+                {tr("Inscribir")}
+              </button>
+            )}
+            {fila.estado === "En lista de espera" && Confirmada &&
+              botonFila("Se liberó un cupo: confirmar", fila.nombre, "check", exito, () => decidir("/preinscripciones", fila.idPreinscripcion, Confirmada, tr("{nombre} salió de la lista de espera. Le avisamos por correo.", { nombre: fila.nombre })))}
+            {Descartada && botonFila("Descartar", fila.nombre, "cerrar", peligro, () => decidir("/preinscripciones", fila.idPreinscripcion, Descartada, tr("La preinscripción de {nombre} quedó descartada. Le avisamos por correo.", { nombre: fila.nombre })))}
           </>
         ) : null
+    }
+    if (modulo === "adm-matriculas") {
+      return (fila: recursos.Matricula) => (
+        <button type="button" onClick={() => setEstadoCuenta(fila.idMatricula)} className={`${claseBotonIcono} ${hoverNeutro}`} aria-label={`${tr("Estado de cuenta")}: ${fila.estudiante}`} title={tr("Estado de cuenta")}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-4 w-4" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
+          </svg>
+        </button>
+      )
+    }
+    if (modulo === "adm-mensualidades" && editar) {
+      return (fila: recursos.Cobro) => (
+        <button type="button" onClick={() => setCambiandoCobro(fila)} className="inline-flex h-9 items-center rounded-full border border-border px-3.5 font-condensed text-xs font-bold uppercase tracking-wider text-text-soft transition-colors hover:border-accent hover:text-accent" aria-label={`${tr("Cambiar estado")}: ${fila.numero}`}>
+          {tr("Cambiar estado")}
+        </button>
+      )
     }
     if (modulo === "instructores" && (!privilegiosModulo || privilegiosModulo.includes("crear"))) {
       return (fila: recursos.Instructor) =>
@@ -289,7 +331,24 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
                   }
                 : undefined
         }
-        accionesFila={accionesPropias(activeModule)        }
+        accionesFila={accionesPropias(activeModule)}
+        creacionesExtra={
+          activeModule === "grupos" ? [{ etiqueta: "Nuevo grupo de competencia", definicion: recursos.definicionGrupoCompetencia(nivelAvanzado) }] : undefined
+        }
+        definicionEdicion={
+          activeModule === "grupos"
+            ? (fila: any) => ((fila as recursos.Grupo).idGrupoCompetencia ? recursos.definicionGrupoCompetencia(nivelAvanzado) : undefined) // eslint-disable-line @typescript-eslint/no-explicit-any
+            : undefined
+        }
+        alCreado={
+          activeModule === "grupos"
+            ? (r: unknown) => {
+                const avisos = (r as recursos.Grupo | undefined)?.avisos ?? []
+                if (avisos.length) setAviso(`${tr("El grupo se creó, pero no se pudo matricular a:")} ${avisos.join(" · ")}`)
+              }
+            : undefined
+        }
+        antesDeLista={activeModule === "adm-planes" ? <PrecioMatricula editable={!sedeFija && puede(usuario, "matriculas", "editar")} /> : undefined}
       />
     )
   } else if (PANTALLAS_PROPIAS[activeModule]) {
@@ -375,19 +434,30 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
           )}
         </div>
       </div>
-      {inscribiendo && (
+      {(inscribiendo || desdePreinscripcion) && (
         <InscripcionEstudiante
           sedeFija={sedeFija}
           nombreSede={usuario?.sede}
           cargarCatalogo={recursos.opcionesCatalogo}
-          onCerrar={() => setInscribiendo(false)}
+          preinscripcion={desdePreinscripcion}
+          onCerrar={() => { setInscribiendo(false); setDesdePreinscripcion(null) }}
           onInscrito={(r) => {
             setInscribiendo(false)
+            setDesdePreinscripcion(null)
             setRecargarEstudiantes((n) => n + 1)
+            setRecargarLista((n) => n + 1)
             const extras = [r.idMatricula ? tr("matriculado") : "", r.cuentaCreada ? tr("con cuenta del portal") : ""].filter(Boolean)
             const correo = r.correoEnviado ? ` ${tr("Le enviamos un correo con su acceso.")}` : r.aviso ? ` ${tr(r.aviso)}` : ""
             setAviso(`${tr("{nombre} quedó inscrito", { nombre: r.estudiante.nombre })}${extras.length ? ` (${extras.join(tr(" y "))})` : ""}.${correo}`)
           }}
+        />
+      )}
+      {estadoCuenta !== null && <EstadoCuenta idMatricula={estadoCuenta} onCerrar={() => setEstadoCuenta(null)} />}
+      {cambiandoCobro && (
+        <CambiarEstadoCobro
+          cobro={cambiandoCobro}
+          onCerrar={() => setCambiandoCobro(null)}
+          onCambiado={(mensaje) => { setCambiandoCobro(null); setAviso(mensaje); setRecargarLista((n) => n + 1) }}
         />
       )}
       {ficha && (
