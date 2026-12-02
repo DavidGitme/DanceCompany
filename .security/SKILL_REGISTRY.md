@@ -4,29 +4,29 @@ Toda skill, plugin o servidor MCP del proyecto tiene que estar aquí. El guardi�
 (`.claude/hooks/guardian.py`) lee esta tabla: solo deja instalar una skill si su
 puntaje es 0–20, el commit coincide y la última columna dice **sí**.
 
-La última columna la cambia **solo David**: escribe `sí` o `no` en cada fila. Las skills marcadas "recomiendo sí" ya están copiadas en `.claude/skills/` para que puedas revisarlas en el PR; si alguna queda en `no`, se borra su carpeta.
+La última columna la cambia **solo David**. El 2026-12-02 David aprobó en el chat todas las recomendaciones de Claude (sí a las instaladas, no a las de puntaje 100).
 
 Reglas completas en `CLAUDE.md` → *Skill Security Policy*. Los reportes JSON de
 cada escaneo están en `.security/skill-scans/<nombre>.json`.
 
 | Nombre | Fuente | Commit/versión | Score | Veredicto | Fecha | Aprobada por David |
 |---|---|---|---|---|---|---|
-| danceflow-diseno | propia del repo (`.claude/skills/danceflow-diseno`) | - | 0 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| redesign-existing-projects | github.com/nexu-io/open-design (original Leonxlnx/taste-skill) | - | 0 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| web-design-guidelines | github.com/nexu-io/open-design | 6a74a15 | 7 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| impeccable-design-polish | github.com/nexu-io/open-design | - | 21 | CAUTION (falso positivo revisado a mano) | 2026-12-02 | pendiente — recomiendo sí |
-| web-design | github.com/xiaopu-ai/web-design, sin `scripts/` | 22a4f48 | 43 (antes 59) | CAUTION (escaneo parcial, revisado a mano) | 2026-12-02 | pendiente — recomiendo sí |
-| find-skills | github.com/vercel-labs/skills | e097e34892e3 | 12 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| karpathy-guidelines | github.com/forrestchang/andrej-karpathy-skills | 2c606141936f | 0 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| grill-me | github.com/mattpocock/skills | fe3b143d813e | 0 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| grilling | github.com/mattpocock/skills | fe3b143d813e | 8 | SAFE | 2026-12-02 | pendiente — recomiendo sí |
-| agent-browser | github.com/vercel-labs/agent-browser · npm agent-browser@0.45.0 | 1db5fe0ee5fb | 0 | SAFE (CLI revisado aparte) | 2026-12-02 | pendiente — recomiendo sí |
-| impeccable | github.com/pbakaus/impeccable | b5394650b94d | 100 | DO NOT INSTALL | 2026-12-02 | pendiente — recomiendo no |
-| ui-ux-pro-max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | a242a3ed43da | 100 | DO NOT INSTALL | 2026-12-02 | pendiente — recomiendo no |
-| design-taste-frontend | github.com/Leonxlnx/taste-skill | 952435f63ace | 100 | DO NOT INSTALL | 2026-12-02 | pendiente — recomiendo no |
-| stack-diagram | github.com/caru-ini/stack-diagram | 1b375941783f | 100 | DO NOT INSTALL | 2026-12-02 | pendiente — recomiendo no |
-| hyperframes (opcional) | github.com/heygen-com/hyperframes | d0e22b3fd137 | 100 | DO NOT INSTALL | 2026-12-02 | pendiente — recomiendo no |
-| ecc (arnés completo) | github.com/affaan-m/ecc · npm ecc-universal@2.2.3 | 4adeee6 | 100 (328 skills: 250 SAFE, 24 CAUTION, 7 DNI, 47 incompletas) | DO NOT INSTALL — ver ECC_ANALISIS.md | 2026-12-02 | pendiente — recomiendo no |
+| danceflow-diseno | propia del repo (`.claude/skills/danceflow-diseno`) | - | 0 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| redesign-existing-projects | github.com/nexu-io/open-design (original Leonxlnx/taste-skill) | - | 0 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| web-design-guidelines | github.com/nexu-io/open-design | 6a74a15 | 7 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| impeccable-design-polish | github.com/nexu-io/open-design | - | 21 | CAUTION (falso positivo revisado a mano) | 2026-12-02 | sí (David, 2026-12-02) |
+| web-design | github.com/xiaopu-ai/web-design, sin `scripts/` | 22a4f48 | 43 (antes 59) | CAUTION (escaneo parcial, revisado a mano) | 2026-12-02 | sí (David, 2026-12-02) |
+| find-skills | github.com/vercel-labs/skills | e097e34892e3 | 12 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| karpathy-guidelines | github.com/forrestchang/andrej-karpathy-skills | 2c606141936f | 0 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| grill-me | github.com/mattpocock/skills | fe3b143d813e | 0 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| grilling | github.com/mattpocock/skills | fe3b143d813e | 8 | SAFE | 2026-12-02 | sí (David, 2026-12-02) |
+| agent-browser | github.com/vercel-labs/agent-browser · npm agent-browser@0.45.0 | 1db5fe0ee5fb | 0 | SAFE (CLI revisado aparte) | 2026-12-02 | sí (David, 2026-12-02) |
+| impeccable | github.com/pbakaus/impeccable | b5394650b94d | 100 | DO NOT INSTALL | 2026-12-02 | no (David, 2026-12-02) |
+| ui-ux-pro-max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | a242a3ed43da | 100 | DO NOT INSTALL | 2026-12-02 | no (David, 2026-12-02) |
+| design-taste-frontend | github.com/Leonxlnx/taste-skill | 952435f63ace | 100 | DO NOT INSTALL | 2026-12-02 | no (David, 2026-12-02) |
+| stack-diagram | github.com/caru-ini/stack-diagram | 1b375941783f | 100 | DO NOT INSTALL | 2026-12-02 | no (David, 2026-12-02) |
+| hyperframes (opcional) | github.com/heygen-com/hyperframes | d0e22b3fd137 | 100 | DO NOT INSTALL | 2026-12-02 | no (David, 2026-12-02) |
+| ecc (arnés completo) | github.com/affaan-m/ecc · npm ecc-universal@2.2.3 | 4adeee6 | 100 (328 skills: 250 SAFE, 24 CAUTION, 7 DNI, 47 incompletas) | DO NOT INSTALL — ver ECC_ANALISIS.md | 2026-12-02 | no (David, 2026-12-02) |
 
 ## Notas de los escaneos (SkillSpector 2.13.7, `--no-llm`)
 
