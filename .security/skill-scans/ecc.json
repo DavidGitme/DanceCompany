@@ -1,0 +1,1993 @@
+{
+ "repo": "https://github.com/affaan-m/ecc",
+ "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+ "version": "2.2.3",
+ "skillspector": "2.13.7",
+ "modo": "--no-llm, una skill por escaneo",
+ "fecha": "2026-12-02",
+ "skills": {
+  "accessibility": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "agent-architecture-audit": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agent-eval": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agent-harness-construction": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agent-introspection-debugging": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "agent-payment-x402": {
+   "score": 29,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "agent-runtime-gateway-smoke-test": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "agent-security-hardening": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agent-self-evaluation": {
+   "score": 13,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "agent-sort": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agentic-engineering": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "agentic-os": {
+   "score": 36,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "ai-first-engineering": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "ai-regression-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "android-clean-architecture": {
+   "score": 5,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "angular-developer": {
+   "score": 74,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 2
+  },
+  "api-connector-builder": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "api-design": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "architecture-decision-records": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "article-writing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "automation-audit-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "autonomous-agent-harness": {
+   "score": 42,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "autonomous-loops": {
+   "score": 39,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 18
+  },
+  "backend-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "benchmark-methodology": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "benchmark-optimization-loop": {
+   "score": 14,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "benchmark": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "bengali-nlp": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "blender-motion-state-inspection": {
+   "score": 28,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "blueprint": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "brand-discovery": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "brand-voice": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "brownfield-retrospective": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "browser-qa": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "bun-runtime": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "canary-watch": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "carrier-relationship-management": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "change-impact": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "cisco-ios-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "ck": {
+   "score": 100,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 4
+  },
+  "click-path-audit": {
+   "score": 20,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "clickhouse-io": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "code-tour": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "codebase-onboarding": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "codehealth-mcp": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "coding-standards": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "competitive-platform-analysis": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "competitive-report-structure": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "compose-multiplatform-patterns": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "config-gc": {
+   "score": 43,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 11
+  },
+  "config-health": {
+   "score": 34,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "configure-ecc": {
+   "score": 12,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "connections-optimizer": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "content-engine": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "content-hash-cache-pattern": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "context-and-decisions": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "context-budget": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "continuous-agent-loop": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "continuous-learning-v2": {
+   "score": 100,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 11
+  },
+  "continuous-learning": {
+   "score": 49,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "contract-first": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "conventional-commit-review": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "cost-aware-llm-pipeline": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "cost-tracking": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "council-multi-model": {
+   "score": 7,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "council": {
+   "score": 6,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "counterparty-channel-discipline": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "cpp-coding-standards": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "cpp-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "crosspost": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "csharp-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "customer-billing-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "customs-trade-compliance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "dart-flutter-patterns": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "dashboard-builder": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "data-scraper-agent": {
+   "score": 9,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "data-throughput-accelerator": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "database-migrations": {
+   "score": 12,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "deep-research": {
+   "score": 22,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "deepseek-harness-setup": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "defi-amm-security": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "delivery-gate": {
+   "score": 48,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "deployment-patterns": {
+   "score": 14,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "design-system": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "dev-team": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "devfleet": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "django-celery": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "django-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "django-security": {
+   "score": 22,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "django-tdd": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "django-verification": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "dmux-workflows": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "docker-patterns": {
+   "score": 34,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 5
+  },
+  "docs-governance": {
+   "score": 16,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "documentation-lookup": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "dotnet-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "dynamic-workflow-mode": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "e2e-testing": {
+   "score": 12,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ecc-contribution-review": {
+   "score": 94,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "ecc-guide": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ecc-recipes": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ecc-tools-cost-audit": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "email-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "energy-procurement": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "enterprise-agent-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "error-handling": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "esign-field-placement": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "eval-harness": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "evm-token-decimals": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "exa-search": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "fal-ai-media": {
+   "score": 10,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "fastapi-patterns": {
+   "score": 22,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 2
+  },
+  "finance-billing-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "flox-environments": {
+   "score": 10,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "flutter-dart-code-review": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "foundation-models-on-device": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "frontend-a11y": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "frontend-design-direction": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "frontend-patterns": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "frontend-slides": {
+   "score": 43,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "fsharp-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "gan-style-harness": {
+   "score": 59,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 5
+  },
+  "gateguard": {
+   "score": 86,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 6
+  },
+  "generating-python-installer": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "git-workflow": {
+   "score": 52,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 4
+  },
+  "github-ops": {
+   "score": 29,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "godot-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "godot-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "golang-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "golang-testing": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "google-workspace-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "growth-log": {
+   "score": 21,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "healthcare-cdss-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "healthcare-emr-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "healthcare-eval-harness": {
+   "score": 12,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "healthcare-phi-compliance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "hermes-imports": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "hexagonal-architecture": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "hipaa-compliance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "homelab-network-readiness": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "homelab-network-setup": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "homelab-pihole-dns": {
+   "score": 54,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "homelab-vlan-segmentation": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "homelab-wireguard-vpn": {
+   "score": 53,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 3
+  },
+  "hookify-rules": {
+   "score": 61,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete",
+   "hallazgos_high": 5
+  },
+  "i18n-sync": {
+   "score": 3,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "inherit-legacy-style": {
+   "score": 32,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "intent-driven-development": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "inventory-demand-planning": {
+   "score": 28,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete",
+   "hallazgos_high": 1
+  },
+  "investor-materials": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "investor-outreach": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "ios-icon-gen": {
+   "score": 14,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "issue-review": {
+   "score": 19,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "iterative-retrieval": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ito-baskets": {
+   "score": 62,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 7
+  },
+  "ito-compute": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ito-inference": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "ito-training": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "java-coding-standards": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "jira-integration": {
+   "score": 30,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "jpa-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "knowledge-ops": {
+   "score": 6,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "kotlin-coroutines-flows": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "kotlin-exposed-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "kotlin-ktor-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "kotlin-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "kotlin-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "kubernetes-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "laravel-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "laravel-plugin-discovery": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "laravel-security": {
+   "score": 33,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 4
+  },
+  "laravel-tdd": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "laravel-verification": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "latency-critical-systems": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "lead-intelligence": {
+   "score": 22,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete",
+   "hallazgos_high": 1
+  },
+  "leanrea": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "liquid-glass-design": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "living-docs-governance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "llm-trading-agent-security": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "logistics-exception-management": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "loop-design-check": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "mailtrap-email-integration": {
+   "score": 6,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "make-interfaces-feel-better": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "manim-video": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "market-research": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "marketing-campaign": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "master-agreement-generator": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "mcp-dependency-review": {
+   "score": 12,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "mcp-server-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "messages-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "ml-adoption-playbook": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "mle-workflow": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "module-governance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "module-regression": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "motion-advanced": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "motion-foundations": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "motion-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "mybatis-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "mysql-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "nanoclaw-repl": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "nasiko-control-plane": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "nestjs-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "netmiko-ssh-automation": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "network-bgp-diagnostics": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "network-config-validation": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "network-interface-health": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "nextjs-turbopack": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "nodejs-keccak256": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "nutrient-document-processing": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "nuxt4-patterns": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "openclaw-persona-forge": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "opensource-pipeline": {
+   "score": 25,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "operator-approval-loop": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "orch-add-feature": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "orch-build-mvp": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "orch-change-feature": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "orch-fix-defect": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "orch-pipeline": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "orch-refine-code": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "osint-investigation": {
+   "score": 3,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "parallel-execution-optimizer": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "perl-patterns": {
+   "score": 35,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 3
+  },
+  "perl-security": {
+   "score": 76,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 6
+  },
+  "perl-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "plan-canvas": {
+   "score": 17,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "plan-orchestrate": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "plankton-code-quality": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "platform-factory": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "postgres-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "prediction-market-oracle-research": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "prediction-market-risk-review": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "prisma-patterns": {
+   "score": 27,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "product-capability": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "product-lens": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "production-audit": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "production-scheduling": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "project-flow-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "prompt-caching-strategy": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "prompt-optimizer": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "python-patterns": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "python-testing": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "pytorch-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "quality-nonconformance": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "quarkus-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "quarkus-security": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "quarkus-tdd": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "quarkus-verification": {
+   "score": 31,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "rails-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "rails-security": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ralphinho-rfc-pipeline": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "react-native-patterns": {
+   "score": 17,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "react-patterns": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "react-performance": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "react-testing": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "recsys-pipeline-architect": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "recursive-decision-ledger": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "redis-patterns": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "regex-vs-llm-structured-text": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "remotion-video-creation": {
+   "score": 68,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 3
+  },
+  "repo-scan": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "research-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "returns-reverse-logistics": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "roundhouse-x402": {
+   "score": 50,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "rules-distill": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "rust-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "rust-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "safety-guard": {
+   "score": 44,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete",
+   "hallazgos_high": 5
+  },
+  "santa-method": {
+   "score": 20,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 1
+  },
+  "scientific-db-openalex-database": {
+   "score": 16,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "scientific-db-pubmed-database": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "scientific-db-uspto-database": {
+   "score": 9,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "scientific-pkg-gget": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "scientific-thinking-literature-review": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "scientific-thinking-scholar-evaluation": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "search-first": {
+   "score": 38,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete",
+   "hallazgos_high": 1
+  },
+  "security-bounty-hunter": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "security-review": {
+   "score": 16,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "security-scan": {
+   "score": 43,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "seo": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "short-video-distribution": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "skill-comply": {
+   "score": 100,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 10
+  },
+  "skill-host-compat": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "skill-scout": {
+   "score": 40,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete",
+   "hallazgos_high": 2
+  },
+  "skill-stocktake": {
+   "score": 14,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "social-graph-ranker": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "social-publisher": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "springboot-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "springboot-security": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "springboot-tdd": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "springboot-verification": {
+   "score": 6,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "story-lifecycle": {
+   "score": 84,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 4
+  },
+  "strategic-compact": {
+   "score": 42,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 2
+  },
+  "swift-actor-persistence": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "swift-concurrency-6-2": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "swift-protocol-di-testing": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "swiftui-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "taste-application": {
+   "score": 100,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 5
+  },
+  "taste-distillation": {
+   "score": 100,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "partial",
+   "hallazgos_high": 4
+  },
+  "taste": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "tasteforge-video": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "tdd-workflow": {
+   "score": 22,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "team-agent-orchestration": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "team-builder": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "terminal-opener": {
+   "score": 32,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 1
+  },
+  "terminal-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "terraform-patterns": {
+   "score": 31,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "test-collaboration": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "tinystruct-patterns": {
+   "score": 6,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "token-budget-advisor": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "token-card": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "typescript-patterns": {
+   "score": 12,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "ui-canvas": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "ui-demo": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "ui-to-vue": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "uncloud": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "unified-memory": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "unified-notifications-ops": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "verification-loop": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "video-editing": {
+   "score": 16,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "videodb": {
+   "score": 65,
+   "recomendacion": "DO_NOT_INSTALL",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 4
+  },
+  "visa-doc-translate": {
+   "score": 11,
+   "recomendacion": "SAFE",
+   "cobertura": "complete",
+   "hallazgos_high": 0
+  },
+  "vite-patterns": {
+   "score": 0,
+   "recomendacion": "CAUTION",
+   "cobertura": "partial",
+   "hallazgos_high": 0
+  },
+  "vue-patterns": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "web-perimeter-owasp-2025-audit": {
+   "score": 41,
+   "recomendacion": "CAUTION",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 3
+  },
+  "windows-desktop-e2e": {
+   "score": 15,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 1
+  },
+  "workspace-surface-audit": {
+   "score": 0,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "x-api": {
+   "score": 8,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  },
+  "yoruba-localization-testing": {
+   "score": 7,
+   "recomendacion": "SAFE",
+   "cobertura": "complete_with_caveats",
+   "hallazgos_high": 0
+  }
+ },
+ "carpeta_rules": {
+  "score": 100,
+  "recomendacion": "DO_NOT_INSTALL",
+  "cobertura": "partial"
+ },
+ "carpeta_agents": {
+  "score": 100,
+  "recomendacion": "DO_NOT_INSTALL",
+  "cobertura": "complete"
+ },
+ "carpeta_commands": {
+  "score": 100,
+  "recomendacion": "DO_NOT_INSTALL",
+  "cobertura": "partial"
+ }
+}

@@ -15,6 +15,7 @@ cada escaneo están en `.security/skill-scans/<nombre>.json`.
 | impeccable-design-polish | github.com/nexu-io/open-design | - | 21 | CAUTION | 2026-12-02 | pendiente |
 | web-design | github.com/xiaopu-ai/web-design | 22a4f48 | 59 | DO NOT INSTALL (ver nota) | 2026-12-02 | pendiente |
 | find-skills | github.com/vercel-labs/skills | 45961128e9e3 | 12 | SAFE | 2026-12-02 | pendiente |
+| ecc (arnés completo) | github.com/affaan-m/ecc · npm ecc-universal@2.2.3 | 4adeee6 | 100 (328 skills: 250 SAFE, 24 CAUTION, 7 DNI, 47 incompletas) | DO NOT INSTALL — ver ECC_ANALISIS.md | 2026-12-02 | pendiente |
 
 ## Notas de los escaneos (SkillSpector 2.13.7, `--no-llm`)
 
