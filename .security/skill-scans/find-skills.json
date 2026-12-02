@@ -1,11 +1,11 @@
 {
   "skill": {
     "name": "find-skills",
-    "source": "/tmp/guardian_umltn9c0/repo/skills/find-skills",
-    "scanned_at": "2026-12-02T05:08:41.200202+00:00",
+    "source": "/tmp/p3/vercel-labs_skills/skills/find-skills",
+    "scanned_at": "2026-12-02T11:40:34.641333+00:00",
     "origin": {
       "type": "directory",
-      "source": "/tmp/guardian_umltn9c0/repo/skills/find-skills"
+      "source": "vercel-labs_skills/skills/find-skills"
     }
   },
   "risk_assessment": {
@@ -30,7 +30,7 @@
   "issues": [
     {
       "id": "RP1",
-      "finding_id": "finding-ecefc7321bb44df689c3212a94613497",
+      "finding_id": "finding-00f04f797b8841748f150d3207ec5a61",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -61,7 +61,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-a78b46d1e682473a9e680b7d2b974583",
+      "finding_id": "finding-689b8e485ba7411ba51253b52b74f6e7",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -92,7 +92,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-95c90825ba1f4938be3715dc1aae1a19",
+      "finding_id": "finding-2de952c584c44c07a545f86a15c9d322",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -123,7 +123,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-f63bf8142a8440059f8ce3db713d23bc",
+      "finding_id": "finding-36b8b0d21f3945f290a879612b95e335",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -154,7 +154,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-ed30137fd1e74bd7a1c8d34e428553c4",
+      "finding_id": "finding-d64135a62e5b408594cb38b4a5025147",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -185,7 +185,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-5e394361565d47ef8dc54dc0f761dd15",
+      "finding_id": "finding-bd7bbf1dd53b44189663316de47ec29d",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -216,7 +216,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-f9edcc031b0b45889d55d1f0cadbf3c0",
+      "finding_id": "finding-4469c5f00589427884e8b376ea96316a",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -247,7 +247,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-147f49869cb2409b97147280b4f2bbcc",
+      "finding_id": "finding-bdb3cd84ffd54d58a973aec31fd374a2",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -278,7 +278,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-2bf88f4c09ac4ede97a305f8025f0c09",
+      "finding_id": "finding-0087ccfe6f2a433ab0b3548d972fcd0c",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -309,7 +309,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-14a5af76304f40a5a7655e7cc53fabe9",
+      "finding_id": "finding-f9712015fd074fbc9249ee34fce68736",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -340,7 +340,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-c30a2f30d83a49858abcb5b68c057351",
+      "finding_id": "finding-fb37ff23eddd4e8985969f4edd17fea0",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",
@@ -371,7 +371,7 @@
     },
     {
       "id": "RP1",
-      "finding_id": "finding-b6802db642a946d1bdd8a9b2f9b3723a",
+      "finding_id": "finding-130ec0feda104348b17452f10708eadc",
       "category": "MCP Rug Pull",
       "pattern": "MCP server referenced without pinned version: 'npx skills'.",
       "severity": "MEDIUM",

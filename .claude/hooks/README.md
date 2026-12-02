@@ -21,7 +21,7 @@ py -3 .claude/hooks/probar_guardian.py      # Windows
 python3 .claude/hooks/probar_guardian.py    # macOS / Linux
 ```
 
-Deben salir 26/26 pruebas correctas.
+Deben salir 27/27 pruebas correctas.
 
 ## Ojo
 
