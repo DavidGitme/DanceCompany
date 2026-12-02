@@ -101,7 +101,7 @@ export default function Sidebar({
       >
         {/* Marca */}
         <div className={['flex h-16 flex-shrink-0 items-center gap-3 border-b border-border px-4', compacto ? 'lg:justify-center' : ''].join(' ')}>
-          <img src={logoFna} alt="" className={['h-8 w-auto flex-shrink-0 object-contain', compacto ? 'lg:hidden' : ''].join(' ')} />
+          <img src={logoFna} alt="" className={['h-8 w-auto flex-shrink-0 object-contain brightness-0 opacity-85 dark:brightness-100 dark:opacity-100', compacto ? 'lg:hidden' : ''].join(' ')} />
           {!compacto && (
             <div className="min-w-0">
               <div className="font-display text-base leading-none text-text">F&amp;A Dance</div>
