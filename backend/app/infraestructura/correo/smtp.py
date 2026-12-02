@@ -11,6 +11,7 @@ from email.message import EmailMessage
 from email.utils import formataddr
 
 from app.config.settings import Configuracion
+from app.infraestructura.correo.plantilla import correo_html, html_desde_texto
 
 registro = logging.getLogger("danceflow.correo")
 
@@ -23,7 +24,15 @@ class CorreoSmtp:
     def configurado(self) -> bool:
         return self.configuracion.correo_configurado
 
-    def enviar(self, destino: str, asunto: str, texto: str, html: str | None = None) -> bool:
+    def enviar(self, destino: str, asunto: str, texto: str, html: str | None = None, **diseno) -> bool:
+        """`diseno` arma la versión HTML: titulo, parrafos, saludo, boton=(texto, url),
+        detalles=[(etiqueta, valor)], nota, etiqueta. Sin él, el HTML sale del texto."""
+        if html is None:
+            if diseno:
+                titulo = diseno.pop("titulo", asunto.split("·")[0].strip())
+                html = correo_html(titulo, diseno.pop("parrafos", []), **diseno)
+            else:
+                html = html_desde_texto(asunto, texto)
         if not self.configurado:
             registro.warning("Correo no configurado: no se envió el mensaje '%s'.", asunto)
             return False

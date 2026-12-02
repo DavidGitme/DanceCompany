@@ -50,7 +50,7 @@ class CorreoMemoria:
     def __init__(self):
         self.enviados = []
 
-    def enviar(self, destino, asunto, texto, html=None):
+    def enviar(self, destino, asunto, texto, html=None, **diseno):
         self.enviados.append((destino, texto))
         return True
 

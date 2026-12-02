@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.aplicacion.dtos.comun_dto import ListaRespuesta
-from app.aplicacion.dtos.financiero_dto import AcudienteOpcion
+from app.aplicacion.dtos.financiero_dto import PagadorOpcion
 from app.aplicacion.dtos.matriculas_dto import (
     InscripcionTallerCreateDto,
     InscripcionTallerRespuesta,
@@ -31,11 +31,11 @@ def listar_inscripciones_taller(
 
 
 # Apoyo del formulario: quién puede pagar por el estudiante
-@router.get("/acudientes", response_model=list[AcudienteOpcion], dependencies=permiso)
-def acudientes_del_estudiante(
+@router.get("/pagadores", response_model=list[PagadorOpcion], dependencies=permiso)
+def pagadores_del_estudiante(
     estudiante: int = Query(..., gt=0), gestor=Depends(gestor_inscripciones_taller)
 ):
-    return gestor.acudientes(estudiante)
+    return gestor.pagadores(estudiante)
 
 
 @router.get("/{identificador}", response_model=InscripcionTallerRespuesta, dependencies=permiso)

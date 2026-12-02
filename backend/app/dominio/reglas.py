@@ -184,3 +184,60 @@ def dia_de(fecha) -> str:
 def se_cruzan(inicio_a, fin_a, inicio_b, fin_b) -> bool:
     """True si dos franjas [inicio, fin) se cruzan."""
     return inicio_a < fin_b and inicio_b < fin_a
+
+
+# ---------- Convocatorias y preinscripción (bd/08) ----------
+PREINSCRIPCION_EN_ESPERA = "En lista de espera"
+# Con cupos, la preinscripción admite hasta el doble; después pasa a la lista de espera
+FACTOR_CUPOS_PREINSCRIPCION = 2
+TIPO_GRUPO_COMPETENCIA = "Competencia"
+NIVEL_COMPETENCIA = "Avanzado"
+
+
+def limite_preinscripciones(cupos: int | None) -> int | None:
+    """Preinscripciones que se reciben antes de la lista de espera (None = sin límite)."""
+    return None if cupos is None else cupos * FACTOR_CUPOS_PREINSCRIPCION
+
+
+# ---------- Planes y cobros ----------
+def sumar_meses(fecha, meses: int):
+    """Misma fecha `meses` después; si ese mes es más corto, el último día del mes."""
+    from calendar import monthrange
+
+    total = fecha.month - 1 + meses
+    anio, mes = fecha.year + total // 12, total % 12 + 1
+    return fecha.replace(year=anio, month=mes, day=min(fecha.day, monthrange(anio, mes)[1]))
+
+
+def cuotas_permitidas(meses: int, maximo: int) -> list[int]:
+    """Cuotas en que se puede pagar un plan: reparten los meses por igual, hasta el máximo."""
+    return [n for n in range(1, maximo + 1) if meses % n == 0]
+
+
+def calcular_cobros(inicio, meses: int, valor, cuotas: int, dias_plazo: int):
+    """Cuentas de cobro de un plan: fecha de cobro, valor y fecha límite de cada cuota.
+
+    Las cuotas se cobran cada meses/cuotas meses desde el inicio. Los pesos que sobran al
+    dividir quedan en la última cuota, para que la suma sea exactamente el valor del plan.
+    """
+    from datetime import timedelta
+    from decimal import ROUND_DOWN, Decimal
+
+    total = Decimal(valor)
+    cuota = (total / cuotas).quantize(Decimal("1"), rounding=ROUND_DOWN)
+    salto = meses // cuotas
+    cobros = []
+    for i in range(cuotas):
+        fecha = sumar_meses(inicio, i * salto)
+        monto = cuota if i < cuotas - 1 else total - cuota * (cuotas - 1)
+        cobros.append({"fecha_pago": fecha, "valor_pagar": monto, "fecha_limite": fecha + timedelta(days=dias_plazo)})
+    return cobros
+
+
+# ---------- Hora de Colombia ----------
+# Vercel y Neon trabajan en UTC. Colombia no tiene horario de verano: siempre UTC-5.
+def ahora_colombia():
+    """Fecha y hora actual de Colombia, sin zona (como se guarda en las columnas TIMESTAMP)."""
+    from datetime import datetime, timedelta, timezone
+
+    return datetime.now(timezone(timedelta(hours=-5))).replace(tzinfo=None)

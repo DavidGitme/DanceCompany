@@ -18,6 +18,7 @@ from app.aplicacion.dtos.sitio_publico_dto import (
     SolicitudCreadaRespuesta,
     SolicitudEspacioSolicitud,
     TipoDocumentoPublico,
+    TipoPublicoOpcion,
 )
 from app.presentacion.dependencias.sitio_publico import (
     disponibilidad,
@@ -48,6 +49,11 @@ def estilos(repositorio=Depends(repositorio_sitio)):
 @router.get("/tipos-documento", response_model=list[TipoDocumentoPublico])
 def tipos_documento(repositorio=Depends(repositorio_sitio)):
     return repositorio.tipos_documento()
+
+
+@router.get("/tipos-publico", response_model=list[TipoPublicoOpcion])
+def tipos_publico(repositorio=Depends(repositorio_sitio)):
+    return repositorio.tipos_publico()
 
 
 # Aulas de la sede con sus franjas ocupadas en esa fecha (sin datos de personas)

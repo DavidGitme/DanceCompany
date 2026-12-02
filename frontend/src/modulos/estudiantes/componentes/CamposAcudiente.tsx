@@ -74,9 +74,11 @@ interface Props {
   deshabilitado?: boolean
   onCambiar: (valor: AcudienteFormulario) => void
   onQuitar?: () => void
+  // Título del bloque (por defecto "Acudiente N"; p. ej. "Responsable de pago 1")
+  titulo?: string
 }
 
-export default function CamposAcudiente({ valor, numero, tipos, parentescos, errores, deshabilitado, onCambiar, onQuitar }: Props) {
+export default function CamposAcudiente({ valor, numero, tipos, parentescos, errores, deshabilitado, onCambiar, onQuitar, titulo }: Props) {
   const [buscando, setBuscando] = useState(false)
   const [errorBusqueda, setErrorBusqueda] = useState<string | null>(null)
   const prefijo = `acudiente-${valor.clave}`
@@ -114,7 +116,7 @@ export default function CamposAcudiente({ valor, numero, tipos, parentescos, err
   return (
     <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:col-span-2 sm:grid-cols-2">
       <legend className="flex w-full items-center justify-between px-1 font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
-        Acudiente {numero}
+        {titulo ?? `${tr("Acudiente")} ${numero}`}
       </legend>
       {onQuitar && (
         <div className="-mt-2 flex justify-end sm:col-span-2">
@@ -123,7 +125,7 @@ export default function CamposAcudiente({ valor, numero, tipos, parentescos, err
             onClick={onQuitar}
             disabled={deshabilitado}
             className={`${claseBotonIcono} ${hoverPeligro}`}
-            aria-label={`Quitar acudiente ${numero}`}
+            aria-label={`${tr("Quitar")} ${titulo ?? `${tr("acudiente")} ${numero}`}`}
             title={tr("Quitar")}
           >
             <Icono nombre="eliminar" />

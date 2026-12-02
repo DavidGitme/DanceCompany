@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.dominio.repositorios.repositorio_pagos import RepositorioPagos
 from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
 from app.infraestructura.repositorios.comun_sql import (
+    NUMERO_COBRO,
     SALDO_MATRICULA,
     SALDO_MENSUALIDAD,
     PagadorSql,
@@ -19,12 +20,12 @@ ID_ESTUDIANTE = "COALESCE(mme.idEstudiante, ma.idEstudiante, it.idEstudiante)"
 COLUMNAS = f"""
     pg.idPago AS "idPago", {TIPO} AS tipo,
     CASE WHEN pg.idMensualidad IS NOT NULL
-              THEN 'Mensualidad ' || to_char(me.fecha_pago, 'YYYY-MM') || ' · ' || gme.nombre
+              THEN 'Cobro ' || {NUMERO_COBRO} || ' · ' || gme.nombre
          WHEN pg.idMatricula IS NOT NULL THEN 'Matrícula · ' || gma.nombre
          WHEN t.idTaller IS NOT NULL THEN 'Taller · ' || t.descripcion
          ELSE 'Taller' END AS concepto,
     pg.monto, pg.fecha_pago,
-    pg.idAcudiente AS "idAcudiente", pa.nombre AS pagador,
+    pg.idPersona AS "idPagador", pa.nombre AS pagador,
     pg.idMetodo AS "idMetodo", mp.nombre AS metodo,
     pg.idMensualidad AS "idMensualidad", pg.idMatricula AS "idMatricula",
     {ID_ESTUDIANTE} AS "idEstudiante", pe.nombre AS estudiante
@@ -32,8 +33,7 @@ COLUMNAS = f"""
 ORIGEN = f"""
     FROM pago pg
     JOIN metodo_pago mp ON mp.idMetodo = pg.idMetodo
-    JOIN acudiente a ON a.idAcudiente = pg.idAcudiente
-    JOIN persona pa ON pa.idPersona = a.idPersona
+    JOIN persona pa ON pa.idPersona = pg.idPersona
     LEFT JOIN mensualidad me ON me.idMensualidad = pg.idMensualidad
     LEFT JOIN matricula mme ON mme.idMatricula = me.idMatricula
     LEFT JOIN grupo gme ON gme.idGrupo = mme.idGrupo
@@ -46,7 +46,7 @@ ORIGEN = f"""
 """
 
 FILTROS = {
-    "acudiente": "pg.idAcudiente = :acudiente",
+    "pagador": "pg.idPersona = :pagador",
     "metodo": "pg.idMetodo = :metodo",
     "mensualidad": "pg.idMensualidad = :mensualidad",
     "matricula": "pg.idMatricula = :matricula",

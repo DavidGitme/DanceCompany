@@ -56,6 +56,12 @@ class RecuperarClave:
             "Recibimos una solicitud para cambiar la contraseña de tu cuenta.\n"
             f"Abre este enlace en los próximos {MINUTOS_RECUPERAR} minutos para crear una nueva:\n\n{enlace}\n\n"
             "Si no fuiste tú, ignora este correo: tu contraseña sigue igual.\n",
+            titulo="Nueva contraseña",
+            etiqueta="Tu cuenta",
+            saludo=f"Hola, {cuenta['nombre']}",
+            parrafos=["Recibimos una solicitud para cambiar la contraseña de tu cuenta del portal."],
+            boton=("Crear nueva contraseña", enlace),
+            nota=f"El enlace vence en {MINUTOS_RECUPERAR} minutos. Si no fuiste tú, ignora este correo: tu contraseña sigue igual.",
         )
         return MENSAJE_SOLICITUD
 
@@ -78,9 +84,17 @@ class RecuperarClave:
             "Crea tu contraseña con este enlace (vence en 48 horas):\n\n"
             f"{enlace}\n\n"
             "Si el enlace vence, usa \"¿Olvidaste tu contraseña?\" en la página de inicio de sesión.\n",
+            titulo="Bienvenido a la pista",
+            etiqueta="Tu cuenta",
+            saludo=f"Hola, {nombre}",
+            parrafos=[motivo, "Crea tu contraseña para entrar al portal. Tu usuario es tu número de documento."],
+            detalles=[("Usuario", documento)],
+            boton=("Crear mi contraseña", enlace),
+            nota="El enlace vence en 48 horas. Si vence, usa «¿Olvidaste tu contraseña?» al iniciar sesión.",
         )
 
-    def bienvenida(self, documento: str, nombre: str, email: str) -> bool:
+    def bienvenida(self, documento: str, nombre: str, email: str,
+                   motivo: str = "Tu sede te inscribió en F&A Dance Company.") -> bool:
         """Cuando la sede ya le asignó una contraseña: el correo no la incluye."""
         return self.correo.enviar(
             email,
@@ -90,6 +104,13 @@ class RecuperarClave:
             f"Para entrar al portal usa tu número de documento ({documento}) como usuario y la "
             "contraseña que te entregaron en la sede.\n"
             f"Puedes cambiarla cuando quieras desde {self.frontend_url} con \"¿Olvidaste tu contraseña?\".\n",
+            titulo="Bienvenido a la pista",
+            etiqueta="Tu cuenta",
+            saludo=f"Hola, {nombre}",
+            parrafos=[motivo, "Entra al portal con tu número de documento y la contraseña que te entregaron en la sede."],
+            detalles=[("Usuario", documento)],
+            boton=("Ir al portal", self.frontend_url),
+            nota="Puedes cambiar tu contraseña cuando quieras con «¿Olvidaste tu contraseña?».",
         )
 
     # ---------- Nueva contraseña ----------

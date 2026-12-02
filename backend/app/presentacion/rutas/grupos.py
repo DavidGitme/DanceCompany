@@ -3,13 +3,15 @@ from fastapi import APIRouter, Depends, Query, status
 from app.aplicacion.dtos.comun_dto import CambioEstadoSolicitud, ListaRespuesta
 from app.aplicacion.dtos.grupos_dto import (
     AulaOpcion,
+    CandidatoGrupo,
+    GrupoCompetenciaNuevoDto,
     GrupoCreateDto,
     GrupoOpcion,
     GrupoRespuesta,
     GrupoUpdateDto,
     TipoGrupoRespuesta,
 )
-from app.presentacion.dependencias.academicos import gestor_grupos
+from app.presentacion.dependencias.academicos import gestor_grupos, grupos_con_integrantes
 from app.presentacion.dependencias.auth import requiere_permiso
 from app.presentacion.dependencias.sede import alcance_sede, filtro_sede
 
@@ -49,6 +51,32 @@ def aulas_de_sede(sede: int = Query(..., gt=0), gestor=Depends(gestor_grupos)):
     return gestor.aulas(sede)
 
 
+# Aceptados de una convocatoria que se pueden agregar al grupo (misma sede; con nivel, edad del nivel)
+@router.get("/candidatos", response_model=list[CandidatoGrupo], dependencies=permiso)
+def candidatos_de_convocatoria(
+    convocatoria: int = Query(gt=0),
+    sede: int | None = Depends(filtro_sede),
+    nivel: int | None = Query(None, gt=0),
+    caso=Depends(grupos_con_integrantes),
+):
+    return caso.candidatos(convocatoria, sede, nivel)
+
+
+# Grupo de competencia: se crea y edita desde Grupos con su convocatoria e integrantes
+@router.post(
+    "/competencia", response_model=GrupoRespuesta, status_code=status.HTTP_201_CREATED, dependencies=permiso
+)
+def crear_grupo_competencia(solicitud: GrupoCompetenciaNuevoDto, caso=Depends(grupos_con_integrantes)):
+    return caso.crear_competencia(solicitud.model_dump())
+
+
+@router.put("/competencia/{identificador}", response_model=GrupoRespuesta, dependencies=permiso)
+def actualizar_grupo_competencia(
+    identificador: int, solicitud: GrupoCompetenciaNuevoDto, caso=Depends(grupos_con_integrantes)
+):
+    return caso.actualizar_competencia(identificador, solicitud.model_dump())
+
+
 @router.get("/{identificador}", response_model=GrupoRespuesta, dependencies=permiso)
 def detalle_grupo(identificador: int, gestor=Depends(gestor_grupos)):
     return gestor.obtener(identificador)
@@ -57,8 +85,8 @@ def detalle_grupo(identificador: int, gestor=Depends(gestor_grupos)):
 @router.post(
     "", response_model=GrupoRespuesta, status_code=status.HTTP_201_CREATED, dependencies=permiso
 )
-def crear_grupo(solicitud: GrupoCreateDto, gestor=Depends(gestor_grupos)):
-    return gestor.crear(solicitud.model_dump())
+def crear_grupo(solicitud: GrupoCreateDto, caso=Depends(grupos_con_integrantes)):
+    return caso.crear_regular(solicitud.model_dump())
 
 
 @router.put("/{identificador}", response_model=GrupoRespuesta, dependencies=permiso)

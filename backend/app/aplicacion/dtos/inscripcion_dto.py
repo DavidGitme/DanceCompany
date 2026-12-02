@@ -26,6 +26,8 @@ class AcudienteInscripcion(BaseModel):
     idPersona: int | None = Field(default=None, gt=0)
     persona: PersonaNueva | None = None
     idParentesco: int = Field(gt=0)
+    # El acudiente también responde por los pagos (por defecto sí)
+    paga: bool = True
 
     @model_validator(mode="after")
     def una_sola_fuente(self):
@@ -45,10 +47,18 @@ class InscripcionSolicitud(BaseModel):
     idSede: int = Field(gt=0)
     # Acudiente opcional (uno como máximo)
     acudientes: list[AcudienteInscripcion] = Field(default_factory=list, max_length=1)
-    # Matrícula opcional en un grupo de la misma sede
+    # Otras personas que pagan (cuando el acudiente no paga o comparte el pago)
+    responsablesPago: list[AcudienteInscripcion] = Field(default_factory=list, max_length=2)
+    # Matrícula opcional en un grupo de la misma sede: plan, cuotas y términos
     idGrupo: int | None = Field(default=None, gt=0)
-    valor_matricula: Decimal | None = Field(default=None, **DINERO)
+    valor_matricula: Decimal | None = Field(default=None, description="Por defecto, el precio único", **DINERO)
     fecha_matricula: date | None = None
+    idPlan: int | None = Field(default=None, gt=0)
+    cuotas: int = Field(default=1, gt=0, le=12)
+    aceptaTerminos: bool = False
+    terminosVersion: str | None = Field(default=None, max_length=10)
+    # Preinscripción del sitio de la que sale esta inscripción
+    idPreinscripcion: int | None = Field(default=None, gt=0)
     # Cuenta para el portal del estudiante: su usuario es el número de documento.
     # Con clave, la sede se la entrega en persona; sin clave, le llega un enlace al correo
     # para que la cree él mismo.
@@ -57,8 +67,8 @@ class InscripcionSolicitud(BaseModel):
 
     @model_validator(mode="after")
     def matricula_completa(self):
-        if self.idGrupo is not None and self.valor_matricula is None:
-            raise ValueError("Indica el valor de la matrícula.")
+        if self.idGrupo is not None and self.idPlan is None:
+            raise ValueError("Elige el plan de pago de la matrícula.")
         return self
 
 
@@ -72,6 +82,8 @@ class AcudienteRespuesta(BaseModel):
     email: str | None
     idParentesco: int
     parentesco: str
+    esAcudiente: bool = True
+    paga: bool = True
 
 
 class InscripcionRespuesta(BaseModel):
@@ -94,7 +106,8 @@ class PersonaEncontrada(BaseModel):
 
 
 class VincularAcudienteSolicitud(AcudienteInscripcion):
-    pass
+    # False = solo responsable de pago (no es el acudiente legal)
+    esAcudiente: bool = True
 
 
 class EditarAcudienteSolicitud(BaseModel):

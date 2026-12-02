@@ -20,7 +20,7 @@ export interface Opcion {
 export interface CampoFormulario {
   clave: string
   etiqueta: string
-  tipo?: "texto" | "numero" | "fecha" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave"
+  tipo?: "texto" | "numero" | "fecha" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen"
   requerido?: boolean
   ayuda?: string
   min?: number
@@ -40,6 +40,8 @@ export interface CampoFormulario {
   soloLectura?: boolean
   // Nombre de una persona: no admite números (el backend aplica la misma regla)
   nombrePersona?: boolean
+  // Casilla: texto que acompaña la marca ("Aceptaron los términos…")
+  textoCasilla?: string
 }
 
 export interface ColumnaTabla<T> {
@@ -96,6 +98,10 @@ export interface DefinicionRecurso<T> {
   detalle?: ColumnaTabla<T>[]
   // Oculta la acción "Ver" (el módulo tiene su propia ficha)
   sinVer?: boolean
+  // Oculta "Editar" aunque tenga campos (p. ej. cobros: solo cambian de estado)
+  sinEditar?: boolean
+  // Etiqueta del botón de crear (por defecto "Nuevo {singular}")
+  etiquetaCrear?: string
 }
 
 // Valor de los campos padre ("" si falta alguno)
@@ -216,7 +222,8 @@ export function validarCampos(
     const valor = valores[campo.clave]
     const vacio = Array.isArray(valor) ? valor.length === 0 : !String(valor ?? "").trim()
     if (campo.requerido && vacio) {
-      encontrados[campo.clave] = campo.tipo === "multiple" ? "Selecciona al menos una opción." : "Este campo es obligatorio."
+      encontrados[campo.clave] =
+        campo.tipo === "multiple" ? "Selecciona al menos una opción." : campo.tipo === "casilla" ? "Debes marcar esta casilla." : "Este campo es obligatorio."
       return
     }
     if (vacio || Array.isArray(valor)) return
@@ -501,6 +508,30 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     ))}
                   </select>
                 )
+              } else if (campo.tipo === "casilla") {
+                const marcada = comoTexto(valor) === "si"
+                control = (
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 font-body text-sm transition-colors focus-within:outline-2 focus-within:outline-accent ${marcada ? "border-accent bg-accent/10 text-text" : "border-border text-text-soft hover:border-accent/50"}`}>
+                    <input
+                      {...comunes}
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                      checked={marcada}
+                      onChange={(e) => cambiar(campo.clave, e.target.checked ? "si" : "")}
+                    />
+                    <span>{tr(campo.textoCasilla ?? campo.etiqueta)}</span>
+                  </label>
+                )
+              } else if (campo.tipo === "imagen") {
+                control = (
+                  <CampoImagen
+                    id={id}
+                    valor={comoTexto(valor)}
+                    deshabilitado={guardando}
+                    describe={describe}
+                    onCambiar={(url) => cambiar(campo.clave, url)}
+                  />
+                )
               } else if (campo.tipo === "area") {
                 control = (
                   <textarea
@@ -514,7 +545,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                   />
                 )
               } else {
-                const tipos = { texto: "text", numero: "number", fecha: "date", email: "email", tel: "tel", clave: "password" } as const
+                const tipos = { texto: "text", numero: "number", fecha: "date", fechaHora: "datetime-local", email: "email", tel: "tel", clave: "password" } as const
                 control = (
                   <input
                     {...comunes}
@@ -540,7 +571,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     </p>
                   )}
                 <div className={campo.ancho === "mitad" ? "" : "sm:col-span-2"}>
-                  <label htmlFor={campo.tipo === "multiple" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
+                  <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                     {tr(campo.etiqueta)}
                     {campo.requerido && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
                   </label>
@@ -637,6 +668,73 @@ export function DetalleRecurso<T>({
 
 /* ─── Pantalla ─── */
 
+/* ─── Foto (Vercel Blob): sube el archivo y guarda la URL en el campo ─── */
+
+function CampoImagen({ id, valor, deshabilitado, describe, onCambiar }: {
+  id: string
+  valor: string
+  deshabilitado: boolean
+  describe?: string
+  onCambiar: (url: string) => void
+}) {
+  const [subiendo, setSubiendo] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const entrada = useRef<HTMLInputElement>(null)
+  const subir = async (archivo: File | undefined) => {
+    if (!archivo) return
+    setError(null)
+    if (archivo.size > 4 * 1024 * 1024) {
+      setError(tr("La imagen pesa más de 4 MB."))
+      return
+    }
+    setSubiendo(true)
+    try {
+      onCambiar((await recursoApi.subirImagen(archivo)).url)
+    } catch (e) {
+      setError(mensajeError(e))
+    } finally {
+      setSubiendo(false)
+      if (entrada.current) entrada.current.value = ""
+    }
+  }
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center" aria-describedby={describe}>
+      <div className="relative grid aspect-[4/3] w-full shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-surface-alt sm:w-40">
+        {valor ? (
+          <img src={valor} alt={tr("Vista previa de la foto")} className="h-full w-full object-cover" />
+        ) : (
+          <span className="px-3 text-center font-body text-xs text-text-muted">{tr("Sin foto")}</span>
+        )}
+        {subiendo && <span className="esqueleto absolute inset-0" aria-hidden="true" />}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <input
+          ref={entrada}
+          id={id}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={deshabilitado || subiendo}
+          onChange={(e) => subir(e.target.files?.[0])}
+          className="block w-full font-body text-xs text-text-soft file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-accent file:px-4 file:py-2 file:font-condensed file:text-xs file:font-bold file:uppercase file:tracking-wider file:text-on-accent"
+        />
+        <p className="font-body text-xs text-text-muted">{subiendo ? tr("Subiendo…") : tr("JPG, PNG o WebP de máximo 4 MB.")}</p>
+        {valor && !subiendo && (
+          <button type="button" onClick={() => onCambiar("")} className="self-start font-condensed text-xs font-semibold uppercase tracking-wider text-red-600 hover:underline dark:text-red-300">
+            {tr("Quitar foto")}
+          </button>
+        )}
+        {error && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300">{error}</p>}
+      </div>
+    </div>
+  )
+}
+
+// Otra forma de crear desde la misma pantalla (p. ej. "Nuevo grupo de competencia")
+export interface CreacionExtra {
+  etiqueta: string
+  definicion: DefinicionRecurso<any> // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
 interface PantallaRecursoProps<T> {
   definicion: DefinicionRecurso<T>
   // Abre el formulario de creación al entrar (acciones rápidas del Dashboard)
@@ -660,6 +758,12 @@ interface PantallaRecursoProps<T> {
   privilegios?: string[]
   // Contenido bajo el encabezado (avisos propios del módulo)
   antesDeLista?: ReactNode
+  // Botones de creación adicionales con su propia definición (ruta y campos)
+  creacionesExtra?: CreacionExtra[]
+  // Edición con otra definición para algunas filas (grupo de competencia)
+  definicionEdicion?: (fila: T) => DefinicionRecurso<any> | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
+  // Se llama con la respuesta del servidor al crear (avisos del backend)
+  alCreado?: (respuesta: unknown) => void
 }
 
 type Accion<T> = { tipo: "estado" | "eliminar"; fila: T } | null
@@ -677,6 +781,9 @@ export default function PantallaRecurso<T extends FilaBase>({
   puedeGestionar,
   privilegios,
   antesDeLista,
+  creacionesExtra,
+  definicionEdicion,
+  alCreado,
 }: PantallaRecursoProps<T>) {
   // Lo que el rol puede hacer en el módulo; el backend vuelve a validar cada acción
   const permitido = (accion: string) => !privilegios || privilegios.includes(accion)
@@ -689,7 +796,9 @@ export default function PantallaRecurso<T extends FilaBase>({
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<{ mensaje: string; sinPermiso: boolean } | null>(null)
   const [opcionesFiltro, setOpcionesFiltro] = useState<Record<string, Opcion[]>>({})
-  const [formulario, setFormulario] = useState<{ modo: "crear" | "editar"; fila: T | null } | null>(null)
+  // `propia`: definición distinta a la de la lista (creación extra o edición especial)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [formulario, setFormulario] = useState<{ modo: "crear" | "editar"; fila: T | null; propia?: DefinicionRecurso<any> } | null>(null)
   const [accion, setAccion] = useState<Accion<T>>(null)
   const [procesando, setProcesando] = useState(false)
   const [errorAccion, setErrorAccion] = useState<string | undefined>()
@@ -754,17 +863,20 @@ export default function PantallaRecurso<T extends FilaBase>({
   const fuentesBase = useMemo(() => {
     const nombres = new Set<string>()
     definicionBase.filtros?.forEach((f) => nombres.add(f.fuente))
-    definicionBase.campos.forEach((c) => c.fuente && !c.dependeDe && nombres.add(c.fuente))
+    ;[definicionBase, ...(creacionesExtra ?? []).map((c) => c.definicion)].forEach((d) =>
+      d.campos.forEach((c) => c.fuente && !c.dependeDe && nombres.add(c.fuente)),
+    )
     return [...nombres]
-  }, [definicionBase])
+  }, [definicionBase, creacionesExtra])
 
   const cargarFuentes = useCallback(() => {
+    const todas: Record<string, CargadorOpciones> = Object.assign({}, ...(creacionesExtra ?? []).map((c) => c.definicion.fuentes ?? {}), definicion.fuentes ?? {})
     fuentesBase.forEach((nombre) => {
-      definicion.fuentes?.[nombre]?.({})
+      todas[nombre]?.({})
         .then((lista) => setOpcionesFiltro((prev) => ({ ...prev, [nombre]: lista })))
         .catch(() => setOpcionesFiltro((prev) => ({ ...prev, [nombre]: prev[nombre] ?? [] })))
     })
-  }, [definicion, fuentesBase])
+  }, [definicion, fuentesBase, creacionesExtra])
 
   useEffect(() => {
     cargarFuentes()
@@ -793,15 +905,17 @@ export default function PantallaRecurso<T extends FilaBase>({
 
   const guardar = async (valores: Valores): Promise<ErrorGuardado | null> => {
     const modo = formulario?.modo ?? "crear"
+    const def = formulario?.propia ?? definicion
     try {
-      const cuerpo = definicion.aSolicitud(valores, modo)
+      const cuerpo = def.aSolicitud(valores, modo)
       if (modo === "crear") {
-        await recursoApi.crear(definicion.ruta, cuerpo)
+        alCreado?.(await recursoApi.crear(def.ruta, cuerpo))
       } else if (formulario?.fila) {
-        await recursoApi.actualizar(definicion.ruta, formulario.fila[definicion.idClave] as unknown as string, cuerpo)
+        await recursoApi.actualizar(def.ruta, formulario.fila[def.idClave as keyof T] as unknown as string, cuerpo)
       }
       setFormulario(null)
-      setAviso(tr(modo === "crear" ? "{articulo} {singular} se creó correctamente." : "{articulo} {singular} se actualizó correctamente.", { articulo, singular: tr(definicion.singular) }))
+      const art = def.genero === "f" ? "La" : "El"
+      setAviso(tr(modo === "crear" ? "{articulo} {singular} se creó correctamente." : "{articulo} {singular} se actualizó correctamente.", { articulo: art, singular: tr(def.singular) }))
       // Los catálogos nuevos aparecen en los filtros y formularios
       cargarFuentes()
       await cargar()
@@ -863,8 +977,8 @@ export default function PantallaRecurso<T extends FilaBase>({
       <div className="flex items-center justify-end gap-1">
         {ver}
         {accionesFila?.(fila)}
-        {permitido("editar") && (definicion.campos.length > 0 || alEditar) && (
-          <button type="button" className={`${claseBotonIcono} ${hoverNeutro}`} onClick={() => (alEditar ? alEditar(fila) : setFormulario({ modo: "editar", fila }))} aria-label={tr("Editar {nombre}", { nombre })} title={tr("Editar")}>
+        {permitido("editar") && !definicion.sinEditar && (definicion.campos.length > 0 || alEditar) && (
+          <button type="button" className={`${claseBotonIcono} ${hoverNeutro}`} onClick={() => (alEditar ? alEditar(fila) : setFormulario({ modo: "editar", fila, propia: definicionEdicion?.(fila) }))} aria-label={tr("Editar {nombre}", { nombre })} title={tr("Editar")}>
             <Icono nombre="editar" />
           </button>
         )}
@@ -950,10 +1064,18 @@ export default function PantallaRecurso<T extends FilaBase>({
           <p className="mt-2 font-body text-sm text-text-soft">{tr(definicion.descripcion)}</p>
         </div>
         {permiteCrear && (
-          <button type="button" onClick={abrirNuevo} className={claseBotonPrincipal}>
-            <Icono nombre="mas" />
-            {tr(definicion.genero === "f" ? "Nueva {singular}" : "Nuevo {singular}", { singular: tr(definicion.singular) })}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {creacionesExtra?.map((extra) => (
+              <button key={extra.etiqueta} type="button" onClick={() => setFormulario({ modo: "crear", fila: null, propia: extra.definicion })} className={claseBotonSecundario}>
+                <Icono nombre="mas" />
+                {tr(extra.etiqueta)}
+              </button>
+            ))}
+            <button type="button" onClick={abrirNuevo} className={claseBotonPrincipal}>
+              <Icono nombre="mas" />
+              {definicion.etiquetaCrear ? tr(definicion.etiquetaCrear) : tr(definicion.genero === "f" ? "Nueva {singular}" : "Nuevo {singular}", { singular: tr(definicion.singular) })}
+            </button>
+          </div>
         )}
       </header>
 
@@ -1126,9 +1248,13 @@ export default function PantallaRecurso<T extends FilaBase>({
 
       {formulario && (
         <FormularioRecurso
-          definicion={camposDelModo(conSedeFija(definicionBase, sedeFija, formulario.modo), formulario.modo)}
+          definicion={camposDelModo(conSedeFija(formulario.propia ?? definicionBase, sedeFija, formulario.modo), formulario.modo)}
           modo={formulario.modo}
-          valoresIniciales={formulario.fila ? definicion.aFormulario(formulario.fila) : { ...(definicion.valoresIniciales ?? {}) }}
+          valoresIniciales={
+            formulario.fila
+              ? (formulario.propia ?? definicion).aFormulario(formulario.fila)
+              : { ...((formulario.propia ? conSedeFija(formulario.propia, sedeFija) : definicion).valoresIniciales ?? {}) }
+          }
           opcionesBase={opcionesFiltro}
           onGuardar={guardar}
           onCerrar={() => setFormulario(null)}

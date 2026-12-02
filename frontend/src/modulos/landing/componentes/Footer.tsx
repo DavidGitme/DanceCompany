@@ -51,6 +51,20 @@ const socials = [
   },
 ]
 
+// Software de terceros que usa la plataforma (verificado contra package.json y requirements.txt)
+const licencias = [
+  { grupo: "Interfaz", items: [
+    ["React y React DOM", "MIT"], ["Vite", "MIT"], ["Tailwind CSS", "MIT"], ["TypeScript", "Apache-2.0"], ["Heroicons", "MIT"],
+  ] },
+  { grupo: "Servidor", items: [
+    ["FastAPI", "MIT"], ["Uvicorn", "BSD-3-Clause"], ["Pydantic", "MIT"], ["SQLAlchemy", "MIT"], ["psycopg", "LGPL-3.0"],
+    ["PyJWT", "MIT"], ["pwdlib y argon2-cffi", "MIT"], ["email-validator", "Unlicense"], ["python-multipart", "Apache-2.0"], ["vercel-blob", "MIT"],
+  ] },
+  { grupo: "Tipografías", items: [
+    ["Anton", "OFL-1.1"], ["Barlow Condensed", "OFL-1.1"], ["Inter", "OFL-1.1"], ["Big Shoulders Display", "OFL-1.1"],
+  ] },
+]
+
 export default function Footer() {
   const { t } = useIdioma()
   return (
@@ -105,6 +119,33 @@ export default function Footer() {
             ))}
           </div>
         </div>
+
+        <details className="group mt-6 border-t border-border pt-4">
+          <summary className={`inline-flex cursor-pointer list-none items-center gap-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-text-soft ${hoverMorado} ${focoVisible}`}>
+            {t("Licencias de código abierto")}
+            <svg className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+          </summary>
+          <div className="mt-4 grid gap-6 sm:grid-cols-3">
+            {licencias.map((g) => (
+              <div key={g.grupo}>
+                <p className="mb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent">{t(g.grupo)}</p>
+                <ul className="flex flex-col gap-1">
+                  {g.items.map(([nombre, licencia]) => (
+                    <li key={nombre} className="flex justify-between gap-3 font-body text-xs text-text-soft">
+                      <span>{nombre}</span>
+                      <span className="font-condensed font-semibold tracking-wide">{licencia}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 font-body text-xs text-text-soft">
+            {t("Cada componente conserva los derechos de sus autores y se distribuye bajo la licencia indicada.")}
+          </p>
+        </details>
       </div>
     </footer>
   )

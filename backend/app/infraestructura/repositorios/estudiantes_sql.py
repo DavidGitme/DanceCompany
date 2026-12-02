@@ -107,7 +107,7 @@ class RepositorioEstudiantesSql(PersonaSql, RepositorioEstudiantes):
 
     def tiene_acudiente(self, id_estudiante):
         return self.sesion.execute(
-            text("SELECT 1 FROM estudiante_responsable WHERE idEstudiante = :id"),
+            text("SELECT 1 FROM estudiante_responsable WHERE idEstudiante = :id AND es_acudiente"),
             {"id": id_estudiante},
         ).first() is not None
 

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.aplicacion.dtos.comun_dto import ListaRespuesta
 from app.aplicacion.dtos.financiero_dto import (
-    AcudienteOpcion,
+    PagadorOpcion,
     PagoCreateDto,
     PagoRespuesta,
     PagoUpdateDto,
@@ -21,7 +21,7 @@ permiso = [Depends(requiere_permiso("pagos")), Depends(alcance_sede("pagos"))]
 @router.get("", response_model=ListaRespuesta[PagoRespuesta], dependencies=permiso)
 def listar_pagos(
     tipo: Literal["mensualidad", "matricula", "taller"] | None = Query(None),
-    acudiente: int | None = Query(None, gt=0),
+    pagador: int | None = Query(None, gt=0, description="idPersona de quien pagó"),
     metodo: int | None = Query(None, gt=0),
     estudiante: int | None = Query(None, gt=0),
     mensualidad: int | None = Query(None, gt=0),
@@ -35,7 +35,7 @@ def listar_pagos(
     gestor=Depends(gestor_pagos),
 ):
     filtros = {
-        "tipo": tipo, "acudiente": acudiente, "metodo": metodo, "estudiante": estudiante,
+        "tipo": tipo, "pagador": pagador, "metodo": metodo, "estudiante": estudiante,
         "mensualidad": mensualidad, "matricula": matricula, "desde": desde, "hasta": hasta,
         "sede": sede,
     }
@@ -43,9 +43,9 @@ def listar_pagos(
 
 
 # Apoyo del formulario: quién puede pagar por el estudiante
-@router.get("/acudientes", response_model=list[AcudienteOpcion], dependencies=permiso)
-def acudientes_del_estudiante(estudiante: int = Query(..., gt=0), gestor=Depends(gestor_pagos)):
-    return gestor.acudientes(estudiante)
+@router.get("/pagadores", response_model=list[PagadorOpcion], dependencies=permiso)
+def pagadores_del_estudiante(estudiante: int = Query(..., gt=0), gestor=Depends(gestor_pagos)):
+    return gestor.pagadores(estudiante)
 
 
 @router.get("/{identificador}", response_model=PagoRespuesta, dependencies=permiso)

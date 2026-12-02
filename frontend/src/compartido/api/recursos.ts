@@ -28,6 +28,12 @@ export const recursoApi = {
   cambiarEstado: <T>(ruta: string, id: number | string, idEstado: number) =>
     clienteHttp.patch<T>(`${ruta}/${encodeURIComponent(String(id))}/estado`, { idEstado }),
   eliminar: (ruta: string, id: number | string) => clienteHttp.delete<void>(`${ruta}/${encodeURIComponent(String(id))}`),
+  // Foto a Vercel Blob: devuelve la URL pública
+  subirImagen: (archivo: File) => {
+    const datos = new FormData()
+    datos.append("archivo", archivo)
+    return clienteHttp.subir<{ url: string }>("/archivos/imagenes", datos)
+  },
 }
 
 // Mensaje legible de un error de la API (o de red)

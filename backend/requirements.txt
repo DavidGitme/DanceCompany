@@ -6,5 +6,8 @@ PyJWT==2.10.1
 pwdlib[argon2]==0.2.1
 SQLAlchemy==2.0.40
 psycopg[binary]==3.2.13
+# Subida de fotos (UploadFile) y almacenamiento en Vercel Blob
+python-multipart==0.0.34
+vercel-blob==0.6.2
 
 pytest==8.3.5

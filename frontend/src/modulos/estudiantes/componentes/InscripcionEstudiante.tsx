@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { Opcion } from "@/compartido/ui/PantallaRecurso"
 import { claseBotonPrincipal, claseBotonSecundario, claseEntrada } from "@/compartido/ui/PantallaRecurso"
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
+import { clienteHttp } from "@/nucleo/http/clienteHttp"
 import type { InscripcionRespuestaDto, InscripcionSolicitudDto } from "../dtos/inscripcionDto"
 import { inscripcionServicio } from "../servicios/inscripcionServicio"
 import CamposAcudiente, {
@@ -33,7 +34,39 @@ import {
  */
 
 const MAX_ACUDIENTES = 1
+const MAX_RESPONSABLES = 2
 const MAX_CARACTERES_TELEFONO = 15
+const TERMINOS_VERSION = "2026-11"
+
+// Datos de una preinscripción del sitio para llenar el formulario
+export interface PreinscripcionOrigen {
+  idPreinscripcion: number
+  nombre: string
+  idTipoDocumento: number
+  documento: string
+  fecha_nacimiento: string
+  telefono: string
+  email: string
+  idSede: number
+  idPlan: number | null
+  convocatoria: string
+  nombreAcudiente: string | null
+  idTipoDocAcudiente: number | null
+  documentoAcudiente: string | null
+  telefonoAcudiente: string | null
+  emailAcudiente: string | null
+}
+
+interface PlanOpcion {
+  idPlan: number
+  nombre: string
+  meses: number
+  valor: string
+  cuotas: number
+}
+
+const pesos = (valor: number | string) =>
+  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Number(valor))
 
 interface Props {
   // Sede de la cuenta del administrador; si es null se elige en el formulario
@@ -42,6 +75,8 @@ interface Props {
   cargarCatalogo: (ruta: string) => Promise<Opcion[]>
   onCerrar: () => void
   onInscrito: (respuesta: InscripcionRespuestaDto) => void
+  // Inscribir a partir de una preinscripción del sitio (datos llenos)
+  preinscripcion?: PreinscripcionOrigen | null
 }
 
 interface GrupoOpcion {
@@ -61,14 +96,53 @@ const datosVacios = {
   idSede: "",
   idGrupo: "",
   valor_matricula: "",
+  idPlan: "",
+  cuotas: "1",
   clave: "",
   confirmarClave: "",
 }
 
-export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCatalogo, onCerrar, onInscrito }: Props) {
-  const [datos, setDatos] = useState({ ...datosVacios, idSede: sedeFija ? String(sedeFija) : "" })
-  const [acudientes, setAcudientes] = useState<AcudienteFormulario[]>([])
-  const [matricular, setMatricular] = useState(false)
+// Acudiente prellenado con lo que escribió la familia en la preinscripción
+const acudienteDePreinscripcion = (p: PreinscripcionOrigen): AcudienteFormulario[] =>
+  p.nombreAcudiente
+    ? [{
+        ...acudienteVacio(),
+        documentoBusqueda: p.documentoAcudiente ?? "",
+        nuevo: {
+          nombre: p.nombreAcudiente,
+          idTipoDocumento: String(p.idTipoDocAcudiente ?? 1),
+          documento: p.documentoAcudiente ?? "",
+          telefono: p.telefonoAcudiente ?? "",
+          email: p.emailAcudiente ?? "",
+        },
+      }]
+    : []
+
+export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCatalogo, onCerrar, onInscrito, preinscripcion }: Props) {
+  const [datos, setDatos] = useState(() =>
+    preinscripcion
+      ? {
+          ...datosVacios,
+          nombre: preinscripcion.nombre,
+          idTipoDocumento: String(preinscripcion.idTipoDocumento),
+          documento: preinscripcion.documento,
+          telefono: preinscripcion.telefono,
+          email: preinscripcion.email,
+          fecha_nacimiento: preinscripcion.fecha_nacimiento,
+          idSede: String(sedeFija ?? preinscripcion.idSede),
+          idPlan: preinscripcion.idPlan ? String(preinscripcion.idPlan) : "",
+        }
+      : { ...datosVacios, idSede: sedeFija ? String(sedeFija) : "" },
+  )
+  const [acudientes, setAcudientes] = useState<AcudienteFormulario[]>(() => (preinscripcion ? acudienteDePreinscripcion(preinscripcion) : []))
+  // ¿El acudiente también paga? Si no, se agrega quién paga
+  const [acudientePaga, setAcudientePaga] = useState(true)
+  const [responsables, setResponsables] = useState<AcudienteFormulario[]>([])
+  const [erroresResponsables, setErroresResponsables] = useState<Record<number, Record<string, string>>>({})
+  const [matricular, setMatricular] = useState(Boolean(preinscripcion))
+  const [planes, setPlanes] = useState<PlanOpcion[]>([])
+  const [precioMatricula, setPrecioMatricula] = useState<number | null>(null)
+  const [aceptaTerminos, setAceptaTerminos] = useState(false)
   // Acceso al portal: sin cuenta, invitación por correo o contraseña asignada por la sede
   const [cuenta, setCuenta] = useState<"ninguna" | "invitar" | "clave">("ninguna")
   const [tipos, setTipos] = useState<Opcion[]>([])
@@ -81,6 +155,11 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
+    recursoApi.opciones<PlanOpcion>("/publico/planes").then(setPlanes).catch(() => setPlanes([]))
+    clienteHttp
+      .get<{ valor_matricula: string }>("/matriculas/academia")
+      .then((a) => setPrecioMatricula(Number(a.valor_matricula)))
+      .catch(() => setPrecioMatricula(null))
     cargarCatalogo("/catalogos/tipos-documento").then(setTipos).catch(() => setTipos([]))
     cargarCatalogo("/catalogos/parentescos").then(setParentescos).catch(() => setParentescos([]))
     if (!sedeFija) {
@@ -144,7 +223,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
     if (matricular) {
       if (!datos.idGrupo) e.idGrupo = "Elige el grupo."
       const valor = Number(datos.valor_matricula)
-      if (datos.valor_matricula === "" || Number.isNaN(valor) || valor < 0) e.valor_matricula = "Escribe un valor válido."
+      if (datos.valor_matricula !== "" && (Number.isNaN(valor) || valor < 0)) e.valor_matricula = "Escribe un valor válido."
+      if (!datos.idPlan) e.idPlan = "Elige el plan de pago."
+      if (!aceptaTerminos) e.aceptaTerminos = "Marca la aceptación de los términos para matricular."
     }
     if (cuenta === "invitar" && !datos.email) {
       e.email = "La invitación llega a este correo: es obligatorio para enviarla."
@@ -169,15 +250,29 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       if (primero) porAcudiente[primero.clave] = validarAcudiente(primero, tipos)
     }
 
+    // Responsables de pago adicionales (cuando el acudiente no paga o comparte el pago)
+    const porResponsable: Record<number, Record<string, string>> = {}
+    responsables.forEach((r) => {
+      const errorR = validarAcudiente(r, tipos)
+      if (Object.keys(errorR).length) porResponsable[r.clave] = errorR
+    })
+    if (menor && conDatos.length && !acudientePaga && !responsables.length) {
+      e.responsables = tr("El acudiente no paga: agrega al responsable de pago.")
+    }
+
     setErrores(e)
     setErroresAcudientes(porAcudiente)
-    return { valido: !Object.keys(e).length && !Object.keys(porAcudiente).length, conDatos }
+    setErroresResponsables(porResponsable)
+    return {
+      valido: !Object.keys(e).length && !Object.keys(porAcudiente).length && !Object.keys(porResponsable).length,
+      conDatos,
+    }
   }
 
   useEffect(() => {
     if (intento) validar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intento, datos, acudientes, cuenta, matricular])
+  }, [intento, datos, acudientes, cuenta, matricular, responsables, acudientePaga, aceptaTerminos])
 
   const enviar = async () => {
     setErrorGeneral(null)
@@ -197,8 +292,19 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       email: datos.email.trim() || undefined,
       fecha_nacimiento: datos.fecha_nacimiento,
       idSede: Number(datos.idSede),
-      acudientes: conDatos.map(acudienteASolicitud),
-      ...(matricular ? { idGrupo: Number(datos.idGrupo), valor_matricula: Number(datos.valor_matricula) } : {}),
+      acudientes: conDatos.map((a) => ({ ...acudienteASolicitud(a), paga: acudientePaga })),
+      responsablesPago: responsables.map(acudienteASolicitud),
+      ...(preinscripcion ? { idPreinscripcion: preinscripcion.idPreinscripcion } : {}),
+      ...(matricular
+        ? {
+            idGrupo: Number(datos.idGrupo),
+            valor_matricula: datos.valor_matricula === "" ? undefined : Number(datos.valor_matricula),
+            idPlan: Number(datos.idPlan),
+            cuotas: Number(datos.cuotas) || 1,
+            aceptaTerminos,
+            terminosVersion: TERMINOS_VERSION,
+          }
+        : {}),
       ...(cuenta === "invitar" ? { crearCuenta: true } : {}),
       ...(cuenta === "clave" ? { crearCuenta: true, clave: datos.clave } : {}),
     }
@@ -231,6 +337,11 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       }
     >
       <MensajeError mensaje={errorGeneral} />
+      {preinscripcion && (
+        <p className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 font-body text-sm text-text">
+          {tr("Viene de la preinscripción a «{convocatoria}». Verifica el documento en persona antes de guardar.", { convocatoria: preinscripcion.convocatoria })}
+        </p>
+      )}
       <p className="mb-4 font-body text-xs text-text-muted">
         {tr("La inscripción es presencial.")} {tr("Los campos con")} <span className="text-red-500" aria-hidden="true">*</span>
         <span className="sr-only">{tr("asterisco")}</span> {tr("son obligatorios.")}
@@ -315,6 +426,45 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
           </button>
         )}
 
+        <Seccion>{tr("Quién paga")}</Seccion>
+        {acudientes.length > 0 ? (
+          <label className="flex items-start gap-3 rounded-xl border border-border px-3.5 py-3 font-body text-sm text-text sm:col-span-2">
+            <input type="checkbox" checked={acudientePaga} disabled={guardando} onChange={(e) => setAcudientePaga(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]" />
+            <span>
+              {tr("El acudiente también es el responsable de los pagos")}
+              <span className="block text-xs text-text-muted">{tr("Desmárcalo si paga otra persona (abuela, tío, padrino…).")}</span>
+            </span>
+          </label>
+        ) : (
+          <p className="font-body text-xs text-text-muted sm:col-span-2">
+            {menor ? tr("Agrega primero el acudiente.") : tr("Si no agregas a nadie, paga el propio estudiante (mayor de edad).")}
+          </p>
+        )}
+        {errores.responsables && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 sm:col-span-2">{errores.responsables}</p>}
+        {responsables.map((r, indice) => (
+          <CamposAcudiente
+            key={r.clave}
+            valor={r}
+            numero={indice + 1}
+            titulo={`${tr("Responsable de pago")} ${indice + 1}`}
+            tipos={tipos}
+            parentescos={parentescos}
+            errores={erroresResponsables[r.clave] ?? {}}
+            deshabilitado={guardando}
+            onCambiar={(nuevo) => {
+              setResponsables((prev) => prev.map((x) => (x.clave === r.clave ? nuevo : x)))
+              setErroresResponsables((prev) => ({ ...prev, [r.clave]: {} }))
+            }}
+            onQuitar={() => setResponsables((prev) => prev.filter((x) => x.clave !== r.clave))}
+          />
+        ))}
+        {responsables.length < MAX_RESPONSABLES && (
+          <button type="button" disabled={guardando} onClick={() => setResponsables((prev) => [...prev, acudienteVacio()])}
+            className={`${claseBotonSecundario} sm:col-span-2`}>
+            {responsables.length ? tr("Agregar otro responsable de pago") : tr("Agregar responsable de pago")}
+          </button>
+        )}
+
         <Seccion>{tr("Matrícula y acceso")}</Seccion>
         <label className="flex items-center gap-3 font-body text-sm text-text sm:col-span-2">
           <input type="checkbox" checked={matricular} disabled={guardando} onChange={(e) => setMatricular(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
@@ -331,9 +481,40 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
                 </select>
               )}
             </Campo>
-            <Campo id="insc-valor" etiqueta="Valor de la matrícula" requerido error={errores.valor_matricula}>
-              {(p) => <input {...p} type="number" inputMode="numeric" min={0} value={datos.valor_matricula} disabled={guardando} onChange={(e) => cambiar("valor_matricula", e.target.value)} className={claseEntrada} />}
+            <Campo id="insc-valor" etiqueta="Valor de la matrícula" error={errores.valor_matricula}
+              ayuda={precioMatricula !== null ? `${tr("Vacío = precio único")} (${pesos(precioMatricula)}).` : undefined}>
+              {(p) => <input {...p} type="number" inputMode="numeric" min={0} placeholder={precioMatricula !== null ? String(precioMatricula) : ""} value={datos.valor_matricula} disabled={guardando} onChange={(e) => cambiar("valor_matricula", e.target.value)} className={claseEntrada} />}
             </Campo>
+            <Campo id="insc-plan" etiqueta="Plan de pago" requerido error={errores.idPlan}>
+              {(p) => (
+                <select {...p} value={datos.idPlan} disabled={guardando} onChange={(e) => { cambiar("idPlan", e.target.value); cambiar("cuotas", "1") }} className={claseEntrada}>
+                  <option value="">{tr("Selecciona…")}</option>
+                  {planes.map((pl) => <option key={pl.idPlan} value={pl.idPlan}>{pl.nombre} · {pesos(pl.valor)}</option>)}
+                </select>
+              )}
+            </Campo>
+            <Campo id="insc-cuotas" etiqueta="Forma de pago" requerido>
+              {(p) => {
+                const plan = planes.find((pl) => String(pl.idPlan) === datos.idPlan)
+                const opciones = plan ? Array.from({ length: plan.cuotas }, (_, i) => i + 1).filter((n) => plan.meses % n === 0) : [1]
+                return (
+                  <select {...p} value={datos.cuotas} disabled={guardando || !plan} onChange={(e) => cambiar("cuotas", e.target.value)} className={claseEntrada}>
+                    {opciones.map((n) => (
+                      <option key={n} value={n}>
+                        {n === 1 ? `${tr("Un pago")}${plan ? ` · ${pesos(plan.valor)}` : ""}` : `${n} ${tr("cuotas de")} ${pesos(Number(plan!.valor) / n)}`}
+                      </option>
+                    ))}
+                  </select>
+                )
+              }}
+            </Campo>
+            <label className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 font-body text-sm sm:col-span-2 ${errores.aceptaTerminos ? "border-red-400" : aceptaTerminos ? "border-accent bg-accent/10 text-text" : "border-border text-text-soft"}`}>
+              <input type="checkbox" checked={aceptaTerminos} disabled={guardando} onChange={(e) => setAceptaTerminos(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]" />
+              <span>
+                {tr("El estudiante (o su acudiente) leyó y aceptó los términos y condiciones vigentes, el plan y las fechas de pago.")}
+                {errores.aceptaTerminos && <span role="alert" className="mt-1 block text-xs font-medium text-red-600 dark:text-red-300">{tr(errores.aceptaTerminos)}</span>}
+              </span>
+            </label>
           </>
         )}
         <fieldset className="flex flex-col gap-2 sm:col-span-2">
