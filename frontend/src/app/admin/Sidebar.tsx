@@ -1,6 +1,6 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
 import { useEffect, useState } from 'react';
-import logoFna from '@/recursos/logo-fna.png';
+import logoFna from '@/recursos/logo-fna.webp';
 import { useAuth } from '@/nucleo/auth/useAuth';
 import { puede } from '@/nucleo/auth/requierePermiso';
 import { navegacion, type NodoNavegacion } from '@/app/admin/navegacion';

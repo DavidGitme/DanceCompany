@@ -147,3 +147,7 @@
 
 frontend/src/recursos/*.png -filter -diff -merge -text
 frontend/src/recursos/*.webp -filter -diff -merge -text
+# Archivos estáticos del sitio: Vercel no descarga LFS al construir, así que van como archivos normales
+frontend/public/*.png -filter -diff -merge -text
+frontend/public/*.ico -filter -diff -merge -text
+frontend/public/*.jpg -filter -diff -merge -text

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Button from '@/compartido/ui/Button';
+import { abrirWhatsApp } from '@/nucleo/contacto';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
 
@@ -124,7 +125,7 @@ export default function HeroOscuro() {
                   {t('La única academia especializada 100% en Hip Hop urbano. Entrena con los mejores, expresa quién eres y transforma tu vida a través del movimiento.')}
                 </p>
                 <div className="mt-7 flex flex-col sm:flex-row gap-4">
-                  <Button size="lg" onClick={() => scrollTo('#sedes')}>{t('Inscríbete en una sede')}</Button>
+                  <Button size="lg" onClick={() => abrirWhatsApp('hero')}>{t('Escríbenos por WhatsApp')}</Button>
                   <Button
                     size="lg"
                     variant="outline"

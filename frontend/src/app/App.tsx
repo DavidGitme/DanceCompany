@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import Navbar from "@/modulos/landing/componentes/Navbar"
 import Hero from "@/modulos/landing/componentes/Hero"
 import ValueProposition from "@/modulos/landing/componentes/Nosotros"
@@ -12,13 +12,11 @@ import Footer from "@/modulos/landing/componentes/Footer"
 import Preinscripcion from "@/modulos/landing/componentes/Preinscripcion"
 import ConfirmarPreinscripcion from "@/modulos/landing/paginas/ConfirmarPreinscripcion"
 import Login from "@/modulos/autenticacion/paginas/Login"
-import AdminPanel from "@/app/paginas/AdminPanel"
 import Button from "@/compartido/ui/Button"
 import RutaProtegida from "@/app/guardas/RutaProtegida"
 import { useAuth } from "@/nucleo/auth/useAuth"
 import type { RutaAplicacion } from "@/app/rutas/rutas"
-import { PortalInstructor } from "@/app/instructores"
-import { PortalEstudiante, ROL_ESTUDIANTE } from "@/modulos/portal_estudiante"
+import { ROL_ESTUDIANTE } from "@/modulos/portal_estudiante"
 import type { UsuarioSesion } from "@/modulos/autenticacion/dtos/autenticacionDto"
 import RestablecerClave from "@/modulos/autenticacion/paginas/RestablecerClave"
 import AceptarTerminos from "@/modulos/autenticacion/legal/AceptarTerminos"
@@ -26,6 +24,21 @@ import AvisoCookies from "@/modulos/autenticacion/legal/AvisoCookies"
 import BotonVolverArriba from "@/compartido/ui/BotonVolverArriba"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 import { useTema } from "@/nucleo/tema/TemaContext"
+import BotonWhatsApp from "@/compartido/ui/BotonWhatsApp"
+import { PaginaLegal, PaginaNoEncontrada } from "@/modulos/landing/paginas/PaginaPublica"
+import { AVISO_LEGAL, POLITICA_DATOS } from "@/modulos/autenticacion/legal/textosPublicos"
+
+// Paneles internos en archivos aparte: quien visita la landing no descarga el panel de administración
+const AdminPanel = lazy(() => import("@/app/paginas/AdminPanel"))
+const PortalInstructor = lazy(() => import("@/app/instructores").then((m) => ({ default: m.PortalInstructor })))
+const PortalEstudiante = lazy(() => import("@/modulos/portal_estudiante").then((m) => ({ default: m.PortalEstudiante })))
+
+// Mientras llega el código de un panel
+const cargandoPanel = <div className="esqueleto min-h-screen" aria-busy="true" />
+
+// Rutas que existen además de "/". Cualquier otra muestra "página no encontrada".
+const RUTAS_PUBLICAS = ["/", "/index.html", "/restablecer", "/confirmar-preinscripcion", "/aviso-legal", "/politica-de-privacidad"]
+const rutaActual = () => window.location.pathname.replace(/\/+$/, "") || "/"
 
 // Enlace del correo: /restablecer?token=...
 const tokenDelEnlace = () =>
@@ -114,6 +127,22 @@ export default function App() {
     )
   }
 
+  const ruta = rutaActual()
+  if (ruta === "/aviso-legal" || ruta === "/politica-de-privacidad" || !RUTAS_PUBLICAS.includes(ruta)) {
+    return (
+      <div className={rootClass}>
+        {ruta === "/aviso-legal" ? (
+          <PaginaLegal titulo={t("Aviso legal")} secciones={AVISO_LEGAL} />
+        ) : ruta === "/politica-de-privacidad" ? (
+          <PaginaLegal titulo={t("Política de tratamiento de datos personales")} secciones={POLITICA_DATOS} />
+        ) : (
+          <PaginaNoEncontrada />
+        )}
+        <AvisoCookies />
+      </div>
+    )
+  }
+
   // Antes de entrar a cualquier portal, la cuenta acepta los términos vigentes
   if (usuario?.terminosPendientes && page !== "home" && page !== "login") {
     return (
@@ -136,7 +165,9 @@ export default function App() {
     return (
       <div className={rootClass}>
         <RutaProtegida alNoAutorizado={loginConRedireccion}>
-          <PortalInstructor onSalir={salir} />
+          <Suspense fallback={cargandoPanel}>
+            <PortalInstructor onSalir={salir} />
+          </Suspense>
         </RutaProtegida>
       </div>
     )
@@ -146,7 +177,9 @@ export default function App() {
   if (page === "admin" && usuario?.roles.includes(ROL_ESTUDIANTE)) {
     return (
       <div className={rootClass}>
-        <PortalEstudiante nombre={usuario.nombre} onSalir={salir} />
+        <Suspense fallback={cargandoPanel}>
+          <PortalEstudiante nombre={usuario.nombre} onSalir={salir} />
+        </Suspense>
       </div>
     )
   }
@@ -164,7 +197,9 @@ export default function App() {
             )
           }
         >
-          <AdminPanel onExit={salir} />
+          <Suspense fallback={cargandoPanel}>
+            <AdminPanel onExit={salir} />
+          </Suspense>
         </RutaProtegida>
       </div>
     )
@@ -172,12 +207,18 @@ export default function App() {
 
   return (
     <div className={rootClass}>
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:font-condensed focus:text-sm focus:font-bold focus:uppercase focus:tracking-wider focus:text-on-accent"
+      >
+        {t("Saltar al contenido")}
+      </a>
       <Navbar
         isDark={isDark}
         onToggleTheme={alternarTema}
         onLoginClick={() => setPage("login")}
       />
-      <main className="landing-secciones">
+      <main id="contenido" className="landing-secciones">
         <Hero />
         <ValueProposition />
         <Estilos />
@@ -191,19 +232,9 @@ export default function App() {
       <Footer />
       <AvisoCookies />
 
-      {/* Volver arriba: sobre el botón de inscripción en móvil, en la esquina en escritorio */}
-      <BotonVolverArriba className="bottom-24 right-6 lg:bottom-8 lg:right-8" />
-
-      {/* Botón flotante en móvil: la inscripción es presencial, en la sede */}
-      <div className="fixed bottom-6 right-6 z-40 lg:hidden">
-        <Button
-          size="md"
-          onClick={() => document.querySelector("#preinscripcion")?.scrollIntoView({ behavior: "smooth" })}
-          className="shadow-2xl shadow-purple-700/40"
-        >
-          {t("Inscríbete")}
-        </Button>
-      </div>
+      {/* Volver arriba encima del botón de WhatsApp (CTA principal) */}
+      <BotonVolverArriba className="bottom-24 right-6 lg:bottom-28 lg:right-8" />
+      <BotonWhatsApp className="bottom-6 right-6 lg:bottom-8 lg:right-8" />
     </div>
   )
 }

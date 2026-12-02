@@ -69,6 +69,7 @@ export const COOKIES: SeccionLegal[] = [
     parrafos: [
       "Solo usamos una cookie técnica necesaria: refresh_token, que mantiene tu sesión abierta de forma segura (HttpOnly, sin acceso desde JavaScript) y dura como máximo 7 días.",
       "También guardamos en tu navegador que ya viste este aviso. No usamos cookies de publicidad ni de analítica.",
+      "Para saber cuántas personas visitan el sitio usamos Vercel Web Analytics, que cuenta visitas de forma anónima y sin cookies: no guarda nada en tu navegador ni te identifica.",
     ],
   },
 ]
