@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react"
+import { ScrambleText } from "@/compartido/ui/efectos"
 import Reveal, { MaskLine } from "@/compartido/ui/Reveal"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 
@@ -64,7 +65,7 @@ export default function Instructors() {
             </Reveal>
             <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
               <MaskLine>{t("Nuestros")}</MaskLine>
-              <MaskLine delay={150}><span className="text-blush">{t("instructores")}</span></MaskLine>
+              <MaskLine delay={150}><span className="text-blush"><ScrambleText texto={t("instructores")} /></span></MaskLine>
             </Reveal>
           </div>
           <span className="display text-5xl text-text-muted" aria-hidden="true">

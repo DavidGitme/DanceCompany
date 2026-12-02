@@ -16,3 +16,4 @@ Registro de las decisiones que solo podía tomar David (Fase 6 del plan). Fecha:
 | 10 | Rendimiento | Separar el panel de administración y los portales en archivos aparte (carga diferida) y fuentes en una sola hoja. | La landing descarga 42 % menos JavaScript. |
 | 11 | ECC | No se instala. | Ver `.security/ECC_ANALISIS.md`. |
 | 12 | Skills | Se aprobaron las recomendaciones de Claude (5 instaladas, 5 descartadas por puntaje 100). | Ver `.security/SKILL_REGISTRY.md`. |
+| 13 | Animaciones (Fase 7) | Tres efectos, uno por lugar: `ScrambleText` en "instructores", `MaskText` (degradado que se barre con el scroll) en "sedes" y `ParallaxLayer` en la foto del hero oscuro. Sin librerías nuevas. | La landing ya tenía `MaskLine` en todos los títulos y las letras animadas del hero claro; más efectos serían espectáculo. Se apagan con reduced-motion, en móvil (parallax) y en equipos de ≤ 2 núcleos o ≤ 2 GB. CLS medido: 0. |
