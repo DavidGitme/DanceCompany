@@ -7,7 +7,16 @@ from pydantic import BaseModel, EmailStr, Field
 
 from app.aplicacion.dtos.catalogos_dto import TallerOpcion
 from app.aplicacion.dtos.convocatorias_dto import ConvocatoriaOpcion, PostulacionRespuesta
-from app.aplicacion.dtos.financiero_dto import AcudienteOpcion, MensualidadRespuesta, PagoRespuesta
+from app.aplicacion.dtos.financiero_dto import MensualidadRespuesta, PagoRespuesta
+
+
+class AcudienteOpcion(BaseModel):
+    idAcudiente: int
+    nombre: str
+    documento: str
+    parentesco: str
+    esAcudiente: bool = True
+    paga: bool = True
 from app.aplicacion.dtos.matriculas_dto import InscripcionTallerRespuesta
 
 

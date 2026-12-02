@@ -132,8 +132,13 @@ class InscripcionesMemoria:
     def asegurar_acudiente(self, id_persona):
         return id_persona
 
-    def vincular_acudiente(self, id_estudiante, id_acudiente, id_parentesco):
+    def vincular_acudiente(self, id_estudiante, id_acudiente, id_parentesco, es_acudiente=True, paga=True):
         self.vinculos.append((id_estudiante, id_acudiente))
+        self.roles = getattr(self, "roles", []) + [(id_acudiente, es_acudiente, paga)]
+
+    def vincular_preinscripcion(self, id_preinscripcion, id_estudiante):
+        self.pendiente.append(("preinscripcion", id_preinscripcion))
+        return {1: "ok", 2: "ya_inscrita"}.get(id_preinscripcion, "no_existe")
 
     def acudientes_de(self, id_estudiante):
         return [v for v in self.vinculos if v[0] == id_estudiante]
@@ -281,8 +286,32 @@ def test_inscripcion_normaliza_y_confirma():
 def test_si_falla_la_matricula_no_se_guarda_nada():
     caso, repo, _ = armar(MatriculasQueFallan())
     with pytest.raises(Conflicto):
-        caso.ejecutar({**MENOR, "acudientes": [MADRE], "idGrupo": 4, "valor_matricula": 100})
+        caso.ejecutar({**MENOR, "acudientes": [MADRE], "idGrupo": 4, "idPlan": 1})
     assert repo.confirmado == [] and repo.pendiente == []
+
+
+def test_responsables_de_pago():
+    caso, repo, _ = armar()
+    caso.estudiantes.obtener = lambda i: {"idEstudiante": i}
+    # Si el acudiente de un menor no paga, alguien más debe pagar
+    with pytest.raises(DatoInvalido, match="responsable de pago"):
+        caso.ejecutar({**MENOR, "acudientes": [{**MADRE, "paga": False}]})
+    abuela = {"idPersona": None, "idParentesco": 2, "persona": {
+        "nombre": "Abuela", "idTipoDocumento": 1, "documento": "21000000", "telefono": "3001112233",
+        "email": None, "fecha_nacimiento": None}}
+    caso.ejecutar({**MENOR, "acudientes": [{**MADRE, "paga": False}], "responsablesPago": [abuela]})
+    # La madre queda acudiente sin pagar; la abuela solo responsable de pago
+    assert repo.roles[0] == (7, True, False) and repo.roles[1][1:] == (False, True)
+
+
+def test_inscripcion_desde_preinscripcion():
+    caso, repo, _ = armar()
+    caso.estudiantes.obtener = lambda i: {"idEstudiante": i}
+    caso.ejecutar({**ADULTO, "idPreinscripcion": 1})
+    assert ("preinscripcion", 1) in repo.confirmado
+    with pytest.raises(Conflicto, match="ya se convirtió"):
+        caso.ejecutar({**ADULTO, "documento": "71000112", "idPreinscripcion": 2})
+    assert ("preinscripcion", 2) not in repo.confirmado
 
 
 def test_traslado_bloqueado_con_matricula_activa():

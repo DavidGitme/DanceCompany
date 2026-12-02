@@ -25,8 +25,8 @@ class GestionarInscripcionesTaller(GestionarRegistro):
     campos = ("fecha_inscripcion", "idMetodo")
     repositorio: RepositorioInscripcionesTaller
 
-    def acudientes(self, id_estudiante: int):
-        return self.repositorio.acudientes_de_estudiante(id_estudiante)
+    def pagadores(self, id_estudiante: int):
+        return self.repositorio.pagadores_de_estudiante(id_estudiante)
 
     def completar(self, datos):
         if datos.get("fecha_inscripcion") is None:
@@ -46,8 +46,8 @@ class GestionarInscripcionesTaller(GestionarRegistro):
             raise DatoInvalido("El taller no existe o está inactivo.")
         if self.repositorio.inscripcion_existe(datos["idEstudiante"], datos["idTaller"]):
             raise Conflicto("El estudiante ya está inscrito en ese taller.")
-        validar_pagador(
-            self.repositorio, datos["idEstudiante"], datos.get("idAcudiente"), datos["fecha_inscripcion"]
+        datos["idPagador"] = validar_pagador(
+            self.repositorio, datos["idEstudiante"], datos.get("idPagador"), datos["fecha_inscripcion"]
         )
         # El pago se toma del valor actual del taller
         datos["monto"] = taller["valor"] or 0

@@ -11,6 +11,7 @@ from app.presentacion.middlewares.errores import (
     manejar_error_validacion,
 )
 from app.presentacion.rutas import (
+    archivos,
     aulas,
     auth,
     catalogos,
@@ -82,6 +83,7 @@ app.include_router(publico.router, prefix="/api/v1")
 for router_sitio in sitio_admin.routers:
     app.include_router(router_sitio, prefix="/api/v1")
 app.include_router(reportes.router, prefix="/api/v1")
+app.include_router(archivos.router, prefix="/api/v1")
 
 # Portal del estudiante (login por correo y su información)
 app.include_router(portal_estudiante.router, prefix="/api/v1")

@@ -47,7 +47,7 @@ def gestor_planes(repositorio=Depends(repositorio_sitio)):
 
 
 def gestor_preinscripciones(repositorio=Depends(repositorio_sitio)):
-    return GestionarPreinscripciones(repositorio)
+    return GestionarPreinscripciones(repositorio, _correo())
 
 
 def gestor_solicitudes(repositorio=Depends(repositorio_sitio)):

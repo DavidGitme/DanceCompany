@@ -8,25 +8,27 @@ from app.dominio.repositorios.repositorio_pagador import RepositorioPagador
 
 
 def validar_pagador(
-    repositorio: RepositorioPagador, id_estudiante: int, id_acudiente: int | None, fecha: date
-) -> None:
-    """Paga un acudiente responsable del estudiante, o el propio estudiante si es adulto.
+    repositorio: RepositorioPagador, id_estudiante: int, id_pagador: int | None, fecha: date
+) -> int:
+    """Paga un responsable de pago del estudiante, o el propio estudiante si es adulto.
 
-    Con `id_acudiente` vacío el repositorio registra el pago a nombre del estudiante.
+    Devuelve el idPersona que queda en el pago. Con `id_pagador` vacío paga el estudiante.
     """
-    if id_acudiente is not None:
-        if not repositorio.acudiente_activo(id_acudiente):
-            raise DatoInvalido("El acudiente no existe o está inactivo.")
-        if not repositorio.acudiente_responsable(id_acudiente, id_estudiante):
-            raise DatoInvalido("El acudiente no está registrado como responsable de este estudiante.")
-        return
-
     estudiante = repositorio.obtener_estudiante(id_estudiante)
-    nacimiento = estudiante["fecha_nacimiento"] if estudiante else None
-    if nacimiento is None or edad_en(nacimiento, fecha) < EDAD_ADULTO:
-        raise DatoInvalido(
-            "El estudiante es menor de edad o no tiene fecha de nacimiento: indique el acudiente que paga."
-        )
+    if not estudiante:
+        raise DatoInvalido("El estudiante no existe.")
+    nacimiento = estudiante["fecha_nacimiento"]
+    adulto = nacimiento is not None and edad_en(nacimiento, fecha) >= EDAD_ADULTO
+
+    if id_pagador is None or id_pagador == estudiante["idPersona"]:
+        if not adulto:
+            raise DatoInvalido(
+                "El estudiante es menor de edad o no tiene fecha de nacimiento: indique quién paga."
+            )
+        return estudiante["idPersona"]
+    if not repositorio.responsable_de_pago(id_pagador, id_estudiante):
+        raise DatoInvalido("Esa persona no está registrada como responsable de pago de este estudiante.")
+    return id_pagador
 
 
 def validar_estudiante_activo(repositorio: RepositorioPagador, id_estudiante: int) -> None:

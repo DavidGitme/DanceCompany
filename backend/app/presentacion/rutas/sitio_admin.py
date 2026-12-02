@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.aplicacion.dtos.comun_dto import CambioEstadoSolicitud, ListaRespuesta
 from app.aplicacion.dtos.sitio_publico_dto import (
     EstadoOpcion,
+    PeriodoOpcion,
     PeriodoRespuesta,
     PeriodoSolicitud,
     PlanRespuesta,
@@ -79,6 +80,12 @@ def listar_periodos(
     return gestor.listar(estado, buscar, pagina, tamano)
 
 
+# Periodos activos, para elegir el de una convocatoria
+@periodos.get("/disponibles", response_model=list[PeriodoOpcion], dependencies=[Depends(requiere_permiso("convocatorias"))])
+def periodos_disponibles(gestor=Depends(gestor_periodos)):
+    return gestor.disponibles()
+
+
 @periodos.get("/{identificador}", response_model=PeriodoRespuesta, dependencies=permiso_periodos)
 def detalle_periodo(identificador: int, gestor=Depends(gestor_periodos)):
     return gestor.obtener(identificador)
@@ -108,13 +115,16 @@ permiso_pre = [Depends(requiere_permiso("matriculas")), Depends(alcance_sede("pr
 def listar_preinscripciones(
     estado: int | None = Query(None, gt=0),
     periodo: int | None = Query(None, gt=0),
+    convocatoria: int | None = Query(None, gt=0),
+    publico: int | None = Query(None, gt=0, description="Rango de edad de un tipo de público (Infantil, Juvenil...)"),
     sede: int | None = Depends(filtro_sede),
     buscar: str | None = Query(None, max_length=60, description="Nombre, documento, correo o teléfono"),
     pagina: int = Query(1, ge=1),
     tamano: int = Query(20, ge=1, le=100),
     gestor=Depends(gestor_preinscripciones),
 ):
-    return gestor.listar(estado, buscar, pagina, tamano, sede, periodo)
+    filtros = {"sede": sede, "periodo": periodo, "convocatoria": convocatoria, "publico": publico}
+    return gestor.listar(estado, buscar, pagina, tamano, filtros)
 
 
 @preinscripciones.get("/estados", response_model=list[EstadoOpcion], dependencies=permiso_pre)

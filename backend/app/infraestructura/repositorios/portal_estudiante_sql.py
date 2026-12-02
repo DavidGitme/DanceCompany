@@ -57,8 +57,20 @@ class RepositorioCuentaEstudianteSql(PagadorSql, RepositorioBaseSql, Repositorio
         return dict(fila)
 
     def acudientes(self, id_estudiante):
-        # Solo los acudientes responsables, no el registro propio del estudiante adulto
-        return [
-            acudiente for acudiente in self.acudientes_de_estudiante(id_estudiante)
-            if acudiente["parentesco"] != "El propio estudiante"
-        ]
+        # Acudiente y responsables de pago (cada uno con su papel)
+        filas = self.sesion.execute(
+            text(
+                """
+                SELECT a.idAcudiente AS "idAcudiente", p.nombre, p.documento, pa.nombre AS parentesco,
+                       r.es_acudiente AS "esAcudiente", r.paga
+                  FROM estudiante_responsable r
+                  JOIN acudiente a ON a.idAcudiente = r.idAcudiente
+                  JOIN persona p ON p.idPersona = a.idPersona
+                  JOIN parentesco pa ON pa.idParentesco = r.idParentesco
+                 WHERE r.idEstudiante = :id AND a.idEstado = :activo
+                 ORDER BY r.es_acudiente DESC, p.nombre
+                """
+            ),
+            {"id": id_estudiante, "activo": ESTADO_ACTIVO},
+        ).mappings()
+        return [dict(fila) for fila in filas]

@@ -1,11 +1,15 @@
 from sqlalchemy import text
 
-from app.dominio.reglas import ESTADO_ACTIVO
+from app.dominio.excepciones.errores import DatoInvalido
+from app.dominio.reglas import CATEGORIA_MENSUALIDAD, ESTADO_ACTIVO, MENSUALIDAD_PENDIENTE
 from app.dominio.repositorios.repositorio_matriculas import RepositorioMatriculas
 from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
 from app.infraestructura.repositorios.comun_sql import (
+    NUMERO_COBRO,
     PAGADO_MATRICULA,
+    PAGADO_MENSUALIDAD,
     SALDO_MATRICULA,
+    SALDO_MENSUALIDAD,
     EstadoCategoriaSql,
     PagadorSql,
 )
@@ -18,6 +22,9 @@ COLUMNAS = f"""
     m.fecha_matricula, m.valor_matricula,
     {PAGADO_MATRICULA} AS "valorPagado", {SALDO_MATRICULA} AS saldo,
     (SELECT COUNT(*) FROM mensualidad me WHERE me.idMatricula = m.idMatricula) AS mensualidades,
+    m.idPlan AS "idPlan", pl.nombre AS plan, m.cuotas, m.terminos_version AS "terminosVersion",
+    {SALDO_MATRICULA} + (SELECT COALESCE(SUM({SALDO_MENSUALIDAD}), 0) FROM mensualidad me
+                         WHERE me.idMatricula = m.idMatricula) AS "saldoTotal",
     m.idEstado AS "idEstado", es.nombre AS estado
 """
 ORIGEN = """
@@ -29,6 +36,7 @@ ORIGEN = """
     JOIN nivel n ON n.idNivel = g.idNivel
     JOIN estilo est ON est.idEstilo = g.idEstilo
     JOIN estados es ON es.idEstado = m.idEstado
+    LEFT JOIN plan pl ON pl.idPlan = m.idPlan
 """
 
 FILTROS = {"estudiante": "m.idEstudiante", "grupo": "m.idGrupo", "sede": "g.idSede"}
@@ -131,3 +139,109 @@ class RepositorioMatriculasSql(EstadoCategoriaSql, PagadorSql, RepositorioBaseSq
             {"estado": id_estado, "id": identificador},
         )
         return self.obtener(identificador)
+
+    # ---------- Plan, precio y cuentas de cobro (bd/08) ----------
+    def academia(self):
+        fila = self.sesion.execute(
+            text("SELECT nombre, valor_matricula, dias_plazo FROM academia ORDER BY idAcademia LIMIT 1")
+        ).mappings().first()
+        if not fila:
+            raise DatoInvalido("Falta registrar el precio de la matrícula (tabla academia, bd/08).")
+        return dict(fila)
+
+    def actualizar_academia(self, datos):
+        self._guardar(
+            "UPDATE academia SET valor_matricula = :valor_matricula, dias_plazo = :dias_plazo "
+            "WHERE idAcademia = (SELECT MIN(idAcademia) FROM academia)",
+            datos,
+        )
+        return self.academia()
+
+    def plan_activo(self, id_plan):
+        fila = self.sesion.execute(
+            text(
+                'SELECT idPlan AS "idPlan", nombre, meses, valor, cuotas FROM plan '
+                "WHERE idPlan = :id AND idEstado = :activo"
+            ),
+            {"id": id_plan, "activo": ESTADO_ACTIVO},
+        ).mappings().first()
+        return dict(fila) if fila else None
+
+    def crear_con_cobros(self, datos, cobros, confirmar=True):
+        """Inserta la matrícula y sus cuentas de cobro (Pendiente). Todo o nada."""
+        try:
+            nuevo_id = self.sesion.execute(
+                text(
+                    "INSERT INTO matricula (idEstudiante, idGrupo, fecha_matricula, valor_matricula, idEstado, "
+                    "idPlan, cuotas, terminos_version) VALUES (:idEstudiante, :idGrupo, :fecha_matricula, "
+                    ":valor_matricula, :idEstado, :idPlan, :cuotas, :terminos_version) RETURNING idMatricula"
+                ),
+                datos,
+            ).scalar_one()
+            pendiente = self.sesion.execute(
+                text("SELECT idEstado FROM estados WHERE nombre = :n AND categoria = :c"),
+                {"n": MENSUALIDAD_PENDIENTE, "c": CATEGORIA_MENSUALIDAD},
+            ).scalar_one()
+            for cobro in cobros:
+                self.sesion.execute(
+                    text(
+                        "INSERT INTO mensualidad (idMatricula, fecha_pago, valor_pagar, fecha_limite, idEstado, "
+                        "fecha_estado) VALUES (:id, :fecha_pago, :valor_pagar, :fecha_limite, :estado, (now() AT TIME ZONE 'America/Bogota'))"
+                    ),
+                    {**cobro, "id": nuevo_id, "estado": pendiente},
+                )
+            if confirmar:
+                self.sesion.commit()
+        except Exception:
+            self.sesion.rollback()
+            raise
+        return self.obtener(nuevo_id)
+
+    def cobros_de(self, id_matricula):
+        filas = self.sesion.execute(
+            text(
+                f'SELECT {NUMERO_COBRO} AS numero, me.fecha_pago, me.fecha_limite, me.valor_pagar, '
+                f'{PAGADO_MENSUALIDAD} AS "valorPagado", {SALDO_MENSUALIDAD} AS saldo, es.nombre AS estado '
+                "FROM mensualidad me JOIN estados es ON es.idEstado = me.idEstado "
+                "WHERE me.idMatricula = :id ORDER BY me.fecha_pago"
+            ),
+            {"id": id_matricula},
+        ).mappings()
+        return [dict(fila) for fila in filas]
+
+    def pagos_de(self, id_matricula):
+        """Pagos de la matrícula y de sus cuentas de cobro."""
+        filas = self.sesion.execute(
+            text(
+                f"""
+                SELECT pg.fecha_pago, pg.monto, mp.nombre AS metodo, pa.nombre AS pagador,
+                       CASE WHEN pg.idMensualidad IS NULL THEN NULL ELSE {NUMERO_COBRO} END AS numero,
+                       CASE WHEN pg.idMensualidad IS NULL THEN 'Pago de la matrícula'
+                            ELSE 'Pago de ' || {NUMERO_COBRO} END AS concepto
+                  FROM pago pg
+                  JOIN metodo_pago mp ON mp.idMetodo = pg.idMetodo
+                  JOIN persona pa ON pa.idPersona = pg.idPersona
+                  LEFT JOIN mensualidad me ON me.idMensualidad = pg.idMensualidad
+                 WHERE pg.idMatricula = :id OR me.idMatricula = :id
+                 ORDER BY pg.fecha_pago, pg.idPago
+                """
+            ),
+            {"id": id_matricula},
+        ).mappings()
+        return [dict(fila) for fila in filas]
+
+    def responsables_pago(self, id_estudiante):
+        nombres = [
+            f"{fila.nombre} ({fila.parentesco})"
+            for fila in self.sesion.execute(
+                text(
+                    "SELECT p.nombre, pa.nombre AS parentesco FROM estudiante_responsable r "
+                    "JOIN acudiente a ON a.idAcudiente = r.idAcudiente JOIN persona p ON p.idPersona = a.idPersona "
+                    "JOIN parentesco pa ON pa.idParentesco = r.idParentesco "
+                    "WHERE r.idEstudiante = :id AND r.paga ORDER BY p.nombre"
+                ),
+                {"id": id_estudiante},
+            )
+        ]
+        return nombres or ["El propio estudiante"]
+

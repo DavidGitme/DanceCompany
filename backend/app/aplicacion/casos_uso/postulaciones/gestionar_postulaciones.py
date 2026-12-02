@@ -33,6 +33,11 @@ class GestionarPostulaciones(GestionarConEstadoPorCategoria):
             raise DatoInvalido("La convocatoria no está abierta para postulaciones.")
         if not self.repositorio.estudiante_activo(datos["idEstudiante"]):
             raise DatoInvalido("El estudiante no existe o está inactivo.")
+        # Convocatoria de una sola sede: solo se postulan estudiantes de esa sede
+        sede = convocatoria.get("idSede")
+        if sede is not None and hasattr(self.repositorio, "sede_de_estudiante"):
+            if self.repositorio.sede_de_estudiante(datos["idEstudiante"]) != sede:
+                raise DatoInvalido(f"La convocatoria es solo para la sede {convocatoria['sede']}.")
         if self.repositorio.postulacion_existe(datos["idConvocatoria"], datos["idEstudiante"]):
             raise Conflicto("El estudiante ya está postulado a esa convocatoria.")
 

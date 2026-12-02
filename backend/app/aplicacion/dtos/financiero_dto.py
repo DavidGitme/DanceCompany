@@ -1,6 +1,6 @@
 """DTO de mensualidades, pagos y métodos de pago."""
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
@@ -48,9 +48,12 @@ class MensualidadUpdateDto(BaseModel):
 
 class MensualidadRespuesta(BaseModel):
     idMensualidad: int
+    # Número de la cuenta de cobro (CC-AAAA-00000)
+    numero: str
     idMatricula: int
     idEstudiante: int
     estudiante: str
+    documento: str
     grupo: str
     periodo: str
     fecha_pago: date
@@ -60,11 +63,15 @@ class MensualidadRespuesta(BaseModel):
     saldo: Decimal
     idEstado: int
     estado: str
+    # Fecha del último cambio de estado (None en cobros anteriores a la migración 08)
+    fechaEstado: datetime | None = None
 
 
 class MensualidadOpcion(BaseModel):
     idMensualidad: int
+    numero: str
     idMatricula: int
+    idEstudiante: int
     estudiante: str
     periodo: str
     saldo: Decimal
@@ -83,8 +90,9 @@ class PagoCreateDto(BaseModel):
     )
     fecha_pago: date | None = Field(default=None, description="Por defecto, hoy")
     idMetodo: int = Field(gt=0)
-    idAcudiente: int | None = Field(
-        default=None, gt=0, description="Vacío = paga el propio estudiante (debe ser mayor de edad)"
+    idPagador: int | None = Field(
+        default=None, gt=0,
+        description="idPersona de quien paga. Vacío = el propio estudiante (debe ser mayor de edad)",
     )
 
     @model_validator(mode="after")
@@ -108,7 +116,7 @@ class PagoRespuesta(BaseModel):
     concepto: str
     monto: Decimal
     fecha_pago: date
-    idAcudiente: int
+    idPagador: int
     pagador: str
     idMetodo: int
     metodo: str
@@ -118,8 +126,8 @@ class PagoRespuesta(BaseModel):
     estudiante: str | None
 
 
-class AcudienteOpcion(BaseModel):
-    idAcudiente: int
+class PagadorOpcion(BaseModel):
+    idPersona: int
     nombre: str
     documento: str
     parentesco: str

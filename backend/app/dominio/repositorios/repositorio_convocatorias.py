@@ -22,6 +22,16 @@ class RepositorioConvocatorias(RepositorioRegistro):
     @abstractmethod
     def tiene_grupo_competencia(self, id_convocatoria: int) -> bool: ...
 
+    @abstractmethod
+    def periodo(self, id_periodo: int) -> dict[str, Any] | None:
+        """idPeriodo, nombre, fecha_inicio y fecha_fin (fecha y hora)."""
+
+    @abstractmethod
+    def sede_activa(self, id_sede: int) -> bool: ...
+
+    @abstractmethod
+    def tipo_publico_existe(self, id_tipo: int) -> bool: ...
+
 
 class RepositorioPostulaciones(RepositorioCatalogo, RepositorioConEstadoPorCategoria):
     @abstractmethod

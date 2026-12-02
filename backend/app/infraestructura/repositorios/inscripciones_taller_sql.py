@@ -11,7 +11,7 @@ COLUMNAS = """
     p.nombre AS estudiante, p.documento,
     it.idTaller AS "idTaller", t.descripcion AS taller, it.fecha_inscripcion,
     it.idPago AS "idPago", pg.monto, pg.idMetodo AS "idMetodo", mp.nombre AS metodo,
-    pg.idAcudiente AS "idAcudiente", pa.nombre AS pagador
+    pg.idPersona AS "idPagador", pa.nombre AS pagador
 """
 ORIGEN = """
     FROM inscripcion_talle it
@@ -20,8 +20,7 @@ ORIGEN = """
     JOIN taller t ON t.idTaller = it.idTaller
     JOIN pago pg ON pg.idPago = it.idPago
     JOIN metodo_pago mp ON mp.idMetodo = pg.idMetodo
-    JOIN acudiente a ON a.idAcudiente = pg.idAcudiente
-    JOIN persona pa ON pa.idPersona = a.idPersona
+    JOIN persona pa ON pa.idPersona = pg.idPersona
 """
 
 FILTROS = {"estudiante": "it.idEstudiante", "taller": "it.idTaller", "sede": "e.idSede"}

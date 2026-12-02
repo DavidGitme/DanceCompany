@@ -14,7 +14,14 @@ COLUMNAS = """
     g.idtipogrup AS "idTipoGrupo", tg.nombre AS "tipoGrupo",
     g.capacidad,
     (SELECT COUNT(*) FROM matricula m WHERE m.idGrupo = g.idGrupo) AS matriculados,
-    g.idEstado AS "idEstado", es.nombre AS estado
+    g.idEstado AS "idEstado", es.nombre AS estado,
+    gc.idgrupocompe AS "idGrupoCompetencia", gc.idConvocatoria AS "idConvocatoria", cv.nombre AS convocatoria,
+    COALESCE((SELECT json_agg(json_build_object('idEstudiante', ie.idEstudiante, 'nombre', ip.nombre,
+                                                'documento', ip.documento) ORDER BY ip.nombre)
+                FROM grupo_competencia_estudiante gce
+                JOIN estudiante ie ON ie.idEstudiante = gce.idEstudiante
+                JOIN persona ip ON ip.idPersona = ie.idPersona
+               WHERE gce.idgrupocompe = gc.idgrupocompe), '[]'::json) AS integrantes
 """
 ORIGEN = """
     FROM grupo g
@@ -25,6 +32,8 @@ ORIGEN = """
     JOIN sede s ON s.idSede = g.idSede
     JOIN tipo_grupo tg ON tg.idtipogrup = g.idtipogrup
     JOIN estados es ON es.idEstado = g.idEstado
+    LEFT JOIN grupo_competencia gc ON gc.idGrupo = g.idGrupo
+    LEFT JOIN convocatoria cv ON cv.idConvocatoria = gc.idConvocatoria
 """
 
 # Filtros por llave foránea que acepta el listado: parámetro -> columna
@@ -156,3 +165,10 @@ class RepositorioGruposSql(RepositorioBaseSql, RepositorioGrupos):
             {"estado": id_estado, "id": identificador},
         )
         return self.obtener(identificador)
+
+    def rango_nivel(self, id_nivel):
+        fila = self.sesion.execute(
+            text('SELECT edad_minima AS "edadMin", edad_maxima AS "edadMax" FROM nivel WHERE idNivel = :id'),
+            {"id": id_nivel},
+        ).mappings().first()
+        return dict(fila) if fila else None

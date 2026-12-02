@@ -10,6 +10,7 @@ from app.dominio.reglas import (
 from app.dominio.repositorios.repositorio_mensualidades import RepositorioMensualidades
 from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
 from app.infraestructura.repositorios.comun_sql import (
+    NUMERO_COBRO,
     PAGADO_MENSUALIDAD,
     SALDO_MENSUALIDAD,
     EstadoCategoriaSql,
@@ -17,12 +18,12 @@ from app.infraestructura.repositorios.comun_sql import (
 )
 
 COLUMNAS = f"""
-    me.idMensualidad AS "idMensualidad", me.idMatricula AS "idMatricula",
-    m.idEstudiante AS "idEstudiante", p.nombre AS estudiante, g.nombre AS grupo,
+    me.idMensualidad AS "idMensualidad", {NUMERO_COBRO} AS numero, me.idMatricula AS "idMatricula",
+    m.idEstudiante AS "idEstudiante", p.nombre AS estudiante, p.documento, g.nombre AS grupo,
     to_char(me.fecha_pago, 'YYYY-MM') AS periodo,
     me.fecha_pago, me.valor_pagar, me.fecha_limite,
     {PAGADO_MENSUALIDAD} AS "valorPagado", {SALDO_MENSUALIDAD} AS saldo,
-    me.idEstado AS "idEstado", es.nombre AS estado
+    me.idEstado AS "idEstado", es.nombre AS estado, me.fecha_estado AS "fechaEstado"
 """
 ORIGEN = """
     FROM mensualidad me
@@ -52,7 +53,8 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
             parametros["estado"] = estado
         if buscar:
             condiciones.append(
-                f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} OR p.documento LIKE :buscar)"
+                f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} OR p.documento LIKE :buscar "
+                f"OR {NUMERO_COBRO} LIKE upper(:buscar))"
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():
@@ -70,6 +72,7 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
         filas = self.sesion.execute(
             text(
                 'SELECT me.idMensualidad AS "idMensualidad", me.idMatricula AS "idMatricula", '
+                f'{NUMERO_COBRO} AS numero, m.idEstudiante AS "idEstudiante", '
                 "p.nombre AS estudiante, to_char(me.fecha_pago, 'YYYY-MM') AS periodo, "
                 f"{SALDO_MENSUALIDAD} AS saldo {ORIGEN} "
                 f"WHERE {PAGADO_MENSUALIDAD} < me.valor_pagar {filtro_sede} "
@@ -111,7 +114,7 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
             else ""
         )
         resultado = self._guardar(
-            "UPDATE mensualidad SET idEstado = :vencida "
+            "UPDATE mensualidad SET idEstado = :vencida, fecha_estado = (now() AT TIME ZONE 'America/Bogota') "
             f"WHERE idEstado = :pendiente AND fecha_limite < :hoy {filtro_sede}",
             {
                 "vencida": self.id_estado(MENSUALIDAD_VENCIDA),
@@ -124,8 +127,8 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
 
     def crear(self, datos):
         nuevo_id = self._guardar(
-            "INSERT INTO mensualidad (idMatricula, fecha_pago, valor_pagar, fecha_limite, idEstado) "
-            "VALUES (:idMatricula, :fecha_pago, :valor_pagar, :fecha_limite, :idEstado) "
+            "INSERT INTO mensualidad (idMatricula, fecha_pago, valor_pagar, fecha_limite, idEstado, fecha_estado) "
+            "VALUES (:idMatricula, :fecha_pago, :valor_pagar, :fecha_limite, :idEstado, (now() AT TIME ZONE 'America/Bogota')) "
             "RETURNING idMensualidad",
             datos,
         ).scalar_one()
@@ -150,7 +153,7 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
 
     def cambiar_estado(self, identificador, id_estado):
         self._guardar(
-            "UPDATE mensualidad SET idEstado = :estado WHERE idMensualidad = :id",
+            "UPDATE mensualidad SET idEstado = :estado, fecha_estado = (now() AT TIME ZONE 'America/Bogota') WHERE idMensualidad = :id",
             {"estado": id_estado, "id": identificador},
         )
         return self.obtener(identificador)
