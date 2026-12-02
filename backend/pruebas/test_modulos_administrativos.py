@@ -15,7 +15,15 @@ from app.aplicacion.casos_uso.noticias.gestionar_noticias import GestionarNotici
 from app.aplicacion.casos_uso.pagos.gestionar_pagos import GestionarPagos
 from app.aplicacion.casos_uso.postulaciones.gestionar_postulaciones import GestionarPostulaciones
 from app.dominio.excepciones.errores import Conflicto, DatoInvalido, NoEncontrado
-from app.dominio.reglas import ESTADO_ACTIVO, ESTADO_INACTIVO, edad_en, normalizar_dia, normalizar_texto
+from app.dominio.reglas import (
+    ESTADO_ACTIVO,
+    ESTADO_INACTIVO,
+    TERMINOS_VERSION,
+    edad_en,
+    normalizar_dia,
+    normalizar_texto,
+    sumar_meses,
+)
 
 HOY = date.today()
 
@@ -218,9 +226,42 @@ class MatriculasMemoria(Memoria):
     def tiene_movimientos(self, id_matricula):
         return id_matricula in self.movimientos
 
+    def academia(self):
+        return {"nombre": "F&A", "valor_matricula": Decimal("150000"), "dias_plazo": 10}
 
-def matricula(estudiante, grupo=1):
-    return {"idEstudiante": estudiante, "idGrupo": grupo, "fecha_matricula": None, "valor_matricula": Decimal("100")}
+    def plan_activo(self, id_plan):
+        planes = {
+            1: {"idPlan": 1, "nombre": "Mensual", "meses": 1, "valor": Decimal("50000"), "cuotas": 1},
+            2: {"idPlan": 2, "nombre": "Semestral", "meses": 6, "valor": Decimal("300001"), "cuotas": 2},
+        }
+        return planes.get(id_plan)
+
+    def crear_con_cobros(self, datos, cobros, confirmar=True):
+        self.cobros = cobros
+        return self.crear(datos)
+
+
+def matricula(estudiante, grupo=1, **extra):
+    return {"idEstudiante": estudiante, "idGrupo": grupo, "fecha_matricula": None, "valor_matricula": Decimal("100"),
+            "idPlan": 1, "cuotas": 1, "aceptaTerminos": True, "terminosVersion": TERMINOS_VERSION, **extra}
+
+
+def test_matricula_exige_terminos_plan_y_genera_cobros():
+    repositorio = MatriculasMemoria()
+    gestor = GestionarMatriculas(repositorio)
+    with pytest.raises(DatoInvalido):
+        gestor.crear(matricula(1, aceptaTerminos=False))
+    with pytest.raises(DatoInvalido):
+        gestor.crear(matricula(1, idPlan=9))
+    with pytest.raises(DatoInvalido):
+        gestor.crear(matricula(1, idPlan=2, cuotas=4))  # semestral: 1 o 2 cuotas
+    nueva = gestor.crear(matricula(1, idPlan=2, cuotas=2, valor_matricula=None))
+    # Sin valor: precio único de la academia
+    assert nueva["valor_matricula"] == Decimal("150000") and nueva["terminos_version"] == TERMINOS_VERSION
+    # Dos cuotas cada 3 meses que suman exactamente el plan
+    assert [c["valor_pagar"] for c in repositorio.cobros] == [Decimal("150000"), Decimal("150001")]
+    assert repositorio.cobros[1]["fecha_pago"] == sumar_meses(HOY, 3)
+    assert repositorio.cobros[0]["fecha_limite"] == HOY + timedelta(days=10)
 
 
 def test_matricula_nueva_queda_activa_con_fecha_de_hoy():
@@ -321,9 +362,12 @@ class PagosMemoria(Memoria):
         super().__init__("idPago")
         self.saldos = {"mensualidad": {1: Decimal("100"), 2: Decimal("0")}, "matricula": {1: Decimal("80")}}
         # Estudiante 1: menor con acudiente 1. Estudiante 2: adulto sin acudiente.
+        # Persona 101 = estudiante 1, 102 = estudiante 2, 201 = acudiente que paga por el 1
         self.estudiantes = {
-            1: {"idEstudiante": 1, "idEstado": ESTADO_ACTIVO, "fecha_nacimiento": HOY - timedelta(days=365 * 10)},
-            2: {"idEstudiante": 2, "idEstado": ESTADO_ACTIVO, "fecha_nacimiento": HOY - timedelta(days=365 * 30)},
+            1: {"idEstudiante": 1, "idPersona": 101, "idEstado": ESTADO_ACTIVO,
+                "fecha_nacimiento": HOY - timedelta(days=365 * 10)},
+            2: {"idEstudiante": 2, "idPersona": 102, "idEstado": ESTADO_ACTIVO,
+                "fecha_nacimiento": HOY - timedelta(days=365 * 30)},
         }
 
     def obtener_mensualidad(self, id_mensualidad):
@@ -340,11 +384,8 @@ class PagosMemoria(Memoria):
     def obtener_estudiante(self, id_estudiante):
         return self.estudiantes.get(id_estudiante)
 
-    def acudiente_activo(self, id_acudiente):
-        return id_acudiente in (1, 2)
-
-    def acudiente_responsable(self, id_acudiente, id_estudiante):
-        return (id_acudiente, id_estudiante) == (1, 1)
+    def responsable_de_pago(self, id_persona, id_estudiante):
+        return (id_persona, id_estudiante) == (201, 1)
 
     def metodo_existe(self, id_metodo):
         return id_metodo == 1
@@ -356,29 +397,32 @@ class PagosMemoria(Memoria):
 
 def pago(**datos):
     return {"idMensualidad": None, "idMatricula": None, "monto": None, "fecha_pago": None,
-            "idMetodo": 1, "idAcudiente": None, **datos}
+            "idMetodo": 1, "idPagador": None, **datos}
 
 
 def test_pago_toma_el_saldo_y_permite_abonos():
     gestor = GestionarPagos(PagosMemoria())
-    assert gestor.crear(pago(idMensualidad=1, idAcudiente=1))["monto"] == Decimal("100")
-    assert gestor.crear(pago(idMensualidad=1, idAcudiente=1, monto=Decimal("40")))["monto"] == Decimal("40")
+    assert gestor.crear(pago(idMensualidad=1, idPagador=201))["monto"] == Decimal("100")
+    assert gestor.crear(pago(idMensualidad=1, idPagador=201, monto=Decimal("40")))["monto"] == Decimal("40")
     with pytest.raises(DatoInvalido):
-        gestor.crear(pago(idMensualidad=1, idAcudiente=1, monto=Decimal("101")))
+        gestor.crear(pago(idMensualidad=1, idPagador=201, monto=Decimal("101")))
     with pytest.raises(Conflicto):
-        gestor.crear(pago(idMensualidad=2, idAcudiente=1))  # ya pagada
+        gestor.crear(pago(idMensualidad=2, idPagador=201))  # ya pagada
     with pytest.raises(DatoInvalido):
-        gestor.crear(pago(idMensualidad=99, idAcudiente=1))
+        gestor.crear(pago(idMensualidad=99, idPagador=201))
 
 
 def test_pago_quien_paga():
     gestor = GestionarPagos(PagosMemoria())
     with pytest.raises(DatoInvalido):
-        gestor.crear(pago(idMensualidad=1))  # menor sin acudiente
+        gestor.crear(pago(idMensualidad=1))  # menor sin quién pague
     with pytest.raises(DatoInvalido):
-        gestor.crear(pago(idMensualidad=1, idAcudiente=2))  # no es su acudiente
+        gestor.crear(pago(idMensualidad=1, idPagador=101))  # el menor no paga
+    with pytest.raises(DatoInvalido):
+        gestor.crear(pago(idMensualidad=1, idPagador=202))  # no es responsable de pago
     adulto = gestor.crear(pago(idMatricula=1))  # el adulto paga su matrícula
-    assert adulto["idAcudiente"] is None and adulto["idEstudiante"] == 2
+    # Sin pagador queda a nombre del propio estudiante adulto (sin crear un acudiente de sí mismo)
+    assert adulto["idPagador"] == 102 and adulto["idEstudiante"] == 2
     with pytest.raises(DatoInvalido):
         gestor.crear(pago(idMatricula=1, idMetodo=9))
     with pytest.raises(DatoInvalido):
@@ -391,7 +435,7 @@ def test_pago_de_taller_no_se_anula_desde_pagos():
     repositorio.registros[7] = {"idPago": 7, "tipo": "taller", "fecha_pago": HOY, "idMetodo": 1}
     with pytest.raises(Conflicto):
         gestor.eliminar(7)
-    normal = gestor.crear(pago(idMensualidad=1, idAcudiente=1))
+    normal = gestor.crear(pago(idMensualidad=1, idPagador=201))
     gestor.eliminar(normal["idPago"])
     assert gestor.repositorio.obtener(normal["idPago"]) is None
 

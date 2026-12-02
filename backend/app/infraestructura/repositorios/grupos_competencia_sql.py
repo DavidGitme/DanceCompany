@@ -90,7 +90,11 @@ class RepositorioGruposCompetenciaSql(RepositorioBaseSql, RepositorioGruposCompe
     def aceptados(self, id_convocatoria, sede):
         filas = self.sesion.execute(
             text(
-                'SELECT e.idEstudiante AS "idEstudiante", p.nombre, p.documento '
+                'SELECT e.idEstudiante AS "idEstudiante", p.nombre, p.documento, p.fecha_nacimiento, '
+                'e.idSede AS "idSede", '
+                # Plan que eligió en la preinscripción (si llegó por el sitio)
+                "(SELECT pr.idPlan FROM preinscripcion pr WHERE pr.idEstudiante = e.idEstudiante "
+                ' AND pr.idConvocatoria = ce.idConvocatoria LIMIT 1) AS "idPlan" '
                 "FROM convocatoria_estudiante ce "
                 "JOIN estados es ON es.idEstado = ce.idEstado "
                 "JOIN estudiante e ON e.idEstudiante = ce.idEstudiante "

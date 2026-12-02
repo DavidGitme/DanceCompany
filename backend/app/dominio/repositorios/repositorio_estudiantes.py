@@ -51,7 +51,14 @@ class RepositorioInscripciones(ABC):
         """Devuelve el idAcudiente de la persona; lo crea si no existe."""
 
     @abstractmethod
-    def vincular_acudiente(self, id_estudiante: int, id_acudiente: int, id_parentesco: int) -> None: ...
+    def vincular_acudiente(
+        self, id_estudiante: int, id_acudiente: int, id_parentesco: int, es_acudiente: bool = True, paga: bool = True
+    ) -> None:
+        """Responsable del estudiante: acudiente, responsable de pago o ambos."""
+
+    @abstractmethod
+    def vincular_preinscripcion(self, id_preinscripcion: int, id_estudiante: int) -> str:
+        """ok | no_existe | ya_inscrita | descartada. No confirma."""
 
     @abstractmethod
     def desvincular_acudiente(self, id_estudiante: int, id_acudiente: int) -> bool: ...

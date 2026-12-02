@@ -1,8 +1,15 @@
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 
 from app.aplicacion.casos_uso.gestionar_catalogo import GestionarCatalogo
 from app.dominio.excepciones.errores import Conflicto, DatoInvalido
-from app.dominio.reglas import ESTADO_ACTIVO, edad_en
+from app.dominio.reglas import (
+    ESTADO_ACTIVO,
+    TERMINOS_VERSION,
+    calcular_cobros,
+    cuotas_permitidas,
+    edad_en,
+)
 from app.dominio.repositorios.repositorio_matriculas import RepositorioMatriculas
 
 
@@ -22,10 +29,76 @@ class GestionarMatriculas(GestionarCatalogo):
         datos, total = self.repositorio.listar(estado, buscar, pagina, tamano, filtros or {})
         return {"datos": datos, "total": total, "pagina": pagina, "tamano": tamano}
 
-    def crear(self, datos):
+    def crear(self, datos, confirmar: bool = True):
+        """Guarda la matrícula y las cuentas de cobro de su plan en una sola transacción.
+
+        Con `confirmar=False` no confirma: la inscripción presencial la confirma al final.
+        """
+        datos = dict(datos)
         if datos.get("fecha_matricula") is None:
-            datos = {**datos, "fecha_matricula": date.today()}
-        return super().crear(datos)
+            datos["fecha_matricula"] = date.today()
+        if datos.pop("aceptaTerminos", None) is not True or datos.pop("terminosVersion", None) != TERMINOS_VERSION:
+            raise DatoInvalido("El estudiante o su acudiente debe aceptar los términos y condiciones vigentes.")
+        academia = self.repositorio.academia()
+        if datos.get("valor_matricula") is None:
+            datos["valor_matricula"] = academia["valor_matricula"]
+        plan = self.repositorio.plan_activo(datos["idPlan"])
+        if not plan:
+            raise DatoInvalido("El plan no existe o está inactivo.")
+        cuotas = datos.get("cuotas") or 1
+        permitidas = cuotas_permitidas(plan["meses"], plan["cuotas"])
+        if cuotas not in permitidas:
+            raise DatoInvalido(
+                f"El plan {plan['nombre']} se paga en {', '.join(map(str, permitidas))} cuota(s)."
+            )
+        datos.update(cuotas=cuotas, terminos_version=TERMINOS_VERSION, idEstado=ESTADO_ACTIVO)
+        self.validar(datos)
+        cobros = calcular_cobros(
+            datos["fecha_matricula"], plan["meses"], plan["valor"], cuotas, academia["dias_plazo"]
+        )
+        return self.repositorio.crear_con_cobros(datos, cobros, confirmar)
+
+    def estado_cuenta(self, identificador):
+        """Cargos (matrícula y cuentas de cobro), pagos y saldo acumulado, en orden de fecha."""
+        matricula = self.obtener(identificador)
+        cobros = self.repositorio.cobros_de(identificador)
+        pagos = self.repositorio.pagos_de(identificador)
+        cargos = [{
+            "fecha": matricula["fecha_matricula"], "tipo": "cargo", "orden": 0,
+            "concepto": f"Matrícula · {matricula['grupo']}", "cargo": Decimal(matricula["valor_matricula"]),
+        }] + [{
+            "fecha": c["fecha_pago"], "tipo": "cargo", "orden": 0, "numero": c["numero"],
+            "concepto": f"Cuenta de cobro {c['numero']}", "cargo": Decimal(c["valor_pagar"]),
+            "detalle": f"Vence el {c['fecha_limite']:%d/%m/%Y}",
+        } for c in cobros]
+        abonos = [{
+            "fecha": p["fecha_pago"], "tipo": "pago", "orden": 1, "concepto": p["concepto"],
+            "numero": p.get("numero"), "abono": Decimal(p["monto"]),
+            "detalle": f"{p['metodo']} · pagó {p['pagador']}",
+        } for p in pagos]
+        saldo = Decimal(0)
+        movimientos = []
+        for m in sorted(cargos + abonos, key=lambda x: (x["fecha"], x["orden"])):
+            saldo += m.get("cargo", Decimal(0)) - m.get("abono", Decimal(0))
+            movimientos.append({**{k: v for k, v in m.items() if k != "orden"}, "saldo": saldo})
+        total_cargos = sum((m.get("cargo", Decimal(0)) for m in cargos), Decimal(0))
+        total_pagado = sum((m["abono"] for m in abonos), Decimal(0))
+        return {
+            "matricula": matricula,
+            "responsablesPago": self.repositorio.responsables_pago(matricula["idEstudiante"]),
+            "cobros": cobros,
+            "movimientos": movimientos,
+            "totalCargos": total_cargos,
+            "totalPagado": total_pagado,
+            "saldo": total_cargos - total_pagado,
+            "generado": datetime.now(),
+        }
+
+    def academia(self):
+        return self.repositorio.academia()
+
+    def actualizar_academia(self, datos):
+        return self.repositorio.actualizar_academia(datos)
 
     def cambiar_estado(self, identificador, id_estado):
         actual = self.obtener(identificador)

@@ -1,6 +1,7 @@
 """Arma cada caso de uso con su repositorio de PostgreSQL."""
 
 from fastapi import Depends
+
 from sqlalchemy.orm import Session
 
 from app.aplicacion.casos_uso.autenticacion.recuperar_clave import RecuperarClave
@@ -10,6 +11,8 @@ from app.infraestructura.repositorios.recuperacion_sql import RepositorioRecuper
 from app.aplicacion.casos_uso.estilos.gestionar_estilos import GestionarEstilos
 from app.aplicacion.casos_uso.estudiantes.gestionar_estudiantes import GestionarEstudiantes
 from app.aplicacion.casos_uso.grupos.gestionar_grupos import GestionarGrupos
+from app.aplicacion.casos_uso.grupos.grupos_con_integrantes import GruposConIntegrantes
+from app.aplicacion.casos_uso.grupos_competencia.gestionar_grupos_competencia import GestionarGruposCompetencia
 from app.aplicacion.casos_uso.inscripciones.inscribir_estudiante import InscribirEstudiante
 from app.aplicacion.casos_uso.matriculas.gestionar_matriculas import GestionarMatriculas
 from app.aplicacion.casos_uso.instructores.gestionar_instructores import GestionarInstructores
@@ -19,6 +22,7 @@ from app.aplicacion.casos_uso.talleres.gestionar_talleres import GestionarTaller
 from app.infraestructura.bd.conexion import obtener_sesion
 from app.infraestructura.repositorios.estilos_sql import RepositorioEstilosSql
 from app.infraestructura.repositorios.estudiantes_sql import RepositorioEstudiantesSql
+from app.infraestructura.repositorios.grupos_competencia_sql import RepositorioGruposCompetenciaSql
 from app.infraestructura.repositorios.grupos_sql import RepositorioGruposSql
 from app.infraestructura.repositorios.inscripciones_sql import RepositorioInscripcionesSql
 from app.infraestructura.repositorios.matriculas_sql import RepositorioMatriculasSql
@@ -83,4 +87,13 @@ def recuperacion(sesion: Session = Depends(obtener_sesion)):
     configuracion = obtener_configuracion()
     return _Invitaciones(
         RepositorioRecuperacionSql(sesion), HasherArgon2(), CorreoSmtp(configuracion), configuracion.frontend_url
+    )
+
+
+def grupos_con_integrantes(sesion: Session = Depends(obtener_sesion)):
+    # Misma sesión para el grupo, su competencia y las matrículas de los aceptados
+    return GruposConIntegrantes(
+        GestionarGrupos(RepositorioGruposSql(sesion)),
+        GestionarGruposCompetencia(RepositorioGruposCompetenciaSql(sesion)),
+        GestionarMatriculas(RepositorioMatriculasSql(sesion)),
     )

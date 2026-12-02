@@ -19,6 +19,12 @@ from app.dominio.repositorios.repositorio_estudiantes import RepositorioInscripc
 
 CAMPOS_ESTUDIANTE = ("nombre", "idTipoDocumento", "documento", "telefono", "email", "fecha_nacimiento", "idSede")
 MAX_ACUDIENTES = 1
+MAX_RESPONSABLES_PAGO = 2
+ERRORES_PREINSCRIPCION = {
+    "no_existe": "La preinscripción no existe.",
+    "ya_inscrita": "Esa preinscripción ya se convirtió en una inscripción.",
+    "descartada": "La preinscripción está descartada: cámbiala de estado antes de inscribir.",
+}
 CAMPOS_PERSONA = ("nombre", "idTipoDocumento", "documento", "telefono", "email", "fecha_nacimiento")
 
 
@@ -79,11 +85,17 @@ class InscribirEstudiante:
         acudientes = solicitud.get("acudientes") or []
         if len(acudientes) > MAX_ACUDIENTES:
             raise DatoInvalido("El estudiante puede tener un solo acudiente.")
+        responsables = solicitud.get("responsablesPago") or []
+        if len(responsables) > MAX_RESPONSABLES_PAGO:
+            raise DatoInvalido(f"Se pueden agregar hasta {MAX_RESPONSABLES_PAGO} responsables de pago más.")
         # Regla de negocio: un menor de edad no se registra sin acudiente
         if es_menor(datos["fecha_nacimiento"]) and not acudientes:
             raise DatoInvalido(
                 "El estudiante es menor de edad: agrega un acudiente para poder registrarlo."
             )
+        # Un menor no paga: si su acudiente no paga, otra persona debe hacerlo
+        if es_menor(datos["fecha_nacimiento"]) and not responsables and not any(a.get("paga", True) for a in acudientes):
+            raise DatoInvalido("El acudiente no paga: agrega al responsable de pago del estudiante.")
 
         clave = solicitud.get("clave")
         crear_cuenta = bool(clave) or bool(solicitud.get("crearCuenta"))
@@ -104,7 +116,13 @@ class InscribirEstudiante:
             id_estudiante = self.inscripciones.insertar_estudiante(id_persona, datos["idSede"])
             vistos = {datos["documento"]}
             for acudiente in acudientes:
-                self._vincular(id_estudiante, acudiente, vistos, datos["idSede"])
+                self._vincular(id_estudiante, acudiente, vistos, datos["idSede"], paga=acudiente.get("paga", True))
+            for responsable in responsables:
+                self._vincular(id_estudiante, responsable, vistos, datos["idSede"], es_acudiente=False)
+            if solicitud.get("idPreinscripcion"):
+                resultado = self.inscripciones.vincular_preinscripcion(solicitud["idPreinscripcion"], id_estudiante)
+                if resultado != "ok":
+                    raise Conflicto(ERRORES_PREINSCRIPCION[resultado])
             if crear_cuenta:
                 # Sin clave, la cuenta queda con una clave aleatoria que nadie conoce
                 # hasta que el estudiante crea la suya con el enlace del correo
@@ -118,7 +136,11 @@ class InscribirEstudiante:
                     "idEstudiante": id_estudiante,
                     "idGrupo": solicitud["idGrupo"],
                     "fecha_matricula": solicitud.get("fecha_matricula") or date.today(),
-                    "valor_matricula": solicitud["valor_matricula"],
+                    "valor_matricula": solicitud.get("valor_matricula"),
+                    "idPlan": solicitud.get("idPlan"),
+                    "cuotas": solicitud.get("cuotas") or 1,
+                    "aceptaTerminos": solicitud.get("aceptaTerminos"),
+                    "terminosVersion": solicitud.get("terminosVersion"),
                 })
                 id_matricula = matricula["idMatricula"]
             else:
@@ -162,11 +184,17 @@ class InscribirEstudiante:
     def agregar_acudiente(self, id_estudiante: int, acudiente: dict):
         estudiante = self.estudiantes.obtener(id_estudiante)
         vinculados = self.inscripciones.acudientes_de(id_estudiante)
-        if len(vinculados) >= MAX_ACUDIENTES:
+        es_acudiente = acudiente.get("esAcudiente", True)
+        if es_acudiente and sum(1 for a in vinculados if a.get("esAcudiente", True)) >= MAX_ACUDIENTES:
             raise Conflicto("El estudiante ya tiene un acudiente. Quítalo antes de agregar otro.")
+        if not es_acudiente and sum(1 for a in vinculados if not a.get("esAcudiente", True)) >= MAX_RESPONSABLES_PAGO:
+            raise Conflicto(f"El estudiante ya tiene {MAX_RESPONSABLES_PAGO} responsables de pago adicionales.")
         actuales = {a["documento"] for a in vinculados}
         try:
-            self._vincular(id_estudiante, acudiente, {estudiante["documento"], *actuales}, estudiante["idSede"])
+            self._vincular(
+                id_estudiante, acudiente, {estudiante["documento"], *actuales}, estudiante["idSede"],
+                es_acudiente=es_acudiente, paga=acudiente.get("paga", True) or not es_acudiente,
+            )
             self.inscripciones.confirmar()
         except Exception:
             self.inscripciones.deshacer()
@@ -176,10 +204,12 @@ class InscribirEstudiante:
     def quitar_acudiente(self, id_estudiante: int, id_acudiente: int):
         estudiante = self.estudiantes.obtener(id_estudiante)
         acudientes = self.inscripciones.acudientes_de(id_estudiante)
-        if not any(a["idAcudiente"] == id_acudiente for a in acudientes):
+        quitado = next((a for a in acudientes if a["idAcudiente"] == id_acudiente), None)
+        if not quitado:
             raise NoEncontrado("acudiente", "Ese acudiente no está asociado al estudiante.")
+        legales = [a for a in acudientes if a.get("esAcudiente", True)]
         # Mientras sea menor de edad, el acudiente no se puede quitar
-        if es_menor(estudiante.get("fecha_nacimiento")) and len(acudientes) <= 1:
+        if es_menor(estudiante.get("fecha_nacimiento")) and quitado.get("esAcudiente", True) and len(legales) <= 1:
             raise Conflicto(
                 "No se puede quitar el acudiente: el estudiante es menor de edad y debe tener uno."
             )
@@ -233,7 +263,10 @@ class InscribirEstudiante:
             raise
         return self.inscripciones.acudientes_de(id_estudiante)
 
-    def _vincular(self, id_estudiante: int, acudiente: dict, vistos: set[str], sede: int):
+    def _vincular(
+        self, id_estudiante: int, acudiente: dict, vistos: set[str], sede: int,
+        es_acudiente: bool = True, paga: bool = True,
+    ):
         if not self.inscripciones.parentesco_existe(acudiente["idParentesco"]):
             raise DatoInvalido("El parentesco no existe.")
         if acudiente.get("idPersona"):
@@ -265,7 +298,8 @@ class InscribirEstudiante:
             raise DatoInvalido("El acudiente no puede ser el mismo estudiante ni repetirse.")
         nacimiento = persona.get("fecha_nacimiento")
         if nacimiento and edad_en(nacimiento, date.today()) < EDAD_ADULTO:
-            raise DatoInvalido(f"El acudiente {persona['nombre']} debe ser mayor de edad.")
+            rol = "acudiente" if es_acudiente else "responsable de pago"
+            raise DatoInvalido(f"El {rol} {persona['nombre']} debe ser mayor de edad.")
         vistos.add(persona["documento"])
         id_acudiente = self.inscripciones.asegurar_acudiente(persona["idPersona"])
-        self.inscripciones.vincular_acudiente(id_estudiante, id_acudiente, acudiente["idParentesco"])
+        self.inscripciones.vincular_acudiente(id_estudiante, id_acudiente, acudiente["idParentesco"], es_acudiente, paga)

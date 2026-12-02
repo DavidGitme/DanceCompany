@@ -9,7 +9,7 @@ from app.dominio.repositorios.repositorio_pagos import RepositorioPagos
 class GestionarPagos(GestionarRegistro):
     """Pago de una mensualidad o de una matrícula (los talleres se pagan al inscribirse).
 
-    Se permiten abonos: el monto no puede superar el saldo pendiente. Al editar
+    Pagos y abonos son lo mismo: un pago por menos del saldo es un abono. El monto no puede superar el saldo pendiente. Al editar
     solo cambian la fecha y el método. Eliminar anula el pago y recalcula el
     estado de la mensualidad.
     """
@@ -19,8 +19,8 @@ class GestionarPagos(GestionarRegistro):
     campos = ("fecha_pago", "idMetodo")
     repositorio: RepositorioPagos
 
-    def acudientes(self, id_estudiante: int):
-        return self.repositorio.acudientes_de_estudiante(id_estudiante)
+    def pagadores(self, id_estudiante: int):
+        return self.repositorio.pagadores_de_estudiante(id_estudiante)
 
     def completar(self, datos):
         if datos.get("fecha_pago") is None:
@@ -53,8 +53,8 @@ class GestionarPagos(GestionarRegistro):
         elif datos["monto"] > saldo:
             raise DatoInvalido(f"El monto supera el saldo pendiente ({saldo}).")
 
-        validar_pagador(
-            self.repositorio, obligacion["idEstudiante"], datos.get("idAcudiente"), datos["fecha_pago"]
+        datos["idPagador"] = validar_pagador(
+            self.repositorio, obligacion["idEstudiante"], datos.get("idPagador"), datos["fecha_pago"]
         )
         datos["idEstudiante"] = obligacion["idEstudiante"]
 

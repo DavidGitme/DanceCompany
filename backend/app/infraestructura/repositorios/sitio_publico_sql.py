@@ -10,8 +10,13 @@ from app.dominio.reglas import (
     CATEGORIA_PREINSCRIPCION,
     CATEGORIA_SOLICITUD,
     ESTADO_ACTIVO,
+    PREINSCRIPCION_ATENDIDA,
+    PREINSCRIPCION_CONFIRMADA,
+    PREINSCRIPCION_EN_ESPERA,
+    PREINSCRIPCION_POR_CONFIRMAR,
     SOLICITUD_APROBADA,
     SOLICITUD_PENDIENTE,
+    ahora_colombia,
 )
 from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
 
@@ -43,7 +48,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         filtro = "WHERE p.idEstado = :activo" if solo_activos else ""
         return _filas(self.sesion.execute(
             text(
-                'SELECT p.idPlan AS "idPlan", p.nombre, p.meses, p.valor, p.descripcion, '
+                'SELECT p.idPlan AS "idPlan", p.nombre, p.meses, p.valor, p.cuotas, p.descripcion, '
                 f'p.idEstado AS "idEstado", es.nombre AS estado FROM plan p '
                 f"JOIN estados es ON es.idEstado = p.idEstado {filtro} ORDER BY p.meses"
             ),
@@ -55,7 +60,8 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
 
     def actualizar_plan(self, id_plan, datos):
         self._guardar(
-            "UPDATE plan SET nombre = :nombre, meses = :meses, valor = :valor, descripcion = :descripcion "
+            "UPDATE plan SET nombre = :nombre, meses = :meses, valor = :valor, cuotas = :cuotas, "
+            "descripcion = :descripcion "
             "WHERE idPlan = :id",
             {**datos, "id": id_plan},
         )
@@ -63,7 +69,8 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
 
     def crear_plan(self, datos):
         nuevo = self._guardar(
-            "INSERT INTO plan (nombre, meses, valor, descripcion) VALUES (:nombre, :meses, :valor, :descripcion) "
+            "INSERT INTO plan (nombre, meses, valor, cuotas, descripcion) "
+            "VALUES (:nombre, :meses, :valor, :cuotas, :descripcion) "
             "RETURNING idPlan",
             datos,
         ).scalar_one()
@@ -226,17 +233,29 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         return self.solicitud(identificador)
 
     # ---------- Periodos de matrícula ----------
+    # La vigencia y si la inscripción está abierta se calculan con la hora de Colombia (:ahora)
     COLUMNAS_PERIODO = """
-        pm.idPeriodo AS "idPeriodo", pm.nombre, pm.fecha_inicio, pm.fecha_fin,
+        pm.idPeriodo AS "idPeriodo", pm.nombre, pm.fecha_inicio, pm.fecha_fin, pm.foto_url AS "fotoUrl",
         pm.idEstado AS "idEstado", es.nombre AS estado,
-        CASE WHEN CURRENT_DATE < pm.fecha_inicio THEN 'Próximo'
-             WHEN CURRENT_DATE > pm.fecha_fin THEN 'Cerrado' ELSE 'Abierto' END AS vigencia,
-        (SELECT COUNT(*) FROM preinscripcion pr WHERE pr.idPeriodo = pm.idPeriodo) AS preinscripciones
+        CASE WHEN :ahora < pm.fecha_inicio THEN 'Próximo'
+             WHEN :ahora > pm.fecha_fin THEN 'Cerrado' ELSE 'Abierto' END AS vigencia,
+        (pm.idEstado = :activo AND :ahora BETWEEN pm.fecha_inicio AND pm.fecha_fin) AS "inscripcionAbierta",
+        (SELECT COUNT(*) FROM convocatoria c WHERE c.idPeriodo = pm.idPeriodo) AS convocatorias,
+        (SELECT COUNT(*) FROM preinscripcion pr JOIN convocatoria c ON c.idConvocatoria = pr.idConvocatoria
+          WHERE c.idPeriodo = pm.idPeriodo) AS preinscripciones,
+        -- Sedes donde está disponible: las de sus convocatorias (sin sede = todas las sedes activas)
+        COALESCE((SELECT array_agg(s.nombre ORDER BY s.idSede) FROM sede s
+                   WHERE s.idEstado = :activo AND EXISTS (
+                     SELECT 1 FROM convocatoria c WHERE c.idPeriodo = pm.idPeriodo
+                        AND (c.idSede IS NULL OR c.idSede = s.idSede))), '{}') AS sedes
     """
     ORIGEN_PERIODO = "FROM periodo_matricula pm JOIN estados es ON es.idEstado = pm.idEstado"
 
+    def _p(self, **extra):
+        return {"ahora": ahora_colombia(), "activo": ESTADO_ACTIVO, **extra}
+
     def listar_periodos(self, estado, buscar, pagina, tamano):
-        filtros, parametros = [], {}
+        filtros, parametros = [], self._p()
         if estado is not None:
             filtros.append("pm.idEstado = :estado")
             parametros["estado"] = estado
@@ -251,20 +270,29 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
     def periodo(self, identificador):
         fila = self.sesion.execute(
             text(f"SELECT {self.COLUMNAS_PERIODO} {self.ORIGEN_PERIODO} WHERE pm.idPeriodo = :id"),
-            {"id": identificador},
+            self._p(id=identificador),
         ).mappings().first()
         return dict(fila) if fila else None
 
-    def periodo_abierto(self, hoy):
-        fila = self.sesion.execute(
+    def periodos_disponibles(self):
+        """Periodos activos, para elegirlos en una convocatoria."""
+        return _filas(self.sesion.execute(
+            text(
+                'SELECT idPeriodo AS "idPeriodo", nombre, fecha_inicio, fecha_fin FROM periodo_matricula '
+                "WHERE idEstado = :activo ORDER BY fecha_inicio DESC"
+            ),
+            {"activo": ESTADO_ACTIVO},
+        ))
+
+    def periodos_publicos(self):
+        """Periodos activos abiertos o por abrir, para el sitio (los cerrados no se muestran)."""
+        return _filas(self.sesion.execute(
             text(
                 f"SELECT {self.COLUMNAS_PERIODO} {self.ORIGEN_PERIODO} "
-                "WHERE pm.idEstado = :activo AND :hoy BETWEEN pm.fecha_inicio AND pm.fecha_fin "
-                "ORDER BY pm.fecha_fin LIMIT 1"
+                "WHERE pm.idEstado = :activo AND pm.fecha_fin >= :ahora ORDER BY pm.fecha_inicio"
             ),
-            {"activo": ESTADO_ACTIVO, "hoy": hoy},
-        ).mappings().first()
-        return dict(fila) if fila else None
+            self._p(),
+        ))
 
     def periodo_cruzado(self, inicio, fin, excluir=None):
         """Otro periodo activo que se cruza con esas fechas."""
@@ -278,16 +306,16 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
 
     def crear_periodo(self, datos):
         nuevo = self._guardar(
-            "INSERT INTO periodo_matricula (nombre, fecha_inicio, fecha_fin) VALUES (:nombre, :fecha_inicio, "
-            ":fecha_fin) RETURNING idPeriodo",
+            "INSERT INTO periodo_matricula (nombre, fecha_inicio, fecha_fin, foto_url) "
+            "VALUES (:nombre, :fecha_inicio, :fecha_fin, :foto_url) RETURNING idPeriodo",
             datos,
         ).scalar_one()
         return self.periodo(nuevo)
 
     def actualizar_periodo(self, identificador, datos):
         self._guardar(
-            "UPDATE periodo_matricula SET nombre = :nombre, fecha_inicio = :fecha_inicio, fecha_fin = :fecha_fin "
-            "WHERE idPeriodo = :id",
+            "UPDATE periodo_matricula SET nombre = :nombre, fecha_inicio = :fecha_inicio, fecha_fin = :fecha_fin, "
+            "foto_url = :foto_url WHERE idPeriodo = :id",
             {**datos, "id": identificador},
         )
         return self.periodo(identificador)
@@ -297,20 +325,92 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
                       {"e": id_estado, "id": identificador})
         return self.periodo(identificador)
 
+    # ---------- Convocatorias de matrícula (públicas) ----------
+    # Ocupan cupo de preinscripción las confirmadas, las atendidas y las que esperan
+    # confirmar el correo con el enlace todavía vigente.
+    OCUPADOS = """(SELECT COUNT(*) FROM preinscripcion pr JOIN estados ep ON ep.idEstado = pr.idEstado
+                    WHERE pr.idConvocatoria = c.idConvocatoria AND ep.categoria = :cat_pre
+                      AND (ep.nombre IN (:confirmada, :atendida)
+                           OR (ep.nombre = :por_confirmar AND pr.token_expira >= :ahora)))"""
+    COLUMNAS_CONVOCATORIA_PUBLICA = f"""
+        c.idConvocatoria AS "idConvocatoria", c.nombre, c.descripcion, c.fecha_inicio, c.fecha_fin,
+        c.idPeriodo AS "idPeriodo", c.idSede AS "idSede", COALESCE(s.nombre, 'Todas las sedes') AS sede,
+        c.idTipoPublico AS "idTipoPublico", tp.nombre AS "tipoPublico",
+        tp.edad_minima AS "edadMin", tp.edad_maxima AS "edadMax", c.cupos,
+        {OCUPADOS} AS ocupados
+    """
+    ORIGEN_CONVOCATORIA_PUBLICA = """
+        FROM convocatoria c
+        JOIN periodo_matricula pm ON pm.idPeriodo = c.idPeriodo
+        LEFT JOIN sede s ON s.idSede = c.idSede
+        LEFT JOIN tipo_publico tp ON tp.idTipoPublico = c.idTipoPublico
+    """
+
+    def _p_cupos(self, **extra):
+        return self._p(
+            cat_pre=CATEGORIA_PREINSCRIPCION, confirmada=PREINSCRIPCION_CONFIRMADA,
+            atendida=PREINSCRIPCION_ATENDIDA, por_confirmar=PREINSCRIPCION_POR_CONFIRMAR, **extra,
+        )
+
+    def convocatorias_de_periodos(self, ids_periodo: list[int]):
+        """Convocatorias vigentes de esos periodos (por fechas de la convocatoria)."""
+        if not ids_periodo:
+            return []
+        return _filas(self.sesion.execute(
+            text(
+                f"SELECT {self.COLUMNAS_CONVOCATORIA_PUBLICA} {self.ORIGEN_CONVOCATORIA_PUBLICA} "
+                "WHERE c.idPeriodo = ANY(:periodos) AND (c.fecha_fin IS NULL OR c.fecha_fin >= CAST(:ahora AS date)) "
+                "ORDER BY tp.edad_minima NULLS FIRST, c.nombre"
+            ),
+            self._p_cupos(periodos=ids_periodo),
+        ))
+
+    def convocatoria_para_preinscribir(self, id_convocatoria):
+        """Bloquea la fila de la convocatoria: dos personas no toman el último cupo a la vez."""
+        fila = self.sesion.execute(
+            text(
+                f"SELECT {self.COLUMNAS_CONVOCATORIA_PUBLICA}, pm.nombre AS periodo, "
+                '(pm.idEstado = :activo AND :ahora BETWEEN pm.fecha_inicio AND pm.fecha_fin) AS "periodoAbierto" '
+                f"{self.ORIGEN_CONVOCATORIA_PUBLICA} WHERE c.idConvocatoria = :id FOR UPDATE OF c"
+            ),
+            self._p_cupos(id=id_convocatoria),
+        ).mappings().first()
+        return dict(fila) if fila else None
+
+    def en_espera_antes(self, id_convocatoria, id_preinscripcion):
+        """Posición en la lista de espera (cuántas hay antes + 1)."""
+        return self.sesion.execute(
+            text(
+                "SELECT COUNT(*) + 1 FROM preinscripcion pr JOIN estados ep ON ep.idEstado = pr.idEstado "
+                "WHERE pr.idConvocatoria = :c AND ep.nombre = :espera AND ep.categoria = :cat "
+                "AND pr.idPreinscripcion < :id"
+            ),
+            {"c": id_convocatoria, "espera": PREINSCRIPCION_EN_ESPERA, "cat": CATEGORIA_PREINSCRIPCION,
+             "id": id_preinscripcion},
+        ).scalar_one()
+
     # ---------- Preinscripciones ----------
     COLUMNAS_PREINSCRIPCION = """
-        pr.idPreinscripcion AS "idPreinscripcion", pr.idPeriodo AS "idPeriodo", pm.nombre AS periodo,
+        pr.idPreinscripcion AS "idPreinscripcion", pr.idConvocatoria AS "idConvocatoria", c.nombre AS convocatoria,
+        c.idPeriodo AS "idPeriodo", pm.nombre AS periodo,
         pr.nombre, pr.idTipoDocumento AS "idTipoDocumento", td.nombre AS "tipoDocumento", pr.documento,
-        pr.fecha_nacimiento, pr.telefono, pr.email, pr.idSede AS "idSede", se.nombre AS sede,
+        pr.fecha_nacimiento, date_part('year', age(CAST(:ahora AS date), pr.fecha_nacimiento))::int AS edad,
+        pr.telefono, pr.email, pr.idSede AS "idSede", se.nombre AS sede,
         pr.idEstilo AS "idEstilo", est.nombre AS estilo, pr.idPlan AS "idPlan", pl.nombre AS plan,
-        pr.nombre_acudiente AS "nombreAcudiente", pr.telefono_acudiente AS "telefonoAcudiente",
-        pr.fecha_confirmacion AS "fechaConfirmacion", pr.creado,
-        pr.idEstado AS "idEstado", es.nombre AS estado
+        pr.experiencia,
+        pr.nombre_acudiente AS "nombreAcudiente", pr.idTipoDocAcudiente AS "idTipoDocAcudiente",
+        tda.nombre AS "tipoDocAcudiente", pr.documento_acudiente AS "documentoAcudiente",
+        pr.telefono_acudiente AS "telefonoAcudiente", pr.email_acudiente AS "emailAcudiente",
+        pr.autoriza_datos AS "autorizaDatos",
+        pr.fecha_confirmacion AS "fechaConfirmacion", pr.creado, pr.fecha_estado AS "fechaEstado",
+        pr.idEstudiante AS "idEstudiante", pr.idEstado AS "idEstado", es.nombre AS estado
     """
     ORIGEN_PREINSCRIPCION = """
         FROM preinscripcion pr
-        JOIN periodo_matricula pm ON pm.idPeriodo = pr.idPeriodo
+        JOIN convocatoria c ON c.idConvocatoria = pr.idConvocatoria
+        LEFT JOIN periodo_matricula pm ON pm.idPeriodo = c.idPeriodo
         JOIN tipo_documento td ON td.idTipoDocumento = pr.idTipoDocumento
+        LEFT JOIN tipo_documento tda ON tda.idTipoDocumento = pr.idTipoDocAcudiente
         JOIN sede se ON se.idSede = pr.idSede
         LEFT JOIN estilo est ON est.idEstilo = pr.idEstilo
         LEFT JOIN plan pl ON pl.idPlan = pr.idPlan
@@ -320,59 +420,81 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
     def preinscripcion(self, identificador):
         fila = self.sesion.execute(
             text(f"SELECT {self.COLUMNAS_PREINSCRIPCION} {self.ORIGEN_PREINSCRIPCION} WHERE pr.idPreinscripcion = :id"),
-            {"id": identificador},
+            self._p(id=identificador),
         ).mappings().first()
         return dict(fila) if fila else None
 
-    def listar_preinscripciones(self, estado, buscar, pagina, tamano, sede=None, periodo=None):
-        filtros, parametros = [], {}
-        for campo, valor in (("pr.idEstado", estado), ("pr.idSede", sede), ("pr.idPeriodo", periodo)):
-            if valor is not None:
-                clave = campo.split(".")[1].lower()
-                filtros.append(f"{campo} = :{clave}")
-                parametros[clave] = valor
+    def listar_preinscripciones(self, estado, buscar, pagina, tamano, filtros=None):
+        condiciones, parametros = [], self._p()
+        columnas = {"estado": "pr.idEstado", "sede": "pr.idSede", "convocatoria": "pr.idConvocatoria",
+                    "periodo": "c.idPeriodo"}
+        for clave, valor in {"estado": estado, **(filtros or {})}.items():
+            if valor is None:
+                continue
+            if clave == "publico":
+                # Rango de edad del tipo de público (Infantil, Juvenil, Adultos)
+                condiciones.append(
+                    "date_part('year', age(CAST(:ahora AS date), pr.fecha_nacimiento)) BETWEEN "
+                    "(SELECT edad_minima FROM tipo_publico WHERE idTipoPublico = :publico) AND "
+                    "(SELECT edad_maxima FROM tipo_publico WHERE idTipoPublico = :publico)"
+                )
+            else:
+                condiciones.append(f"{columnas[clave]} = :{clave}")
+            parametros[clave] = valor
         if buscar:
-            filtros.append(
+            condiciones.append(
                 f"({sin_tildes('pr.nombre')} LIKE {sin_tildes(':buscar')} OR pr.documento LIKE :buscar "
                 "OR lower(pr.email) LIKE lower(:buscar) OR pr.telefono LIKE :buscar)"
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
-            self.sesion, self.COLUMNAS_PREINSCRIPCION, self.ORIGEN_PREINSCRIPCION, filtros, parametros,
+            self.sesion, self.COLUMNAS_PREINSCRIPCION, self.ORIGEN_PREINSCRIPCION, condiciones, parametros,
             "pr.creado DESC", pagina, tamano,
         )
 
-    def preinscripcion_existe(self, id_periodo, documento):
+    def preinscripcion_existe(self, id_convocatoria, documento):
         return self.sesion.execute(
-            text("SELECT 1 FROM preinscripcion WHERE idPeriodo = :p AND documento = :d"),
-            {"p": id_periodo, "d": documento},
+            text("SELECT 1 FROM preinscripcion WHERE idConvocatoria = :c AND documento = :d"),
+            {"c": id_convocatoria, "d": documento},
         ).first() is not None
 
     def crear_preinscripcion(self, datos):
         nuevo = self._guardar(
-            "INSERT INTO preinscripcion (idPeriodo, nombre, idTipoDocumento, documento, fecha_nacimiento, "
-            "telefono, email, idSede, idEstilo, idPlan, nombre_acudiente, telefono_acudiente, terminos_version, "
-            "token_hash, token_expira, idEstado) VALUES (:idPeriodo, :nombre, :idTipoDocumento, :documento, "
-            ":fecha_nacimiento, :telefono, :email, :idSede, :idEstilo, :idPlan, :nombre_acudiente, "
-            ":telefono_acudiente, :terminos_version, :token_hash, :token_expira, :idEstado) "
-            "RETURNING idPreinscripcion",
-            datos,
+            "INSERT INTO preinscripcion (idConvocatoria, nombre, idTipoDocumento, documento, fecha_nacimiento, "
+            "telefono, email, idSede, idEstilo, idPlan, experiencia, nombre_acudiente, idTipoDocAcudiente, "
+            "documento_acudiente, telefono_acudiente, email_acudiente, autoriza_datos, terminos_version, "
+            "token_hash, token_expira, idEstado, creado, fecha_estado) "
+            "VALUES (:idConvocatoria, :nombre, :idTipoDocumento, :documento, :fecha_nacimiento, :telefono, :email, "
+            ":idSede, :idEstilo, :idPlan, :experiencia, :nombre_acudiente, :idTipoDocAcudiente, "
+            ":documento_acudiente, :telefono_acudiente, :email_acudiente, :autoriza_datos, :terminos_version, "
+            ":token_hash, :token_expira, :idEstado, :ahora, :ahora) RETURNING idPreinscripcion",
+            {**datos, "ahora": ahora_colombia()},
         ).scalar_one()
         return self.preinscripcion(nuevo)
 
     def confirmar_preinscripcion(self, token_hash, ahora, id_por_confirmar, id_confirmada):
         """Marca Confirmada la preinscripción del enlace si está vigente. Devuelve su id o None."""
         return self._guardar(
-            "UPDATE preinscripcion SET idEstado = :confirmada, fecha_confirmacion = :ahora, token_hash = NULL "
-            "WHERE token_hash = :token AND token_expira >= :ahora AND idEstado = :por_confirmar "
+            "UPDATE preinscripcion SET idEstado = :confirmada, fecha_confirmacion = :ahora, fecha_estado = :ahora, "
+            "token_hash = NULL WHERE token_hash = :token AND token_expira >= :ahora AND idEstado = :por_confirmar "
             "RETURNING idPreinscripcion",
             {"token": token_hash, "ahora": ahora, "confirmada": id_confirmada, "por_confirmar": id_por_confirmar},
         ).scalar()
 
     def cambiar_estado_preinscripcion(self, identificador, id_estado):
-        self._guardar("UPDATE preinscripcion SET idEstado = :e WHERE idPreinscripcion = :id",
-                      {"e": id_estado, "id": identificador})
+        self._guardar(
+            "UPDATE preinscripcion SET idEstado = :e, fecha_estado = :ahora WHERE idPreinscripcion = :id",
+            {"e": id_estado, "id": identificador, "ahora": ahora_colombia()},
+        )
         return self.preinscripcion(identificador)
+
+    def tipos_publico(self):
+        return _filas(self.sesion.execute(
+            text(
+                'SELECT idTipoPublico AS "idTipoPublico", nombre, edad_minima AS "edadMin", '
+                'edad_maxima AS "edadMax" FROM tipo_publico ORDER BY edad_minima'
+            )
+        ))
 
     def categoria_de_estado(self, id_estado):
         return self.sesion.execute(

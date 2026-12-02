@@ -20,12 +20,13 @@ permiso = [Depends(requiere_permiso("convocatorias"))]
 def listar_convocatorias(
     tipo: int | None = Query(None, gt=0, description="idTipoConvocatoria"),
     vigencia: Literal["proxima", "abierta", "cerrada"] | None = Query(None),
+    periodo: int | None = Query(None, gt=0, description="idPeriodo de matrícula"),
     buscar: str | None = Query(None, max_length=60, description="Busca por nombre"),
     pagina: int = Query(1, ge=1),
     tamano: int = Query(20, ge=1, le=100),
     gestor=Depends(gestor_convocatorias),
 ):
-    return gestor.listar(buscar, pagina, tamano, {"tipo": tipo, "vigencia": vigencia})
+    return gestor.listar(buscar, pagina, tamano, {"tipo": tipo, "vigencia": vigencia, "periodo": periodo})
 
 
 # Solo abiertas hoy, para postular estudiantes
@@ -50,7 +51,8 @@ def crear_convocatoria(solicitud: ConvocatoriaCreateDto, gestor=Depends(gestor_c
 def actualizar_convocatoria(
     identificador: int, solicitud: ConvocatoriaUpdateDto, gestor=Depends(gestor_convocatorias)
 ):
-    return gestor.actualizar(identificador, solicitud.model_dump(exclude_none=True))
+    # exclude_unset: un null enviado se guarda (sin sede = todas, sin cupos = sin límite)
+    return gestor.actualizar(identificador, solicitud.model_dump(exclude_unset=True))
 
 
 # Sin estado en la tabla: solo se elimina si no tiene postulados ni grupo de competencia

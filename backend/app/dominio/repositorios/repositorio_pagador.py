@@ -5,23 +5,21 @@ from typing import Any
 class RepositorioPagador(ABC):
     """Consultas para validar quién paga (pagos e inscripciones a talleres).
 
-    `pago.idAcudiente` es obligatorio: cuando paga el propio estudiante (adulto),
-    el repositorio usa o crea el registro de acudiente de su misma persona.
+    `pago.idPersona` guarda a la persona que paga: el propio estudiante (adulto) o uno de
+    sus responsables marcados con `paga` en `estudiante_responsable`.
     """
 
     @abstractmethod
     def obtener_estudiante(self, id_estudiante: int) -> dict[str, Any] | None:
-        """idEstudiante, idSede, idEstado y fecha_nacimiento."""
+        """idEstudiante, idPersona, idSede, idEstado y fecha_nacimiento."""
 
     @abstractmethod
-    def acudiente_activo(self, id_acudiente: int) -> bool: ...
-
-    @abstractmethod
-    def acudiente_responsable(self, id_acudiente: int, id_estudiante: int) -> bool:
-        """True si es su acudiente registrado o es la misma persona del estudiante."""
+    def responsable_de_pago(self, id_persona: int, id_estudiante: int) -> bool:
+        """True si la persona está activa y registrada como responsable de pago del estudiante."""
 
     @abstractmethod
     def metodo_existe(self, id_metodo: int) -> bool: ...
 
     @abstractmethod
-    def acudientes_de_estudiante(self, id_estudiante: int) -> list[dict[str, Any]]: ...
+    def pagadores_de_estudiante(self, id_estudiante: int) -> list[dict[str, Any]]:
+        """Responsables de pago activos y el propio estudiante si es mayor de edad."""
