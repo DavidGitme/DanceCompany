@@ -1,17 +1,17 @@
 {
   "skill": {
     "name": "web-design",
-    "source": "/home/claude/dancecompany/.claude/skills/web-design",
-    "scanned_at": "2026-12-02T05:03:41.002046+00:00",
+    "source": "/tmp/wd",
+    "scanned_at": "2026-12-02T11:57:00.237829+00:00",
     "origin": {
       "type": "directory",
-      "source": ".claude/skills/web-design"
+      "source": "/tmp/wd"
     }
   },
   "risk_assessment": {
-    "score": 59,
-    "severity": "HIGH",
-    "recommendation": "DO_NOT_INSTALL",
+    "score": 43,
+    "severity": "MEDIUM",
+    "recommendation": "CAUTION",
     "max_issue_severity": "HIGH"
   },
   "components": [
@@ -124,43 +124,13 @@
       "source_url": null,
       "source_identity": null,
       "source_digest": null
-    },
-    {
-      "path": "scripts/crawl_website.py",
-      "type": "python",
-      "lines": 368,
-      "executable": true,
-      "size_bytes": 14279,
-      "source_url": null,
-      "source_identity": null,
-      "source_digest": null
-    },
-    {
-      "path": "scripts/extract_design_tokens.py",
-      "type": "python",
-      "lines": 570,
-      "executable": true,
-      "size_bytes": 20537,
-      "source_url": null,
-      "source_identity": null,
-      "source_digest": null
-    },
-    {
-      "path": "scripts/fetch_unsplash_images.py",
-      "type": "python",
-      "lines": 223,
-      "executable": true,
-      "size_bytes": 8197,
-      "source_url": null,
-      "source_identity": null,
-      "source_digest": null
     }
   ],
   "structured_summaries": [],
   "issues": [
     {
       "id": "AE1",
-      "finding_id": "finding-33ef24df6e3041dd9787c6e8d9c6ea72",
+      "finding_id": "finding-77394173401345beb1037380f61bf9ea",
       "category": "analysis-evasion",
       "pattern": "Incomplete referenced artifact analysis",
       "severity": "HIGH",
@@ -206,7 +176,7 @@
     },
     {
       "id": "AE1",
-      "finding_id": "finding-b36f6ef590ae40619c638e5546ca248b",
+      "finding_id": "finding-ef7aab9bdc6a4bc0a5e00c9a10496b6b",
       "category": "analysis-evasion",
       "pattern": "Incomplete referenced artifact analysis",
       "severity": "HIGH",
@@ -252,7 +222,7 @@
     },
     {
       "id": "AE1",
-      "finding_id": "finding-2a6e075ebbb4483b92c17e09de11c9db",
+      "finding_id": "finding-f62f6ab78b404b688a9d4da910f6134a",
       "category": "analysis-evasion",
       "pattern": "Incomplete referenced artifact analysis",
       "severity": "HIGH",
@@ -298,7 +268,7 @@
     },
     {
       "id": "AE1",
-      "finding_id": "finding-77d0e39204434e968fb6204236965997",
+      "finding_id": "finding-b296825cf8a64847bc357e4ee4334ffa",
       "category": "analysis-evasion",
       "pattern": "Incomplete referenced artifact analysis",
       "severity": "HIGH",
@@ -341,78 +311,12 @@
         }
       ],
       "surface": "instructions"
-    },
-    {
-      "id": "LP3",
-      "finding_id": "finding-a8d1010f0be04ee9875e3aded4583658",
-      "category": "MCP Least Privilege",
-      "pattern": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, network, shell.",
-      "severity": "MEDIUM",
-      "confidence": 0.7,
-      "location": {
-        "file": "SKILL.md",
-        "start_line": 1,
-        "end_line": null
-      },
-      "finding": "Skill declares no tool scope ('permissions' or 'allowed-tools') but code capabilities were detected: file_read, file_write, network, shell.",
-      "explanation": "Without declared permissions the skill's intent is opaque and cannot be validated.",
-      "remediation": "Clarify the skill's intended tool scope and review how the host runtime enforces it; runtime permissions are unknown unless separately verified. For Claude Code / Agent Skills SKILL.md, 'allowed-tools' records preapproved tools, not a permission ceiling; add a tool only when it is independently approved as necessary, not to silence this finding. For MCP server manifests, use a 'permissions' list naming the required capabilities.",
-      "code_snippet": null,
-      "intent": null,
-      "tags": [
-        "ASI02"
-      ],
-      "evidence": {},
-      "match_fingerprint": null,
-      "occurrences": [
-        {
-          "file": "SKILL.md",
-          "start_line": 1,
-          "end_line": null
-        }
-      ],
-      "surface": "instructions"
-    },
-    {
-      "id": "AST4",
-      "finding_id": "finding-ded720eead094aac811cc8c24414b51e",
-      "category": "Dangerous Code Execution",
-      "pattern": "subprocess module call",
-      "severity": "MEDIUM",
-      "confidence": 0.7,
-      "location": {
-        "file": "scripts/extract_design_tokens.py",
-        "start_line": 53,
-        "end_line": 58,
-        "start_column": 17,
-        "end_column": 9
-      },
-      "finding": "subprocess.run(\n            [\"curl\", \"-Ls\", \"--max-time\", str(timeout), url],\n            capture_output=True,\n            text=False,\n            check=True,\n        )",
-      "explanation": "subprocess module calls execute external commands. Without careful input validation, this enables command injection.",
-      "remediation": "Use subprocess.run() with shell=False and an explicit argument list. Validate all inputs and avoid passing user-controlled data to commands.",
-      "code_snippet": "    except Exception:\n        # Fallback to curl because some sites work in curl but fail urllib TLS validation\n        # in local environments with incomplete certificate chains.\n        result = subprocess.run(\n            [\"curl\", \"-Ls\", \"--max-time\", str(timeout), url],\n            capture_output=True,\n            text=False,",
-      "intent": null,
-      "tags": [
-        "Dangerous Code Execution"
-      ],
-      "evidence": {},
-      "match_fingerprint": "059dd4592acf9e13d5267f6ee519276271db7ae7665c1ebac8a7ff98d5d5fe30",
-      "occurrences": [
-        {
-          "file": "scripts/extract_design_tokens.py",
-          "start_line": 53,
-          "end_line": 58,
-          "start_column": 17,
-          "end_column": 9
-        }
-      ],
-      "surface": "code"
     }
   ],
   "suppressed_count": 0,
   "suppressed": [],
   "metadata": {
-    "has_executable_scripts": true,
+    "has_executable_scripts": false,
     "skillspector_version": "2.13.7",
     "llm_requested": false,
     "llm_available": false,
@@ -534,13 +438,13 @@
   },
   "execution_successful": true,
   "analysis_completeness": {
-    "total_components": 14,
-    "scanned_components": 12,
-    "coverage_percent": 85.7,
+    "total_components": 11,
+    "scanned_components": 9,
+    "coverage_percent": 81.8,
     "is_complete": false,
     "status": "partial",
     "execution_successful": true,
-    "fully_inspected_files": 12,
+    "fully_inspected_files": 9,
     "partially_inspected_files": 2,
     "entirely_uninspected_files": 0,
     "ledger_exceptions": [
@@ -552,6 +456,26 @@
         "path": "SKILL.md",
         "start_line": 46,
         "end_line": 46,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 52,
+        "end_line": 52,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 68,
+        "end_line": 68,
         "fatal": false
       },
       {
@@ -600,6 +524,16 @@
         "reason_code": "reference_missing",
         "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
         "path": "SKILL.md",
+        "start_line": 122,
+        "end_line": 122,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
         "start_line": 353,
         "end_line": 353,
         "fatal": false
@@ -612,6 +546,36 @@
         "path": "SKILL.md",
         "start_line": 378,
         "end_line": 378,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 380,
+        "end_line": 380,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 381,
+        "end_line": 381,
+        "fatal": false
+      },
+      {
+        "outcome": "partial",
+        "phase": "reference_resolution",
+        "reason_code": "reference_missing",
+        "message": "A local path-like reference does not match any bundled artifact, such as a file the skill writes at runtime.",
+        "path": "SKILL.md",
+        "start_line": 382,
+        "end_line": 382,
         "fatal": false
       },
       {
@@ -670,8 +634,8 @@
       {
         "analyzer_id": "artifact_integrity",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -679,23 +643,27 @@
       },
       {
         "analyzer_id": "behavioral_ast",
-        "status": "completed",
-        "planned_work": 3,
-        "completed": 3,
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
-        "unaccounted": 0
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
       },
       {
         "analyzer_id": "behavioral_taint_tracking",
-        "status": "completed",
-        "planned_work": 3,
-        "completed": 3,
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
-        "unaccounted": 0
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
       },
       {
         "analyzer_id": "bundled_execution_surface",
@@ -711,19 +679,21 @@
       },
       {
         "analyzer_id": "mcp_least_privilege",
-        "status": "completed",
-        "planned_work": 4,
-        "completed": 4,
+        "status": "not_applicable",
+        "planned_work": 0,
+        "completed": 0,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
-        "unaccounted": 0
+        "unaccounted": 0,
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
       },
       {
         "analyzer_id": "mcp_rug_pull",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -741,15 +711,15 @@
       },
       {
         "analyzer_id": "meta_analyzer",
-        "status": "disabled",
+        "status": "not_applicable",
         "planned_work": 0,
         "completed": 0,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
         "unaccounted": 0,
-        "reason_code": "disabled_by_configuration",
-        "message": "Analyzer was disabled by the requested configuration."
+        "reason_code": "no_applicable_files",
+        "message": "No files matched this analyzer's applicability contract."
       },
       {
         "analyzer_id": "reference_coverage",
@@ -800,8 +770,8 @@
       {
         "analyzer_id": "static_patterns_agent_snooping",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -810,8 +780,8 @@
       {
         "analyzer_id": "static_patterns_anti_refusal",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -820,8 +790,8 @@
       {
         "analyzer_id": "static_patterns_data_exfiltration",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -830,8 +800,8 @@
       {
         "analyzer_id": "static_patterns_deserialization",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -840,8 +810,8 @@
       {
         "analyzer_id": "static_patterns_excessive_agency",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -850,8 +820,8 @@
       {
         "analyzer_id": "static_patterns_harmful_content",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -860,8 +830,8 @@
       {
         "analyzer_id": "static_patterns_memory_poisoning",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -870,8 +840,8 @@
       {
         "analyzer_id": "static_patterns_output_handling",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -880,8 +850,8 @@
       {
         "analyzer_id": "static_patterns_privilege_escalation",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -890,8 +860,8 @@
       {
         "analyzer_id": "static_patterns_prompt_injection",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -900,8 +870,8 @@
       {
         "analyzer_id": "static_patterns_rogue_agent",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -910,8 +880,8 @@
       {
         "analyzer_id": "static_patterns_ssrf",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -920,8 +890,8 @@
       {
         "analyzer_id": "static_patterns_supply_chain",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -930,8 +900,8 @@
       {
         "analyzer_id": "static_patterns_system_prompt_leakage",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -940,8 +910,8 @@
       {
         "analyzer_id": "static_patterns_tool_misuse",
         "status": "degraded",
-        "planned_work": 14,
-        "completed": 12,
+        "planned_work": 11,
+        "completed": 9,
         "partial": 2,
         "skipped": 0,
         "failed": 0,
@@ -950,8 +920,8 @@
       {
         "analyzer_id": "static_yara",
         "status": "completed",
-        "planned_work": 14,
-        "completed": 14,
+        "planned_work": 11,
+        "completed": 11,
         "partial": 0,
         "skipped": 0,
         "failed": 0,
@@ -964,9 +934,9 @@
         "line": 46,
         "column": 12,
         "evidence": "python3 scripts/crawl_website.py --url [URL] --output ./crawl-output --scroll-delay 600",
-        "target_path": "scripts/crawl_website.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "plain_path"
       },
       {
@@ -984,9 +954,9 @@
         "line": 52,
         "column": 12,
         "evidence": "python3 scripts/extract_design_tokens.py --url [URL] --format json",
-        "target_path": "scripts/extract_design_tokens.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "plain_path"
       },
       {
@@ -994,9 +964,9 @@
         "line": 68,
         "column": 13,
         "evidence": "- \u9884\u7f6e\u6587\u4ef6\u4e5f\u65e0 \u2192 `extract_design_tokens.py` \u5c1d\u8bd5\u9759\u6001\u63d0\u53d6",
-        "target_path": "scripts/extract_design_tokens.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "quoted_or_code"
       },
       {
@@ -1084,9 +1054,9 @@
         "line": 122,
         "column": 13,
         "evidence": "- \u65e0\u9884\u7f6e \u2192 \u8c03\u7528 `scripts/crawl_website.py` \u6293\u53d6\u63d0\u53d6",
-        "target_path": "scripts/crawl_website.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "quoted_or_code"
       },
       {
@@ -1324,9 +1294,9 @@
         "line": 380,
         "column": 4,
         "evidence": "| `scripts/crawl_website.py` | Playwright \u722c\u866b\uff08\u622a\u56fe + Token + \u7ed3\u6784\uff09 | Phase A \u9996\u9009 |",
-        "target_path": "scripts/crawl_website.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "quoted_or_code"
       },
       {
@@ -1334,9 +1304,9 @@
         "line": 381,
         "column": 4,
         "evidence": "| `scripts/extract_design_tokens.py` | \u8f7b\u91cf Token \u63d0\u53d6\uff08\u9759\u6001\u7ad9\u5907\u9009\uff09 | Phase A \u5907\u9009 |",
-        "target_path": "scripts/extract_design_tokens.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "quoted_or_code"
       },
       {
@@ -1344,17 +1314,17 @@
         "line": 382,
         "column": 4,
         "evidence": "| `scripts/fetch_unsplash_images.py` | \u5360\u4f4d\u56fe\u5019\u9009 URL | Phase C |",
-        "target_path": "scripts/fetch_unsplash_images.py",
-        "status": "resolved",
-        "disposition": "analyzed",
+        "target_path": null,
+        "status": "missing",
+        "disposition": "partial",
         "reference_kind": "quoted_or_code"
       }
     ],
     "limitations": [
       "Analyzer static_patterns_tool_misuse status: degraded."
     ],
-    "findings_before_filtering": 6,
-    "findings_after_filtering": 6,
+    "findings_before_filtering": 4,
+    "findings_after_filtering": 4,
     "dependency_inspection": {
       "enabled": false,
       "status": "not_requested",
