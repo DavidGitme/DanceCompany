@@ -4,7 +4,7 @@ import DocumentoLegal from "./DocumentoLegal"
 import { COOKIES } from "./textosLegales"
 
 const CLAVE = "fna-aviso-cookies"
-const VERSION = "1"
+const VERSION = "2" // 2: se agregó la analítica anónima sin cookies
 
 // localStorage puede fallar (modo privado, almacenamiento bloqueado): el aviso se vuelve a mostrar
 const leer = () => {
@@ -44,7 +44,7 @@ export default function AvisoCookies() {
     <>
       <div role="region" aria-label={tr("Aviso de cookies")} className="fixed inset-x-3 bottom-3 z-[85] mx-auto max-w-3xl rounded-2xl border border-border bg-surface p-4 shadow-2xl sm:flex sm:items-center sm:gap-4">
         <p className="font-body text-sm text-text-soft">
-          {tr("Usamos solo una cookie técnica necesaria para mantener tu sesión segura. No usamos cookies de publicidad ni de analítica.")}{" "}
+          {tr("Usamos solo una cookie técnica para mantener tu sesión segura y contamos visitas de forma anónima, sin cookies. Nada de publicidad.")}{" "}
           <button type="button" onClick={() => setDetalle(true)} className="font-semibold text-accent underline-offset-4 hover:underline">
             {tr("Más información")}
           </button>

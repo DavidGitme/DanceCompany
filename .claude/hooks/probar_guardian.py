@@ -46,6 +46,22 @@ CASOS = [
 ]
 
 
+def probar_prioridad():
+    """Si un repo trae la skill repetida, se escanea la de .claude/skills."""
+    import importlib.util
+    import tempfile
+    spec = importlib.util.spec_from_file_location("guardian", GUARDIAN)
+    guardian = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guardian)
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        for ruta in (".cursor/skills/demo", "tests/x/.claude/skills/demo", ".claude/skills/demo", "skills/otra"):
+            (repo / ruta).mkdir(parents=True)
+            (repo / ruta / "SKILL.md").write_text("---\nname: demo\n---\n" if "demo" in ruta else "---\nname: otra\n---\n")
+        elegida = guardian.buscar_carpetas_skill(repo, ["demo"])["demo"]
+        return elegida.relative_to(repo).as_posix() == ".claude/skills/demo"
+
+
 def probar(comando):
     evento = {"tool_name": "Bash", "tool_input": {"command": comando}}
     r = subprocess.run([sys.executable, str(GUARDIAN)], input=json.dumps(evento),
@@ -63,7 +79,11 @@ def main():
         print(f"{estado} [{'bloquea' if codigo == 2 else 'permite'}] {comando}")
         if mensaje:
             print(f"       {mensaje}")
-    print(f"\n{len(CASOS) - fallos}/{len(CASOS)} pruebas correctas")
+    ok = probar_prioridad()
+    fallos += not ok
+    print(f"{'OK  ' if ok else 'FALLA'} [prioridad] con varias copias de una skill se escanea la de .claude/skills")
+    total = len(CASOS) + 1
+    print(f"\n{total - fallos}/{total} pruebas correctas")
     sys.exit(1 if fallos else 0)
 
 

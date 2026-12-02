@@ -12,7 +12,7 @@ import {
 import Paginacion from "@/compartido/ui/Paginacion"
 import Button from "@/compartido/ui/Button"
 import StatusBadge from "@/compartido/ui/StatusBadge"
-import logoFna from "@/recursos/logo-fna.png"
+import logoFna from "@/recursos/logo-fna.webp"
 import IconoInstructor from "../componentes/IconoInstructor"
 import {
   portalInstructorServicio,

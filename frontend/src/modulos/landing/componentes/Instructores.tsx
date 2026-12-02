@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react"
+import { ScrambleText } from "@/compartido/ui/efectos"
 import Reveal, { MaskLine } from "@/compartido/ui/Reveal"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 
@@ -64,7 +65,7 @@ export default function Instructors() {
             </Reveal>
             <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
               <MaskLine>{t("Nuestros")}</MaskLine>
-              <MaskLine delay={150}><span className="text-blush">{t("instructores")}</span></MaskLine>
+              <MaskLine delay={150}><span className="text-blush"><ScrambleText texto={t("instructores")} /></span></MaskLine>
             </Reveal>
           </div>
           <span className="display text-5xl text-text-muted" aria-hidden="true">
@@ -97,6 +98,10 @@ export default function Instructors() {
                 <img
                   src={inst.img}
                   alt={inst.name}
+                  loading="lazy"
+                  decoding="async"
+                  width={600}
+                  height={800}
                   className={[
                     "absolute inset-0 w-full h-full object-cover object-[center_25%] transition-all duration-700 motion-reduce:transition-none",
                     active ? "scale-100 grayscale-[30%]" : "scale-110 grayscale",

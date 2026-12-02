@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { ParallaxLayer } from '@/compartido/ui/efectos';
 import Button from '@/compartido/ui/Button';
+import { abrirWhatsApp } from '@/nucleo/contacto';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
 
@@ -51,11 +53,14 @@ export default function HeroOscuro() {
       <div className="relative min-h-screen flex flex-col overflow-hidden grain">
         {/* Modo oscuro: foto a pantalla completa con tinte violeta y cuadrícula */}
         <div className="hidden dark:block" aria-hidden="true">
-          <img
-            src={FOTO_OSCURO}
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover object-center grayscale-[55%] contrast-110 opacity-75"
-          />
+          {/* Parallax: la foto baja más lento que la página (se apaga en móvil y con reduced-motion) */}
+          <ParallaxLayer className="absolute inset-0">
+            <img
+              src={FOTO_OSCURO}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover object-center grayscale-[55%] contrast-110 opacity-75"
+            />
+          </ParallaxLayer>
           <div className="absolute inset-0 bg-purple-900/45 mix-blend-multiply" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-hero)] via-[var(--color-hero)]/25 to-[var(--color-hero)]/65" />
           <div className="absolute inset-0 grid-lines opacity-[0.35]" />
@@ -124,7 +129,7 @@ export default function HeroOscuro() {
                   {t('La única academia especializada 100% en Hip Hop urbano. Entrena con los mejores, expresa quién eres y transforma tu vida a través del movimiento.')}
                 </p>
                 <div className="mt-7 flex flex-col sm:flex-row gap-4">
-                  <Button size="lg" onClick={() => scrollTo('#sedes')}>{t('Inscríbete en una sede')}</Button>
+                  <Button size="lg" onClick={() => abrirWhatsApp('hero')}>{t('Escríbenos por WhatsApp')}</Button>
                   <Button
                     size="lg"
                     variant="outline"

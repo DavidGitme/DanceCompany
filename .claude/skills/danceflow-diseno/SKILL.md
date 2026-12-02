@@ -33,7 +33,7 @@ Esta skill manda sobre las demás skills de diseño del repo. Si otra skill sugi
 
 ### Ajustes a esas skills para este proyecto
 
-- `web-design`: el nivel de interacción es L2 en la landing (reveal, máscara en titulares, tarjetas con brillo) y L1 en los paneles. No exigir WebGL, ScrollTrigger ni las "6 animaciones firma" en el panel admin. Imágenes: fotos propias de la academia en `frontend/src/recursos`, nunca Unsplash en producción.
+- `web-design`: su carpeta `scripts/` se quitó por seguridad; si la skill menciona `crawl_website.py`, `extract_design_tokens.py` o `fetch_unsplash_images.py`, ignóralo. El nivel de interacción es L2 en la landing (reveal, máscara en titulares, tarjetas con brillo) y L1 en los paneles. No exigir WebGL, ScrollTrigger ni las "6 animaciones firma" en el panel admin. Imágenes: fotos propias de la academia en `frontend/src/recursos`, nunca Unsplash en producción.
 - `redesign-existing-projects`: ignora sus consejos de cambiar Inter, quitar el violeta o cambiar la barra lateral del admin. Sí aplica los de estados (hover, foco, vacío, error, carga), alineación y textos.
 - `impeccable-design-polish`: mismo criterio; pulir, no reinventar.
 

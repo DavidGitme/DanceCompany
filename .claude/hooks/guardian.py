@@ -317,7 +317,17 @@ def nombre_en_frontmatter(skill_md):
 def buscar_carpetas_skill(repo, nombres):
     """Devuelve {nombre: carpeta} de las skills pedidas dentro del repo clonado."""
     encontradas = {}
-    for skill_md in repo.rglob("SKILL.md"):
+
+    def prioridad(skill_md):
+        # Algunos repos traen la misma skill copiada para muchos agentes (.cursor, .gemini...).
+        # Preferimos la de .claude/skills, luego carpetas normales, y al final tests/ y ocultas.
+        partes = skill_md.relative_to(repo).parts
+        if ".claude" in partes:
+            return (0, len(partes))
+        oculta = any(p.startswith(".") or p in ("tests", "test", "examples") for p in partes)
+        return (2 if oculta else 1, len(partes))
+
+    for skill_md in sorted(repo.rglob("SKILL.md"), key=prioridad):
         if ".git" in skill_md.parts:
             continue
         carpeta = skill_md.parent

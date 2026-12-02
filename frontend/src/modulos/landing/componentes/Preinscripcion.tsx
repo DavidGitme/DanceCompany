@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import CampoTrampa, { esBot } from '@/compartido/ui/CampoTrampa';
 import Button from '@/compartido/ui/Button';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
@@ -239,6 +240,7 @@ export default function Preinscripcion() {
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
+    if (esBot(e.currentTarget as HTMLFormElement)) return; // honeypot lleno: no se envía
     if (!ultimo) {
       if (pasoValido(actual)) irAPaso(paso + 1);
       return;
@@ -548,7 +550,10 @@ export default function Preinscripcion() {
                   {menor ? ` ${t('(como acudiente del menor)')}` : ''}.{' '}
                   <button type="button" onClick={() => setVerTerminos(true)} className="text-accent underline underline-offset-4 hover:text-accent-strong">
                     {t('Leer el texto completo')}
-                  </button>
+                  </button>{' '}
+                  <a href="/politica-de-privacidad" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4 hover:text-accent-strong">
+                    {t('Política de datos personales')}
+                  </a>
                 </span>
               </label>
               <MensajeError id="acepta" mensaje={errorDe('acepta')} />
@@ -644,7 +649,8 @@ export default function Preinscripcion() {
     }
     const porcentaje = (paso / (pasos.length - 1)) * 100;
     return (
-      <form onSubmit={enviar} noValidate className="flex flex-col gap-6">
+      <form onSubmit={enviar} noValidate className="relative flex flex-col gap-6">
+        <CampoTrampa />
         {/* Progreso: un punto por paso (se puede volver, no saltar hacia adelante) */}
         <nav aria-label={t('Pasos de la preinscripción')}>
           <ol className="relative flex justify-between">

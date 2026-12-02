@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import logoFna from '@/recursos/logo-fna.png';
 import ThemeToggle from '@/compartido/ui/ThemeToggle';
 import Button from '@/compartido/ui/Button';
+import { abrirWhatsApp } from '@/nucleo/contacto';
 import SelectorIdioma from '@/compartido/ui/SelectorIdioma';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
 
@@ -87,7 +88,7 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick, onRegister
               {t('Iniciar sesión')}
             </button>
             <span className="hidden lg:block">
-              <Button size="sm" onClick={register}>{t('Inscríbete')}</Button>
+              <Button size="sm" onClick={() => abrirWhatsApp('navbar')}>{t('Escríbenos')}</Button>
             </span>
             <button
               onClick={() => setMenuOpen((v) => !v)}
@@ -128,8 +129,8 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick, onRegister
             >
               {t('Iniciar sesión')}
             </button>
-            <Button size="md" className="flex-1" onClick={() => { setMenuOpen(false); register(); }}>
-              {t('Inscríbete')}
+            <Button size="md" className="flex-1" onClick={() => { setMenuOpen(false); abrirWhatsApp('menu-movil'); }}>
+              {t('Escríbenos por WhatsApp')}
             </Button>
           </div>
         </div>

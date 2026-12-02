@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
+import { abrirWhatsApp } from '@/nucleo/contacto';
 import bailarina from '@/recursos/hero-bailarina.webp';
 
 /*
@@ -238,10 +239,10 @@ export default function HeroClaro() {
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => scrollTo('#sedes')}
+              onClick={() => abrirWhatsApp('hero')}
               className="whitespace-nowrap rounded-full bg-purple-700 px-6 py-3 font-condensed text-sm font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#2e2240] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
             >
-              {t('Inscríbete en una sede')}
+              {t('Escríbenos por WhatsApp')}
             </button>
             <button
               type="button"
