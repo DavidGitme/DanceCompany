@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MaskText } from '@/compartido/ui/efectos';
 import { sitioPublico, type SedePublica } from '../servicios/sitioPublico';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
@@ -123,7 +124,7 @@ export default function Locations() {
           <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
             <span id="titulo-sedes">
               <MaskLine>{t('Nuestras')}</MaskLine>
-              <MaskLine delay={150}><span className="text-blush">{t('sedes')}</span></MaskLine>
+              <MaskLine delay={150}><MaskText>{t('sedes')}</MaskText></MaskLine>
             </span>
           </Reveal>
         </div>
