@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import Reveal, { MaskLine } from "@/compartido/ui/Reveal"
+import { msDesdeScroll } from "@/compartido/ui/efectos"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 
 const instructors = [
@@ -8,28 +9,28 @@ const instructors = [
     specialty: "Breaking & Power Moves",
     description:
       "Campeón nacional de Breaking, 12 años de experiencia en competencias internacionales. Formado en la escuela neoyorquina.",
-    img: "https://images.unsplash.com/photo-1769535348339-b004086b6809?w=900&h=1100&fit=crop&auto=format",
+    img: "https://images.unsplash.com/photo-1769535348339-b004086b6809?w=720&h=900&fit=crop&auto=format&q=70",
   },
   {
     name: 'Valentina "Flame" Reyes',
     specialty: "New Style & Coreografía",
     description:
       "Coreógrafa y bailarina con presentaciones en festivales de toda Latinoamérica. Especialista en fusión urbana contemporánea.",
-    img: "https://images.unsplash.com/photo-1759720107956-1cbad755e952?w=900&h=1100&fit=crop&auto=format",
+    img: "https://images.unsplash.com/photo-1759720107956-1cbad755e952?w=720&h=900&fit=crop&auto=format&q=70",
   },
   {
     name: 'Andrés "Flex" Montoya',
     specialty: "Popping & Locking",
     description:
       "Referente del Popping en Colombia, discípulo directo de maestros de la Costa Oeste. Instructor certificado internacionalmente.",
-    img: "https://images.unsplash.com/photo-1724439692201-b991c941709f?w=900&h=1100&fit=crop&auto=format",
+    img: "https://images.unsplash.com/photo-1724439692201-b991c941709f?w=720&h=900&fit=crop&auto=format&q=70",
   },
   {
     name: 'Daniela "Storm" García',
     specialty: "Freestyle & Krump",
     description:
       "Finalista del Battle of the Year Colombia 2022. Especialista en movimiento libre, expresión corporal y entrenamiento mental.",
-    img: "https://images.unsplash.com/photo-1777158375313-60eb6dc76413?w=900&h=1100&fit=crop&auto=format",
+    img: "https://images.unsplash.com/photo-1777158375313-60eb6dc76413?w=720&h=900&fit=crop&auto=format&q=70",
   },
 ]
 
@@ -51,10 +52,12 @@ export default function Instructors() {
 
   useEffect(() => () => window.clearTimeout(intencion.current), [])
 
-  // Una pausa corta antes de abrir con el mouse, para que cruzar por encima no lo mueva todo
-  const alEntrar = (i: number) => {
+  // Con el mouse se abre al instante, pero solo si el puntero se mueve de verdad:
+  // mientras la página se desplaza bajo el puntero quieto, no se abre nada
+  const alMoverPuntero = (i: number) => {
+    if (i === activeIdx || msDesdeScroll() < 400) return
     window.clearTimeout(intencion.current)
-    intencion.current = window.setTimeout(() => setActiveIdx(i), 120)
+    intencion.current = window.setTimeout(() => setActiveIdx(i), 40)
   }
 
   const mover = (e: KeyboardEvent<HTMLDivElement>, i: number) => {
@@ -90,11 +93,6 @@ export default function Instructors() {
               </span>
             </Reveal>
           </div>
-          <Reveal delay={120}>
-            <p className="max-w-sm font-body text-text-soft md:text-right">
-              {t("Bailarines activos que compiten, crean y enseñan lo que viven en la escena.")}
-            </p>
-          </Reveal>
         </div>
 
         <Reveal delay={150}>
@@ -114,7 +112,7 @@ export default function Instructors() {
                   aria-current={active}
                   aria-label={`${inst.name}, ${t(inst.specialty)}`}
                   data-activo={active || undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && alEntrar(i)}
+                  onPointerMove={(e) => e.pointerType === "mouse" && alMoverPuntero(i)}
                   onFocus={() => setActiveIdx(i)}
                   onClick={() => setActiveIdx(i)}
                   onKeyDown={(e) => onKeyDown(e, i)}
@@ -129,7 +127,7 @@ export default function Instructors() {
                     height={1100}
                     className="panel-equipo-foto absolute inset-0 h-full w-full object-cover object-[center_25%]"
                   />
-                  <div className="absolute inset-0 bg-purple-900/40 mix-blend-multiply" aria-hidden="true" />
+                  <div className="absolute inset-0 bg-purple-900/25" aria-hidden="true" />
                   <div className="panel-equipo-velo absolute inset-0" aria-hidden="true" />
 
                   {/* Número y apodo arriba (en todas) */}

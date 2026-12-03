@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import Navbar from "@/modulos/landing/componentes/Navbar"
 import Hero from "@/modulos/landing/componentes/Hero"
 import ValueProposition from "@/modulos/landing/componentes/Nosotros"
@@ -12,28 +12,30 @@ import PantallaHorarios from "@/modulos/landing/componentes/PantallaHorarios"
 import PantallasApiladas, { Pantalla } from "@/compartido/ui/PantallasApiladas"
 import Footer from "@/modulos/landing/componentes/Footer"
 import Preinscripcion from "@/modulos/landing/componentes/Preinscripcion"
-import ConfirmarPreinscripcion from "@/modulos/landing/paginas/ConfirmarPreinscripcion"
-import Login from "@/modulos/autenticacion/paginas/Login"
 import Button from "@/compartido/ui/Button"
 import RutaProtegida from "@/app/guardas/RutaProtegida"
 import { useAuth } from "@/nucleo/auth/useAuth"
 import type { RutaAplicacion } from "@/app/rutas/rutas"
-import { ROL_ESTUDIANTE } from "@/modulos/portal_estudiante"
 import type { UsuarioSesion } from "@/modulos/autenticacion/dtos/autenticacionDto"
-import RestablecerClave from "@/modulos/autenticacion/paginas/RestablecerClave"
-import AceptarTerminos from "@/modulos/autenticacion/legal/AceptarTerminos"
 import AvisoCookies from "@/modulos/autenticacion/legal/AvisoCookies"
 import BotonVolverArriba from "@/compartido/ui/BotonVolverArriba"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 import { useTema } from "@/nucleo/tema/TemaContext"
 import BotonWhatsApp from "@/compartido/ui/BotonWhatsApp"
-import { PaginaLegal, PaginaLicencias, PaginaNoEncontrada } from "@/modulos/landing/paginas/PaginaPublica"
-import { AVISO_LEGAL, POLITICA_DATOS } from "@/modulos/autenticacion/legal/textosPublicos"
 
 // Paneles internos en archivos aparte: quien visita la landing no descarga el panel de administración
 const AdminPanel = lazy(() => import("@/app/paginas/AdminPanel"))
 const PortalInstructor = lazy(() => import("@/app/instructores").then((m) => ({ default: m.PortalInstructor })))
-const PortalEstudiante = lazy(() => import("@/modulos/portal_estudiante").then((m) => ({ default: m.PortalEstudiante })))
+const PortalEstudiante = lazy(() => import("@/modulos/portal_estudiante/paginas/PortalEstudiante"))
+// Pantallas que no se ven al abrir la landing: se descargan solo cuando se necesitan
+const Login = lazy(() => import("@/modulos/autenticacion/paginas/Login"))
+const RestablecerClave = lazy(() => import("@/modulos/autenticacion/paginas/RestablecerClave"))
+const AceptarTerminos = lazy(() => import("@/modulos/autenticacion/legal/AceptarTerminos"))
+const ConfirmarPreinscripcion = lazy(() => import("@/modulos/landing/paginas/ConfirmarPreinscripcion"))
+const PaginasPublicas = lazy(() => import("@/modulos/landing/paginas/PaginasPublicas"))
+
+// Mismo valor que ROL_ESTUDIANTE de portal_estudiante (no se importa para no traer el portal a la landing)
+const ROL_ESTUDIANTE = "estudiante"
 
 // Mientras llega el código de un panel
 const cargandoPanel = <div className="esqueleto min-h-screen" aria-busy="true" />
@@ -82,6 +84,13 @@ export default function App() {
   // Tema global: se cambia desde la landing, el login y cada vista interna
   const { isDark, alternarTema } = useTema()
   const [page, setPage] = useState<RutaAplicacion>("home")
+  // Con el navegador desocupado se adelanta la descarga del login: al pulsar "Iniciar sesión" abre al instante
+  useEffect(() => {
+    const precargar = () => { import("@/modulos/autenticacion/paginas/Login") }
+    const ric = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback
+    const id = ric ? ric(precargar) : window.setTimeout(precargar, 3000)
+    return () => { if (!ric) window.clearTimeout(id) }
+  }, [])
   const [token, setToken] = useState(tokenDelEnlace)
   const [tokenPre, setTokenPre] = useState(tokenPreinscripcion)
   const { usuario, cerrarSesion, marcarTerminosAceptados } = useAuth()
@@ -89,10 +98,12 @@ export default function App() {
     cerrarSesion().finally(() => setPage("home"))
   }
   const loginConRedireccion = (
-    <Login
-      onBack={() => setPage("home")}
-      onLogin={(usuario) => setPage(destinoSegunRol(usuario))}
-    />
+    <Suspense fallback={cargandoPanel}>
+      <Login
+        onBack={() => setPage("home")}
+        onLogin={(usuario) => setPage(destinoSegunRol(usuario))}
+      />
+    </Suspense>
   )
 
   const rootClass = ["font-body min-h-full bg-page", isDark ? "dark" : ""].join(
@@ -102,6 +113,7 @@ export default function App() {
   if (tokenPre) {
     return (
       <div className={rootClass}>
+        <Suspense fallback={cargandoPanel}>
         <ConfirmarPreinscripcion
           token={tokenPre}
           onVolver={() => {
@@ -110,6 +122,7 @@ export default function App() {
             setPage("home")
           }}
         />
+        </Suspense>
       </div>
     )
   }
@@ -117,6 +130,7 @@ export default function App() {
   if (token) {
     return (
       <div className={rootClass}>
+        <Suspense fallback={cargandoPanel}>
         <RestablecerClave
           token={token}
           onIrALogin={() => {
@@ -125,6 +139,7 @@ export default function App() {
             setPage("login")
           }}
         />
+        </Suspense>
       </div>
     )
   }
@@ -133,15 +148,9 @@ export default function App() {
   if (ruta === "/aviso-legal" || ruta === "/politica-de-privacidad" || ruta === "/licencias" || !RUTAS_PUBLICAS.includes(ruta)) {
     return (
       <div className={rootClass}>
-        {ruta === "/aviso-legal" ? (
-          <PaginaLegal titulo={t("Aviso legal")} secciones={AVISO_LEGAL} />
-        ) : ruta === "/politica-de-privacidad" ? (
-          <PaginaLegal titulo={t("Política de tratamiento de datos personales")} secciones={POLITICA_DATOS} />
-        ) : ruta === "/licencias" ? (
-          <PaginaLicencias />
-        ) : (
-          <PaginaNoEncontrada />
-        )}
+        <Suspense fallback={cargandoPanel}>
+          <PaginasPublicas ruta={ruta} />
+        </Suspense>
         <AvisoCookies />
       </div>
     )
@@ -151,7 +160,9 @@ export default function App() {
   if (usuario?.terminosPendientes && page !== "home" && page !== "login") {
     return (
       <div className={rootClass}>
-        <AceptarTerminos nombre={usuario.nombre} onAceptado={marcarTerminosAceptados} onSalir={salir} />
+        <Suspense fallback={cargandoPanel}>
+          <AceptarTerminos nombre={usuario.nombre} onAceptado={marcarTerminosAceptados} onSalir={salir} />
+        </Suspense>
       </div>
     )
   }

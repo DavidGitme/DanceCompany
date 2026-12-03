@@ -23,7 +23,7 @@ interface Sede {
 
 // Fotos provisionales (Unsplash, licencia libre), como las demás imágenes del sitio,
 // hasta tener fotos propias de cada sede en src/recursos/sedes/
-const foto = (id: string) => `https://images.unsplash.com/photo-${id}?w=1200&h=900&fit=crop&auto=format`;
+const foto = (id: string) => `https://images.unsplash.com/photo-${id}?w=900&h=560&fit=crop&auto=format&q=70`;
 
 const locations: Sede[] = [
   {
@@ -142,7 +142,7 @@ export default function Locations() {
               <article aria-labelledby={`sede-${i}`} className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[0_20px_50px_-35px_rgba(46,34,64,0.45)]">
                 <div className="relative aspect-[16/9] overflow-hidden bg-purple-900 lg:aspect-auto lg:h-[clamp(11rem,26dvh,18rem)]">
                   <ImagenSede sede={loc} />
-                  {loc.photo && <div className="absolute inset-0 bg-purple-900/40 mix-blend-multiply" aria-hidden="true" />}
+                  {loc.photo && <div className="absolute inset-0 bg-purple-900/30" aria-hidden="true" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" aria-hidden="true" />
                   {loc.photo && loc.photoReferencia && (
                     <span className="absolute right-4 top-4 rounded-full bg-black/45 px-2.5 py-0.5 font-condensed text-[11px] uppercase tracking-widest text-white/85">
@@ -151,7 +151,7 @@ export default function Locations() {
                   )}
                   <div className="absolute top-4 left-4 flex items-center gap-3">
                     <span className="font-condensed text-sm text-white/80" aria-hidden="true">({String(i + 1).padStart(2, '0')})</span>
-                    <span className="bg-white/15 backdrop-blur border border-white/25 font-condensed text-xs uppercase tracking-widest text-white px-3 py-1 rounded-full">
+                    <span className="bg-black/30 border border-white/25 font-condensed text-xs uppercase tracking-widest text-white px-3 py-1 rounded-full">
                       {t(loc.tag)}
                     </span>
                   </div>

@@ -9,6 +9,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
  * Úsalos con moderación: hoy hay uno de cada uno (Instructores, Sedes y foto del hero oscuro).
  */
 
+// Momento del último scroll de la página (lo usan los carruseles para no reaccionar al puntero
+// mientras la página se mueve debajo de él)
+let ultimoScroll = 0
+if (typeof window !== "undefined") {
+  const marcar = () => { ultimoScroll = performance.now() }
+  window.addEventListener("scroll", marcar, { passive: true })
+  window.addEventListener("wheel", marcar, { passive: true })
+}
+/** Milisegundos desde el último scroll o giro de rueda. */
+export const msDesdeScroll = () => performance.now() - ultimoScroll
+
 /** true si conviene no animar: el usuario lo pidió o el equipo es modesto. */
 function evitarMovimiento() {
   if (typeof window === "undefined") return true

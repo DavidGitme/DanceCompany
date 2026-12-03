@@ -61,7 +61,7 @@ export default function HeroOscuro() {
               className="absolute inset-0 w-full h-full object-cover object-center grayscale-[55%] contrast-110 opacity-75"
             />
           </ParallaxLayer>
-          <div className="absolute inset-0 bg-purple-900/45 mix-blend-multiply" />
+          <div className="absolute inset-0 bg-purple-900/35" />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-hero)] via-[var(--color-hero)]/25 to-[var(--color-hero)]/65" />
           <div className="absolute inset-0 grid-lines opacity-[0.35]" />
         </div>
