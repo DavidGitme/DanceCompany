@@ -2,7 +2,9 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
 
 /*
  * Pantallas apiladas ("card stack" con scroll): cada sección ocupa la pantalla y se queda fija
- * arriba mientras la siguiente sube y la tapa; la de atrás se encoge y oscurece un poco.
+ * arriba mientras la siguiente sube y la tapa. La que sube entra con el borde superior en arco,
+ * como un telón que se aplana al llegar; la de atrás se inclina hacia el fondo, se encoge y pierde
+ * color, como un escenario que se apaga.
  *
  * Reglas para que nunca se corte contenido ni se "secuestre" el scroll:
  * - Solo en escritorio (≥ 1024 px de ancho y ≥ 680 px de alto). En móvil, scroll normal.
@@ -53,6 +55,9 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
         const lista = pantallas()
         const alto = window.innerHeight
         lista.forEach((p, i) => {
+          // --entrada: cuánto ha subido esta pantalla (0 = aún abajo, 1 = ya llegó arriba)
+          const propia = p.getBoundingClientRect().top
+          p.style.setProperty("--entrada", Math.min(1, Math.max(0, 1 - propia / alto)).toFixed(3))
           const siguiente = lista[i + 1]
           if (!p.classList.contains("pantalla-fija") || !siguiente) {
             p.style.removeProperty("--cubierta")

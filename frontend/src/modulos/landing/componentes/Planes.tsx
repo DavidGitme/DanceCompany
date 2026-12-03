@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import Button from '@/compartido/ui/Button';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
@@ -28,125 +28,144 @@ export default function Plans() {
 
   const irA = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
 
+  // Brillo que sigue al cursor sobre el boleto (solo transform/opacity vía variables CSS)
+  const moverBrillo = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--px', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--py', `${e.clientY - r.top}px`);
+  };
+
   return (
-    <section id="planes" aria-labelledby="titulo-planes" className="relative py-20 bg-surface-alt overflow-hidden">
-      <div className="relative max-w-[88rem] mx-auto px-6">
-        <div className="mb-10">
+    <section id="planes" aria-labelledby="titulo-planes" className="relative overflow-hidden bg-surface-alt py-20">
+      <div className="relative mx-auto grid max-w-[88rem] gap-10 px-6 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,2.25fr)] xl:items-center xl:gap-14">
+        <div>
           <Reveal>
-            <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">(05) {t('Planes')}</span>
+            <span className="font-condensed text-sm font-semibold uppercase tracking-[0.25em] text-accent">(05) {t('Planes')}</span>
           </Reveal>
-          <Reveal variant="mask" as="h2" className="display text-[clamp(2.75rem,7vw,6rem)] text-text mt-3">
+          <Reveal variant="mask" as="h2" className="display mt-3 text-[clamp(2.75rem,min(7vw,11dvh),6rem)] text-text">
             <span id="titulo-planes">
               <MaskLine>{t('Elige tu')}</MaskLine>
               <MaskLine delay={150}><span className="text-blush">{t('plan')}</span></MaskLine>
             </span>
           </Reveal>
+          <p className="mt-5 max-w-sm font-body text-sm leading-relaxed text-text-soft">
+            {t('Todos los planes tienen el mismo valor mensual; cambia cuántos meses pagas de una vez. Los precios están en pesos colombianos.')}
+          </p>
         </div>
 
-        {estado.tipo === 'cargando' && (
-          <div className="grid gap-5 md:grid-cols-3" aria-label={t('Cargando planes')}>
-            {[0, 1, 2].map((i) => <div key={i} className="esqueleto h-72" />)}
-          </div>
-        )}
+        <div>
+          {estado.tipo === 'cargando' && (
+            <div className="grid gap-5 md:grid-cols-3" aria-label={t('Cargando planes')}>
+              {[0, 1, 2].map((i) => <div key={i} className="esqueleto h-[26rem] rounded-[1.75rem]" />)}
+            </div>
+          )}
 
-        {estado.tipo === 'error' && (
-          <p role="status" className="border border-border bg-page p-6 font-body text-text-soft">
-            {t('No pudimos cargar los planes en este momento. Consulta los valores en tu sede.')}
-          </p>
-        )}
+          {estado.tipo === 'error' && (
+            <p role="status" className="rounded-2xl border border-border bg-page p-6 font-body text-text-soft">
+              {t('No pudimos cargar los planes en este momento. Consulta los valores en tu sede.')}
+            </p>
+          )}
 
-        {estado.tipo === 'listo' && estado.planes.length === 0 && (
-          <p className="border border-border bg-page p-6 font-body text-text-soft">{t('La academia todavía no ha publicado planes.')}</p>
-        )}
+          {estado.tipo === 'listo' && estado.planes.length === 0 && (
+            <p className="rounded-2xl border border-border bg-page p-6 font-body text-text-soft">{t('La academia todavía no ha publicado planes.')}</p>
+          )}
 
-        {estado.tipo === 'listo' && estado.planes.length > 0 && (
-          <>
-            <ul className={`grid items-stretch gap-5 ${estado.planes.length >= 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
+          {estado.tipo === 'listo' && estado.planes.length > 0 && (
+            <ul className={`grid items-stretch gap-5 ${estado.planes.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
               {estado.planes.map((plan, i) => {
                 const porMes = Number(plan.valor) / plan.meses;
-                // La tarjeta central usa el violeta de la marca (como .tarjeta-estilo-morada); no es una recomendación
+                // La tarjeta central usa el violeta de la marca; no es una recomendación
                 const destacada = estado.planes.length >= 3 && i === 1;
                 const suave = destacada ? 'text-white/75' : 'text-text-soft';
                 const tenue = destacada ? 'text-white/60' : 'text-text-muted';
-                const linea = destacada ? 'border-white/20' : 'border-border';
                 return (
                   <Reveal key={plan.idPlan} delay={i * 120} as="li" className="h-full">
                     <article
                       aria-labelledby={`plan-${plan.idPlan}`}
-                      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] p-7 transition-[translate,box-shadow] duration-500 hover:-translate-y-1.5 md:p-8 ${
+                      onPointerMove={moverBrillo}
+                      className={`plan-boleto group relative flex h-full flex-col rounded-[1.75rem] transition-[translate,box-shadow] duration-500 hover:-translate-y-1.5 ${
                         destacada
                           ? 'tarjeta-estilo-morada grain text-white shadow-[0_30px_60px_-30px_rgba(46,34,64,0.7)]'
-                          : 'border border-border bg-page text-text shadow-[0_1px_2px_rgba(46,34,64,0.06)] hover:shadow-[0_30px_50px_-30px_rgba(46,34,64,0.45)]'
+                          : 'border border-border bg-page text-text hover:shadow-[0_30px_50px_-30px_rgba(46,34,64,0.45)]'
                       }`}
                     >
-                      <div className="relative flex items-center justify-between gap-3">
-                        <span className={`font-condensed text-xs font-semibold uppercase tracking-[0.25em] ${tenue}`}>
-                          {t('Plan')} {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <span className={`rounded-full border px-3 py-1 font-condensed text-xs font-semibold uppercase tracking-wider ${destacada ? 'border-white/30 text-white' : 'border-border text-text-soft'}`}>
-                          {plan.meses === 1 ? t('1 mes') : t('{n} meses', { n: plan.meses })}
-                        </span>
-                      </div>
+                      <span className="plan-brillo pointer-events-none absolute inset-0 rounded-[inherit]" aria-hidden="true" />
 
-                      <h3 id={`plan-${plan.idPlan}`} className="display relative mt-6 text-5xl md:text-6xl">{t(plan.nombre)}</h3>
-                      {plan.descripcion && <p className={`relative mt-2 font-body text-sm ${suave}`}>{t(plan.descripcion)}</p>}
-
-                      <p className="relative mt-8 flex items-end gap-2">
-                        <span className="display text-5xl leading-none tabular-nums md:text-[3.5rem]">{pesosCop(plan.valor)}</span>
-                      </p>
-                      <p className={`relative mt-2 font-body text-sm tabular-nums ${suave}`}>
-                        {plan.meses === 1 ? t('Valor total') : t('Equivale a {v} al mes', { v: pesosCop(porMes) })}
-                      </p>
-
-                      {/* Meses cubiertos sobre un año: compara los planes de un vistazo */}
-                      <div className="relative mt-7" role="img" aria-label={t('Cubre {n} de 12 meses', { n: plan.meses })}>
-                        <div className="grid grid-cols-12 gap-1">
-                          {Array.from({ length: 12 }, (_, m) => (
-                            <span
-                              key={m}
-                              className={`h-2 rounded-full transition-colors duration-500 ${
-                                m < plan.meses ? (destacada ? 'bg-white' : 'bg-accent') : destacada ? 'bg-white/20' : 'bg-border'
-                              }`}
-                            />
-                          ))}
+                      {/* Cabeza del boleto */}
+                      <div className="relative p-6 pb-5 lg:p-7 lg:pb-5">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className={`font-condensed text-xs font-semibold uppercase tracking-[0.25em] ${tenue}`}>
+                            {t('Plan')} {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className={`rounded-full border px-3 py-1 font-condensed text-xs font-semibold uppercase tracking-wider ${destacada ? 'border-white/30 text-white' : 'border-border text-text-soft'}`}>
+                            {plan.meses === 1 ? t('1 mes') : t('{n} meses', { n: plan.meses })}
+                          </span>
                         </div>
-                        <p className={`mt-2 font-condensed text-[11px] uppercase tracking-[0.2em] ${tenue}`}>{t('Meses cubiertos en el año')}</p>
+                        <h3 id={`plan-${plan.idPlan}`} className="display mt-4 text-[clamp(2.25rem,5dvh,3rem)]">{t(plan.nombre)}</h3>
+                        {plan.descripcion && <p className={`mt-1 line-clamp-2 font-body text-sm ${suave}`}>{t(plan.descripcion)}</p>}
+
+                        <p className="mt-5 display text-[clamp(2.5rem,6dvh,3.5rem)] leading-none tabular-nums">{pesosCop(plan.valor)}</p>
+                        <p className={`mt-2 font-body text-sm tabular-nums ${suave}`}>
+                          {plan.meses === 1 ? t('Valor total') : t('Equivale a {v} al mes', { v: pesosCop(porMes) })}
+                        </p>
                       </div>
 
-                      <ul className={`relative mt-7 flex flex-1 flex-col gap-3 border-t pt-6 ${linea}`}>
-                        {[
-                          t(formaDePago(plan.meses)),
-                          t('Clases regulares del nivel asignado'),
-                          t('Inscripción y cupo confirmados en la sede'),
-                        ].map((texto) => (
-                          <li key={texto} className="flex items-start gap-3 font-body text-sm">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className={`mt-px h-5 w-5 shrink-0 ${destacada ? 'text-white' : 'text-accent'}`} aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                            </svg>
-                            <span className={destacada ? 'text-white' : 'text-text'}>{texto}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {/* Perforación del boleto */}
+                      <div className="relative flex items-center" aria-hidden="true">
+                        <span className="absolute -left-3 h-6 w-6 rounded-full bg-surface-alt" />
+                        <span className={`mx-6 w-full border-t-2 border-dashed ${destacada ? 'border-white/25' : 'border-border'}`} />
+                        <span className="absolute -right-3 h-6 w-6 rounded-full bg-surface-alt" />
+                      </div>
 
-                      <Button
-                        size="md"
-                        variant={destacada ? 'secondary' : 'outline'}
-                        fullWidth
-                        className={`relative mt-8 ${destacada ? 'bg-white! text-purple-900! hover:bg-purple-50!' : ''}`}
-                        onClick={() => irA('#preinscripcion')}
-                      >
-                        {t('Quiero este plan')}
-                      </Button>
+                      {/* Talón */}
+                      <div className="relative flex flex-1 flex-col p-6 pt-5 lg:p-7 lg:pt-5">
+                        <div role="img" aria-label={t('Cubre {n} de 12 meses', { n: plan.meses })}>
+                          <div className="grid grid-cols-12 gap-1">
+                            {Array.from({ length: 12 }, (_, m) => (
+                              <span
+                                key={m}
+                                style={{ transitionDelay: `${m * 40}ms` }}
+                                className={`h-2 rounded-full transition-transform duration-500 group-hover:scale-y-150 ${
+                                  m < plan.meses ? (destacada ? 'bg-white' : 'bg-accent') : destacada ? 'bg-white/20' : 'bg-border'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <p className={`mt-2 font-condensed text-[11px] uppercase tracking-[0.2em] ${tenue}`}>{t('Meses cubiertos en el año')}</p>
+                        </div>
+
+                        <ul className="mt-5 flex flex-1 flex-col gap-2.5">
+                          {[
+                            t(formaDePago(plan.meses)),
+                            t('Clases regulares del nivel asignado'),
+                            t('Inscripción y cupo confirmados en la sede'),
+                          ].map((texto) => (
+                            <li key={texto} className="flex items-start gap-2.5 font-body text-sm">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className={`mt-px h-5 w-5 shrink-0 ${destacada ? 'text-white' : 'text-accent'}`} aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                              </svg>
+                              <span className={destacada ? 'text-white' : 'text-text'}>{texto}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <Button
+                          size="md"
+                          variant={destacada ? 'secondary' : 'outline'}
+                          fullWidth
+                          className={`mt-6 ${destacada ? 'bg-white! text-purple-900! hover:bg-purple-50!' : ''}`}
+                          onClick={() => irA('#preinscripcion')}
+                        >
+                          {t('Quiero este plan')}
+                        </Button>
+                      </div>
                     </article>
                   </Reveal>
                 );
               })}
             </ul>
-            <p className="mt-6 max-w-2xl font-body text-sm text-text-muted">
-              {t('Todos los planes tienen el mismo valor mensual; cambia cuántos meses pagas de una vez. Los precios están en pesos colombianos.')}
-            </p>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

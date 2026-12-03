@@ -544,11 +544,17 @@ textarea { cursor: text; }
   .paso-entra-atras { animation: none; }
 }
 
-/* Reloj de sedes (HorariosPorSede): el arco del horario se dibuja al aparecer */
-.reloj-arco { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar-arco 1.4s cubic-bezier(.2,.7,.2,1) .25s forwards; }
-@keyframes dibujar-arco { to { stroke-dashoffset: 0; } }
+/* Horarios por sede: la banda del horario crece desde la izquierda al aparecer */
+.horario-banda { transform-origin: left center; animation: crecer-banda 1.2s cubic-bezier(.2,.7,.2,1) .2s both; }
+@keyframes crecer-banda { from { transform: scaleX(0); } }
+
+/* Planes: brillo que sigue al cursor sobre el boleto */
+.plan-brillo { opacity: 0; transition: opacity .4s ease; background: radial-gradient(22rem circle at var(--px, 50%) var(--py, 0%), color-mix(in oklab, var(--color-accent) 16%, transparent), transparent 60%); }
+.plan-boleto:hover .plan-brillo { opacity: 1; }
+.tarjeta-estilo-morada .plan-brillo { background: radial-gradient(22rem circle at var(--px, 50%) var(--py, 0%), rgb(255 255 255 / 0.16), transparent 60%); }
 @media (prefers-reduced-motion: reduce) {
-  .reloj-arco { animation: none; stroke-dashoffset: 0; }
+  .horario-banda { animation: none; }
+  .plan-brillo { transition: none; }
 }
 
 /* ---------- Fase 7: efectos de texto y parallax (src/compartido/ui/efectos.tsx) ---------- */
@@ -603,19 +609,97 @@ textarea { cursor: text; }
   min-height: 100dvh;
 }
 /* La sección llena la pantalla y centra su contenido verticalmente */
+.pantallas-activas .pantalla-fija { perspective: 1800px; }
 .pantallas-activas .pantalla-fija > section {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   transform-origin: 50% 0%;
-  transform: scale(calc(1 - var(--cubierta, 0) * 0.06));
-  filter: brightness(calc(1 - var(--cubierta, 0) * 0.45));
-  border-radius: calc(var(--cubierta, 0) * 2rem);
+  /* La de atrás: se inclina hacia el fondo, se encoge y se apaga */
+  transform: rotateX(calc(var(--cubierta, 0) * 8deg)) scale(calc(1 - var(--cubierta, 0) * 0.09));
+  filter: brightness(calc(1 - var(--cubierta, 0) * 0.55)) saturate(calc(1 - var(--cubierta, 0) * 0.5));
   will-change: transform;
 }
-/* Sombra en el borde superior de la que sube, para que se lea como una carta encima */
-.pantallas-activas .pantalla + .pantalla > section { box-shadow: 0 -24px 48px -24px rgb(20 10 35 / 0.45); }
-@media (prefers-reduced-motion: reduce) {
-  .pantallas-activas .pantalla-fija > section { transform: none; filter: none; border-radius: 0; }
+/* La que sube: borde superior en arco (telón) que se aplana al llegar arriba */
+.pantallas-activas .pantalla + .pantalla > section {
+  border-top-left-radius: calc((1 - var(--entrada, 1)) * 50vw) calc((1 - var(--entrada, 1)) * 9rem);
+  border-top-right-radius: calc((1 - var(--entrada, 1)) * 50vw) calc((1 - var(--entrada, 1)) * 9rem);
+  box-shadow: 0 -30px 60px -30px rgb(20 10 35 / 0.55);
 }
+@media (prefers-reduced-motion: reduce) {
+  .pantallas-activas .pantalla-fija > section { transform: none; filter: none; }
+  .pantallas-activas .pantalla + .pantalla > section { border-radius: 0; }
+}
+
+/* ---------- Login (src/modulos/autenticacion/paginas/Login.tsx) ---------- */
+.login-entrada { animation: login-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.login-palabra { animation: login-subir 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+@keyframes login-subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.login-foto { animation: login-zoom 24s ease-in-out infinite alternate; transform-origin: 50% 35%; }
+@keyframes login-zoom { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+.login-columna { animation: login-columna 30s linear infinite; }
+@keyframes login-columna { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.login-escena { --lx: 70%; --ly: 30%; }
+.login-brillo { background: radial-gradient(32rem circle at var(--lx) var(--ly), rgba(195, 168, 240, 0.28), transparent 60%); mix-blend-mode: screen; transition: background 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .login-entrada, .login-palabra, .login-foto, .login-columna { animation: none; }
+}
+
+/* ---------- Estilos como escenario (Estilos.tsx) ---------- */
+.escenario-foto {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.12);
+  filter: grayscale(0.35) contrast(1.05);
+  transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.18, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.escenario-foto-activa { clip-path: inset(0 0 0 0); transform: scale(1); z-index: 1; }
+.escenario-ficha { z-index: 3; animation: login-subir 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .escenario-foto { transition: none; }
+  .escenario-ficha { animation: none; }
+}
+
+/* ---------- Tarjetas de pago (src/compartido/ui/TarjetaPago.tsx) ---------- */
+/* El degradado es el mismo en claro y oscuro: la tarjeta es un objeto, como una tarjeta física */
+.tarjeta-pago {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: #fff;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s ease;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 30px 60px -32px rgb(46 34 64 / 0.75);
+}
+.tarjeta-pago:hover { transition-duration: 0.15s, 0.6s; box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 40px 70px -30px rgb(46 34 64 / 0.85); }
+.tarjeta-pago-violeta { background: radial-gradient(130% 120% at 0% 0%, #7a64a2 0%, #5a4577 48%, #2e2240 100%); }
+.tarjeta-pago-noche { background: radial-gradient(130% 120% at 100% 0%, #4b3a66 0%, #2e2240 45%, #17111f 100%); }
+.tarjeta-pago-alerta { background: radial-gradient(130% 120% at 0% 0%, #b4566e 0%, #7a2f4a 50%, #3b1726 100%); }
+/* Líneas guilloché, como en los billetes */
+.tarjeta-pago-ondas {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18;
+  background: repeating-radial-gradient(circle at 115% 120%, transparent 0 14px, rgb(255 255 255 / 0.55) 15px 16px);
+  mask-image: linear-gradient(120deg, transparent 25%, #000 75%);
+}
+/* Brillo holográfico que sigue al cursor */
+.tarjeta-pago-brillo {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background:
+    radial-gradient(28rem circle at var(--sx, 50%) var(--sy, 0%), rgb(255 255 255 / 0.28), transparent 55%),
+    conic-gradient(from 200deg at var(--sx, 50%) var(--sy, 50%), rgb(255 190 230 / 0.16), rgb(170 210 255 / 0.16), rgb(200 255 220 / 0.12), rgb(255 190 230 / 0.16));
+  mix-blend-mode: soft-light;
+}
+.tarjeta-pago:hover .tarjeta-pago-brillo { opacity: 1; }
+.tarjeta-pago-chip { background: linear-gradient(135deg, #f3e3b0, #c9a85c 55%, #f1dc9d); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-pago { transform: none; transition: none; }
+  .tarjeta-pago-brillo { transition: none; }
+}
+
+/* Login: color de la escena (sin hex en el JSX) */
+.login-escena { background: #1b1326; }
+.login-tinte { background: #5a4577; mix-blend-mode: multiply; opacity: 0.7; }
+.login-sombra { background: linear-gradient(to top, #1b1326, rgb(27 19 38 / 0.2), rgb(27 19 38 / 0.4)); }
+.escenario-fondo { background: #1b1326; }
+.escenario-degradado { background: linear-gradient(to top, #1b1326, rgb(27 19 38 / 0.35), transparent); }

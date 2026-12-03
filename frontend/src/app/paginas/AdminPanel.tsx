@@ -19,6 +19,8 @@ import { AdministrationProvider } from "@/modulos/pagos"
 import EstadoCuenta from "@/modulos/matriculas/componentes/EstadoCuenta"
 import CambiarEstadoCobro from "@/modulos/pagos/componentes/CambiarEstadoCobro"
 import PrecioMatricula from "@/modulos/pagos/componentes/PrecioMatricula"
+import ResumenCartera, { ALTO_RESUMEN } from "@/modulos/pagos/componentes/ResumenCartera"
+import TarjetaMetodo from "@/modulos/pagos/componentes/TarjetaMetodo"
 import type { PreinscripcionOrigen } from "@/modulos/estudiantes/componentes/InscripcionEstudiante"
 import RolesPrivilegiosScreen from "@/modulos/seguridad/paginas/RolesPrivilegiosScreen"
 import UsuariosScreen from "@/modulos/seguridad/paginas/UsuariosScreen"
@@ -251,8 +253,11 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
     }
     if (modulo === "adm-mensualidades" && editar) {
       return (fila: recursos.Cobro) => (
-        <button type="button" onClick={() => setCambiandoCobro(fila)} className="inline-flex h-9 items-center rounded-full border border-border px-3.5 font-condensed text-xs font-bold uppercase tracking-wider text-text-soft transition-colors hover:border-accent hover:text-accent" aria-label={`${tr("Cambiar estado")}: ${fila.numero}`}>
-          {tr("Cambiar estado")}
+        <button type="button" onClick={() => setCambiandoCobro(fila)} className={`${claseBotonIcono} ${hoverNeutro}`} aria-label={`${tr("Cambiar estado")}: ${fila.numero}`} title={tr("Cambiar estado")}>
+          {/* Heroicons arrows-right-left: pasar de un estado a otro */}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-4 w-4" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+          </svg>
         </button>
       )
     }
@@ -348,7 +353,14 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
               }
             : undefined
         }
-        antesDeLista={activeModule === "adm-planes" ? <PrecioMatricula editable={!sedeFija && puede(usuario, "matriculas", "editar")} /> : undefined}
+        antesDeLista={
+          activeModule === "adm-planes" ? <PrecioMatricula editable={!sedeFija && puede(usuario, "matriculas", "editar")} />
+            : activeModule === "adm-mensualidades" ? <ResumenCartera tipo="mensualidades" />
+              : activeModule === "adm-pagos" ? <ResumenCartera tipo="pagos" />
+                : undefined
+        }
+        alturaExtra={activeModule === "adm-mensualidades" || activeModule === "adm-pagos" ? ALTO_RESUMEN : 0}
+        vistaTarjeta={activeModule === "adm-metodos-pago" ? (fila: any, acciones) => <TarjetaMetodo metodo={fila as recursos.MetodoPago} acciones={acciones} /> : undefined} // eslint-disable-line @typescript-eslint/no-explicit-any
       />
     )
   } else if (PANTALLAS_PROPIAS[activeModule]) {
