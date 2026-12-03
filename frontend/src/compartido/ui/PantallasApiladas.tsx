@@ -2,9 +2,9 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
 
 /*
  * Pantallas apiladas ("card stack" con scroll): cada sección ocupa la pantalla y se queda fija
- * arriba mientras la siguiente sube y la tapa. La que sube entra con el borde superior en arco,
- * como un telón que se aplana al llegar; la de atrás se inclina hacia el fondo, se encoge y pierde
- * color, como un escenario que se apaga.
+ * arriba mientras la siguiente la tapa. Las entradas se intercalan (TRANSICIONES): una sube con el
+ * borde en arco, otra baja como cortina, otra entra desde un lado o se abre en círculo. La de atrás
+ * se inclina hacia el fondo, se encoge y pierde color, como un escenario que se apaga.
  *
  * Reglas para que nunca se corte contenido ni se "secuestre" el scroll:
  * - Solo en escritorio (≥ 1024 px de ancho y ≥ 680 px de alto). En móvil, scroll normal.
@@ -17,6 +17,8 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
  */
 
 const ESCRITORIO = "(min-width: 1024px) and (min-height: 680px)"
+// Orden en que se intercalan las entradas (la primera pantalla no tiene entrada)
+const TRANSICIONES = ["arriba", "izquierda", "abajo", "circulo", "derecha"]
 
 export function Pantalla({ children, libre = false }: { children: ReactNode; libre?: boolean }) {
   return (
@@ -40,11 +42,16 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     const medir = () => {
       const activo = consulta.matches
       raiz.classList.toggle("pantallas-activas", activo)
-      for (const p of pantallas()) {
+      let n = 0
+      pantallas().forEach((p, i) => {
         const contenido = p.firstElementChild as HTMLElement | null
         const cabe = !!contenido && contenido.scrollHeight <= window.innerHeight + 2
-        p.classList.toggle("pantalla-fija", activo && cabe && !p.dataset.libre)
-      }
+        const fija = activo && cabe && !p.dataset.libre
+        p.classList.toggle("pantalla-fija", fija)
+        // Las que no se fijan (más altas que la pantalla) entran con el scroll normal
+        if (i === 0) delete p.dataset.transicion
+        else p.dataset.transicion = fija ? TRANSICIONES[n++ % TRANSICIONES.length] : "abajo"
+      })
       pintar()
     }
 
@@ -58,6 +65,8 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
           // --entrada: cuánto ha subido esta pantalla (0 = aún abajo, 1 = ya llegó arriba)
           const propia = p.getBoundingClientRect().top
           p.style.setProperty("--entrada", Math.min(1, Math.max(0, 1 - propia / alto)).toFixed(3))
+          // --subida: cuánto le falta para llegar arriba (px); las cortinas lo usan para quedarse quietas
+          p.style.setProperty("--subida", Math.min(alto, Math.max(0, propia)).toFixed(1))
           const siguiente = lista[i + 1]
           if (!p.classList.contains("pantalla-fija") || !siguiente) {
             p.style.removeProperty("--cubierta")

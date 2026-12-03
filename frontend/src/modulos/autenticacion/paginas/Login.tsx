@@ -25,10 +25,10 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   const [recuperando, setRecuperando] = useState(false)
   const [mensajeRecuperacion, setMensajeRecuperacion] = useState("")
   const [mayusculas, setMayusculas] = useState(false)
-  const escena = useRef<HTMLElement>(null)
+  const escena = useRef<HTMLDivElement>(null)
 
   // Brillo que sigue al cursor sobre la foto (solo mouse)
-  const moverBrillo = (e: EventoPuntero<HTMLElement>) => {
+  const moverBrillo = (e: EventoPuntero<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !escena.current) return
     const r = escena.current.getBoundingClientRect()
     escena.current.style.setProperty("--lx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
@@ -84,11 +84,19 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   )
 
   return (
-    <div className="min-h-dvh bg-page text-text lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      {/* Columna del formulario: es lo prioritario en todos los tamaños */}
-      <div className="relative flex min-h-dvh flex-col overflow-hidden px-6 py-[clamp(0.75rem,2.5dvh,1.5rem)] sm:px-10 lg:px-16 grain">
-        {/* Halo de marca detrás del formulario */}
-        <div className="pointer-events-none absolute -left-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
+    <div ref={escena} onPointerMove={moverBrillo} className="relative min-h-dvh overflow-hidden bg-page text-text">
+      {/* Fondo: foto a pantalla completa con zoom lento, duotono violeta y brillo que sigue al cursor */}
+      <div className="login-escena absolute inset-0" aria-hidden="true">
+        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[60%_25%] grayscale contrast-125" />
+        <div className="login-tinte absolute inset-0" />
+        <div className="login-sombra absolute inset-0" />
+        <div className="login-brillo absolute inset-0" />
+        <div className="absolute inset-0 grid-lines opacity-20" />
+      </div>
+
+      <div className="relative z-10 grid min-h-dvh gap-10 p-3 sm:p-5 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:p-[clamp(0.5rem,1.5dvh,1rem)]">
+      {/* Panel de vidrio con el formulario: es lo prioritario en todos los tamaños */}
+      <div className="login-vidrio login-entrada relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2rem] px-6 py-[clamp(0.5rem,2dvh,1.25rem)] sm:min-h-[calc(100dvh-2.5rem)] sm:px-10 lg:min-h-0">
 
         <header className="relative flex items-center justify-between gap-4">
           <button
@@ -115,7 +123,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
               <span className="h-px w-8 bg-accent" aria-hidden="true" />
               {recuperando ? tr("Recuperar acceso") : tr("Portal F&A")}
             </span>
-            <h1 className="login-entrada mt-5 font-display text-[clamp(2.75rem,min(7vw,9.5dvh),4.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
+            <h1 className="login-entrada mt-5 font-display text-[clamp(2.5rem,min(7vw,8.5dvh),4.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
               {recuperando ? tr("¿Olvidaste tu clave?") : (
                 <>
                   {tr("Bienvenido")}
@@ -267,7 +275,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
 
                 {/* Quién entra aquí y cómo se obtiene la cuenta */}
                 <div className="mt-[clamp(1rem,3dvh,1.5rem)] border-t border-border pt-[clamp(1rem,3dvh,1.5rem)]">
-                  <ul className="flex flex-wrap gap-1.5" aria-label={tr("Quién usa el portal")}>
+                  <ul className="flex flex-wrap gap-1.5 [@media(max-height:800px)]:hidden" aria-label={tr("Quién usa el portal")}>
                     {["Estudiantes", "Instructores", "Administración"].map((r) => (
                       <li key={r} className="rounded-full border border-border px-2.5 py-1 font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-text-soft">
                         {tr(r)}
@@ -291,16 +299,18 @@ export default function Login({ onBack, onLogin }: LoginProps) {
         </footer>
       </div>
 
-      {/* Escenario (escritorio): foto con zoom lento, duotono, brillo que sigue al cursor */}
-      <aside ref={escena} onPointerMove={moverBrillo} className="login-escena relative hidden overflow-hidden lg:block" aria-hidden="true">
-        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[50%_25%] grayscale contrast-125" />
-        <div className="login-tinte absolute inset-0" />
-        <div className="login-sombra absolute inset-0" />
-        <div className="login-brillo absolute inset-0" />
-        <div className="absolute inset-0 grid-lines opacity-25" />
-
+        {/* Lado derecho (escritorio): sello que gira, columna de estilos y lema */}
+        <aside className="relative hidden lg:block" aria-hidden="true">
+          <svg viewBox="0 0 200 200" className="login-sello absolute right-16 top-4 h-36 w-36 text-white/70 xl:right-24">
+            <defs><path id="login-circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text className="fill-current font-condensed text-[15px] font-semibold uppercase tracking-[0.35em]">
+              <textPath href="#login-circulo">F&amp;A Dance Company · Portal · Bello · Copacabana ·</textPath>
+            </text>
+            <circle cx="100" cy="100" r="30" className="fill-none stroke-current" strokeWidth="1" />
+            <text x="100" y="108" textAnchor="middle" className="fill-current font-display text-[26px]">F&amp;A</text>
+          </svg>
         {/* Columna de estilos que corre en vertical */}
-        <div className="absolute inset-y-0 right-8 w-10 overflow-hidden [mask-image:linear-gradient(transparent,black_20%,black_80%,transparent)]">
+        <div className="absolute inset-y-0 right-0 w-10 overflow-hidden [mask-image:linear-gradient(transparent,black_20%,black_80%,transparent)]">
           <div className="login-columna flex flex-col gap-8 font-condensed text-sm font-semibold uppercase tracking-[0.4em] text-white/45 [writing-mode:vertical-rl]">
             {[0, 1].map((k) => (
               <span key={k} className="whitespace-nowrap">Hip Hop · Breaking · Popping · Locking · New Style · Krump · Freestyle ·</span>
@@ -308,7 +318,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 p-[clamp(2rem,5dvh,4rem)] xl:px-16">
+        <div className="absolute inset-x-0 bottom-0 pb-[clamp(1rem,4dvh,3rem)] pr-16">
           <p className="font-display text-[clamp(3.5rem,min(7vw,12dvh),7.5rem)] uppercase leading-[0.86] text-white">
             <span className="login-palabra block">{tr("BAILA.")}</span>
             <span className="login-palabra block text-purple-100/75" style={{ animationDelay: "140ms" }}>{tr("CRECE.")}</span>
@@ -323,7 +333,9 @@ export default function Login({ onBack, onLogin }: LoginProps) {
             ))}
           </ol>
         </div>
-      </aside>
+        </aside>
+      </div>
+
     </div>
   )
 }

@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '@/compartido/ui/Button';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
 import { aMinutos, sitioPublico, type SedePublica } from '../servicios/sitioPublico';
 
 /*
- * «Hoy en la pista»: una fila por sede con su estado (abierta/cerrada y cuenta regresiva) y una
- * línea del día de 05:00 a 23:00 con:
- * - Banda lila: horario de atención real (sede.hora_apertura / hora_cierre).
- * - Bloques: horas en que hoy hay clases en la sede (disponibilidad pública, sin datos de
- *   personas ni grupos).
- * - Línea vertical: hora actual de Colombia.
- * Todo sale de la base de datos; si una consulta falla, el reloj sigue sin las clases.
+ * «La pista hoy»: un tablero de paletas (split-flap) como los de las estaciones, con las clases
+ * de hoy en las dos sedes: hora, sede, aula y estado (en curso, en cuántos minutos empieza o
+ * terminada). Arriba, el reloj de Colombia en paletas y si cada sede está abierta.
+ * Los datos salen de la disponibilidad pública (sin nombres de personas ni grupos).
+ * Las paletas giran al aparecer y cuando cambia un dato; con prefers-reduced-motion se muestran
+ * quietas. El tablero es decorativo para lectores de pantalla: la misma información va en una
+ * tabla oculta visualmente.
  */
 
 const irA = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
 const DIA = 24 * 60;
+const FILAS = 5;
+const SIMBOLOS = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789:–·';
 
 function ahoraEnColombia() {
   const partes = new Intl.DateTimeFormat('es-CO', {
@@ -34,183 +36,227 @@ function useAhora() {
   return ahora;
 }
 
-
-// Une franjas que se cruzan (varias aulas con clase a la vez cuentan una vez)
-function unir(franjas: [number, number][]) {
-  const orden = [...franjas].sort((a, b) => a[0] - b[0]);
-  const res: [number, number][] = [];
-  for (const [a, b] of orden) {
-    const ultima = res[res.length - 1];
-    if (ultima && a <= ultima[1]) ultima[1] = Math.max(ultima[1], b);
-    else res.push([a, b]);
-  }
-  return res;
-}
-
+const hhmm = (minutos: number) => `${String(Math.floor(minutos / 60) % 24).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`;
 const duracion = (minutos: number) => {
   const h = Math.floor(minutos / 60);
   const m = minutos % 60;
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 };
+const sinTildes = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
-// Ventana visible de la línea de tiempo: de 05:00 a 23:00
-const DESDE = 5 * 60;
-const HASTA = 23 * 60;
-const pct = (minutos: number) => `${((Math.min(HASTA, Math.max(DESDE, minutos)) - DESDE) / (HASTA - DESDE)) * 100}%`;
-const ancho = (a: number, b: number) => `${((Math.min(HASTA, b) - Math.max(DESDE, a)) / (HASTA - DESDE)) * 100}%`;
-const MARCAS = [6, 9, 12, 15, 18, 21];
+const quieto = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Una sede: nombre, estado, cuenta regresiva y la línea del día con horario, clases y "ahora". */
-function FilaSede({ sede, indice, ahora, fecha }: { sede: SedePublica; indice: number; ahora: number; fecha: string }) {
-  const { t } = useIdioma();
-  const [clases, setClases] = useState<[number, number][]>([]);
-  const tieneHorario = Boolean(sede.horaApertura && sede.horaCierre);
-  const abre = tieneHorario ? aMinutos(sede.horaApertura!) : 0;
-  const cierra = tieneHorario ? aMinutos(sede.horaCierre!) : 0;
-  const abierta = tieneHorario && ahora >= abre && ahora < cierra;
-  const faltan = !tieneHorario ? 0 : abierta ? cierra - ahora : ahora < abre ? abre - ahora : DIA - ahora + abre;
+/** Texto en paletas: cada letra gira por símbolos al azar hasta caer en la correcta. */
+function Paletas({ texto, largo, activo, retraso = 0, tono = '' }: { texto: string; largo: number; activo: boolean; retraso?: number; tono?: string }) {
+  const objetivo = sinTildes(texto).slice(0, largo).padEnd(largo, ' ');
+  const [mostrado, setMostrado] = useState(() => (quieto() ? objetivo : ' '.repeat(largo)));
+  const [paso, setPaso] = useState(0);
 
   useEffect(() => {
-    sitioPublico
-      .disponibilidad(sede.idSede, fecha)
-      .then((d) =>
-        setClases(unir(d.aulas.flatMap((a) => a.ocupado.filter((o) => o.motivo === 'Clase').map((o) => [aMinutos(o.horaInicio), aMinutos(o.horaFin)] as [number, number])))),
-      )
-      .catch(() => setClases([]));
-  }, [sede.idSede, fecha]);
-
-  const horasClase = clases.reduce((total, [a, b]) => total + (b - a), 0);
-  const resumen = tieneHorario
-    ? t('{sede}: atiende de {a} a {c}. {estado}. Hoy hay {h} de clases.', {
-        sede: sede.nombre, a: sede.horaApertura!, c: sede.horaCierre!,
-        estado: abierta ? t('Abierta, cierra en {d}', { d: duracion(faltan) }) : t('Cerrada, abre en {d}', { d: duracion(faltan) }),
-        h: duracion(horasClase),
-      })
-    : t('{sede}: consulta el horario en la sede.', { sede: sede.nombre });
-  const enVentana = ahora >= DESDE && ahora <= HASTA;
+    if (!activo) return;
+    if (quieto()) { setMostrado(objetivo); return; }
+    let tick = 0;
+    let id = 0;
+    const inicio = window.setTimeout(() => {
+      id = window.setInterval(() => {
+        tick += 1;
+        setPaso(tick);
+        setMostrado((actual) =>
+          [...objetivo].map((letra, i) => {
+            if (actual[i] === letra) return letra;
+            // Cada paleta se detiene un poco después que la de su izquierda
+            return tick >= 3 + i * 1.2 ? letra : SIMBOLOS[Math.floor(Math.random() * SIMBOLOS.length)];
+          }).join(''),
+        );
+        if (tick > 4 + largo * 1.2) window.clearInterval(id);
+      }, 55);
+    }, retraso);
+    return () => { window.clearTimeout(inicio); window.clearInterval(id); };
+  }, [objetivo, activo, retraso, largo]);
 
   return (
-    <li className="group relative grid gap-6 rounded-[1.75rem] border border-border bg-surface p-6 transition-colors hover:border-accent/50 md:grid-cols-[minmax(13rem,0.8fr)_minmax(0,2fr)] md:items-center md:gap-10 md:px-8 md:py-[clamp(1.25rem,3dvh,2rem)]">
-      <p className="sr-only">{resumen}</p>
-      {/* Identidad y estado */}
-      <div aria-hidden="true" className="flex flex-col">
-        <span className="flex items-center gap-3 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-text-muted">
-          <span className="tabular-nums">{String(indice + 1).padStart(2, '0')}</span>
-          <span className="h-px w-6 bg-border" />
-          {t('Sede')}
+    <span className={`inline-flex gap-[2px] ${tono}`} aria-hidden="true">
+      {[...mostrado].map((letra, i) => (
+        <span key={`${i}-${letra === objetivo[i] ? 'ok' : paso}`} className={`paleta ${letra !== objetivo[i] ? 'paleta-gira' : ''}`}>
+          {letra === ' ' ? ' ' : letra}
         </span>
-        <span className="mt-1 font-display text-[clamp(2.5rem,6dvh,3.75rem)] uppercase leading-[0.95] text-text">{sede.nombre}</span>
-        {sede.direccion && <span className="font-body text-sm text-text-muted">{sede.direccion}</span>}
-        {tieneHorario && (
-          <span className="mt-4 flex flex-wrap items-center gap-3">
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-condensed text-xs font-bold uppercase tracking-wider ${abierta ? 'bg-accent text-on-accent' : 'border border-border text-text-soft'}`}>
-              <span className="relative flex h-2 w-2">
-                {abierta && <span className="absolute inset-0 rounded-full bg-on-accent motion-safe:animate-ping" />}
-                <span className={`relative h-2 w-2 rounded-full ${abierta ? 'bg-on-accent' : 'bg-text-muted'}`} />
-              </span>
-              {t(abierta ? 'Abierta' : 'Cerrada')}
-            </span>
-            <span className="font-body text-sm text-text-soft">
-              {t(abierta ? 'Cierra en' : 'Abre en')} <strong className="font-semibold tabular-nums text-text">{duracion(faltan)}</strong>
-            </span>
-          </span>
-        )}
-      </div>
-
-      {/* Línea del día */}
-      <div aria-hidden="true" className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-condensed text-xs uppercase tracking-[0.2em] text-text-muted">
-          <span>
-            {tieneHorario ? <><span className="font-display text-2xl tracking-normal tabular-nums text-text">{sede.horaApertura}</span> — <span className="font-display text-2xl tracking-normal tabular-nums text-text">{sede.horaCierre}</span></> : t('Sin horario publicado')}
-          </span>
-          <span>{horasClase > 0 ? t('{h} de clases hoy', { h: duracion(horasClase) }) : t('Sin clases programadas hoy')}</span>
-        </div>
-        <div className="relative h-16 overflow-hidden rounded-2xl bg-surface-alt">
-          {/* Marcas de hora */}
-          {MARCAS.map((h) => (
-            <span key={h} className="absolute inset-y-0 w-px bg-border" style={{ left: pct(h * 60) }} />
-          ))}
-          {/* Horario de atención */}
-          {tieneHorario && (
-            <span className="horario-banda absolute inset-y-2 rounded-xl bg-accent/20 ring-1 ring-inset ring-accent/30" style={{ left: pct(abre), width: ancho(abre, cierra) }} />
-          )}
-          {/* Clases de hoy */}
-          {clases.map(([a, b], i) => (
-            <span key={i} className="absolute inset-y-5 rounded-md bg-accent" style={{ left: pct(a), width: ancho(a, b) }} />
-          ))}
-          {/* Ahora */}
-          {enVentana && (
-            <span className="absolute inset-y-0 w-0.5 bg-text" style={{ left: pct(ahora) }}>
-              <span className="absolute -top-0.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-text" />
-            </span>
-          )}
-        </div>
-        <div className="relative mt-2 h-4 font-condensed text-[0.7rem] tabular-nums tracking-wider text-text-muted">
-          {MARCAS.map((h) => (
-            <span key={h} className="absolute -translate-x-1/2" style={{ left: pct(h * 60) }}>{String(h).padStart(2, '0')}:00</span>
-          ))}
-        </div>
-      </div>
-    </li>
+      ))}
+    </span>
   );
 }
 
-export default function HorariosPorSede({ estilos }: { estilos: string[] }) {
+type Clase = { sede: string; aula: string; inicio: number; fin: number };
+type Estado = { texto: string; tipo: 'curso' | 'pronto' | 'luego' | 'fin' };
+
+export default function HorariosPorSede() {
   const { t } = useIdioma();
   const [sedes, setSedes] = useState<SedePublica[] | null>(null);
+  const [clases, setClases] = useState<Clase[]>([]);
+  const [visible, setVisible] = useState(false);
+  const tablero = useRef<HTMLDivElement>(null);
   const { minutos, fecha } = useAhora();
-  const reloj = useMemo(() => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`, [minutos]);
 
   useEffect(() => {
     sitioPublico.sedes().then(setSedes).catch(() => setSedes([]));
   }, []);
 
+  // Clases de hoy en todas las sedes (una franja por aula)
+  useEffect(() => {
+    if (!sedes?.length) return;
+    let vigente = true;
+    Promise.all(
+      sedes.map((s) =>
+        sitioPublico
+          .disponibilidad(s.idSede, fecha)
+          .then((d) => d.aulas.flatMap((a) => a.ocupado.filter((o) => o.motivo === 'Clase').map((o) => ({ sede: s.nombre, aula: a.nombre, inicio: aMinutos(o.horaInicio), fin: aMinutos(o.horaFin) }))))
+          .catch(() => [] as Clase[]),
+      ),
+    ).then((listas) => vigente && setClases(listas.flat()));
+    return () => { vigente = false; };
+  }, [sedes, fecha]);
+
+  // Las paletas giran cuando el tablero entra en pantalla
+  useEffect(() => {
+    const el = tablero.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.35 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const estadoDe = (c: Clase): Estado => {
+    if (minutos >= c.fin) return { texto: t('Terminada'), tipo: 'fin' };
+    if (minutos >= c.inicio) return { texto: t('En curso'), tipo: 'curso' };
+    const falta = c.inicio - minutos;
+    return falta <= 90 ? { texto: t('En {m} min', { m: falta }), tipo: 'pronto' } : { texto: t('Hoy'), tipo: 'luego' };
+  };
+
+  // En curso primero, luego las próximas por hora y al final las terminadas
+  const filas = useMemo(() => {
+    const orden = { curso: 0, pronto: 1, luego: 1, fin: 2 };
+    return [...clases]
+      .map((c) => ({ ...c, estado: estadoDe(c) }))
+      .sort((a, b) => orden[a.estado.tipo] - orden[b.estado.tipo] || a.inicio - b.inicio)
+      .slice(0, FILAS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clases, minutos, t]);
+
+  const estadoSede = (s: SedePublica) => {
+    if (!s.horaApertura || !s.horaCierre) return null;
+    const abre = aMinutos(s.horaApertura);
+    const cierra = aMinutos(s.horaCierre);
+    const abierta = minutos >= abre && minutos < cierra;
+    const faltan = abierta ? cierra - minutos : minutos < abre ? abre - minutos : DIA - minutos + abre;
+    return { abierta, texto: abierta ? t('Cierra en {d}', { d: duracion(faltan) }) : t('Abre en {d}', { d: duracion(faltan) }) };
+  };
+
+  const tonoEstado = { curso: 'paletas-curso', pronto: 'paletas-pronto', luego: '', fin: 'paletas-fin' } as const;
+  const vacias = Math.max(0, (sedes?.length ? Math.min(FILAS, Math.max(3, filas.length)) : 3) - filas.length);
+
   return (
     <Reveal as="div" delay={100}>
-      <section aria-labelledby="titulo-horarios-sede">
-        <div className="mb-[clamp(1.5rem,4dvh,2.75rem)] grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <span className="inline-flex items-center gap-3 font-condensed text-sm font-semibold uppercase tracking-[0.25em] text-accent">
-              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                <span className="absolute inset-0 rounded-full bg-accent/50 motion-safe:animate-ping" />
-                <span className="relative h-2.5 w-2.5 rounded-full bg-accent" />
-              </span>
-              {t('Horarios en vivo')} · <span className="tabular-nums text-text">{reloj}</span>
-            </span>
-            <h3 id="titulo-horarios-sede" className="display mt-4 text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text">
-              <MaskLine>{t('Hoy en')}</MaskLine>
-              <MaskLine delay={120}><span className="text-blush">{t('la pista')}</span></MaskLine>
-            </h3>
-          </div>
-          <div className="flex flex-col gap-5 lg:items-end">
-            <dl className="flex flex-wrap gap-x-6 gap-y-2 font-body text-sm text-text-soft">
-              <div className="flex items-center gap-2"><dt><span className="block h-3 w-6 rounded bg-accent/25 ring-1 ring-inset ring-accent/40" aria-hidden="true" /></dt><dd>{t('Horario de atención')}</dd></div>
-              <div className="flex items-center gap-2"><dt><span className="block h-2 w-6 rounded bg-accent" aria-hidden="true" /></dt><dd>{t('Clases de hoy')}</dd></div>
-              <div className="flex items-center gap-2"><dt><span className="block h-4 w-0.5 bg-text" aria-hidden="true" /></dt><dd>{t('Ahora (hora de Colombia)')}</dd></div>
-            </dl>
-            <div className="flex flex-wrap gap-3">
-              <Button size="md" onClick={() => irA('#sedes')}>{t('Ver sedes')}</Button>
-              <Button size="md" variant="outline" onClick={() => irA('#preinscripcion')}>{t('Preinscríbete')}</Button>
-            </div>
-          </div>
+      <div className="mb-[clamp(1.25rem,3.5dvh,2.5rem)] grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <span className="font-condensed text-sm font-semibold uppercase tracking-[0.25em] text-accent">(04) {t('Horarios')}</span>
+          <h2 id="titulo-horarios-sede" className="display mt-3 text-[clamp(3rem,min(8vw,10dvh),6.5rem)] text-text">
+            <MaskLine>{t('La pista')} <span className="text-blush">{t('hoy')}</span></MaskLine>
+          </h2>
         </div>
 
-        <ul className="grid gap-4" aria-label={t('Horario de atención por sede')}>
-          {sedes === null
-            ? [0, 1].map((i) => <li key={i}><div className="esqueleto h-40 rounded-[1.75rem]" /></li>)
-            : sedes.length === 0
-              ? <li className="rounded-2xl border border-border p-6 font-body text-text-soft">{t('Consulta el horario directamente en tu sede.')}</li>
-              : sedes.map((sede, i) => <FilaSede key={sede.idSede} sede={sede} indice={i} ahora={minutos} fecha={fecha} />)}
-        </ul>
+        {/* Reloj en paletas y estado de cada sede */}
+        <div className="flex flex-col gap-4 lg:items-end">
+          <div className="flex items-center gap-4">
+            <span className="text-right font-condensed text-xs uppercase leading-tight tracking-[0.2em] text-text-muted">
+              {t('Hora')}<br />{t('Colombia')}
+            </span>
+            <span className="tablero rounded-xl p-2 text-[clamp(1.75rem,4.5dvh,2.5rem)]">
+              <Paletas texto={hhmm(minutos)} largo={5} activo={visible} />
+            </span>
+          </div>
+          <ul className="flex flex-wrap gap-2 lg:justify-end">
+            {(sedes ?? []).map((s) => {
+              const e = estadoSede(s);
+              return (
+                <li key={s.idSede} className="flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 font-body text-sm text-text-soft">
+                  <span className={`h-2 w-2 rounded-full ${e?.abierta ? 'bg-emerald-500 motion-safe:animate-pulse' : 'bg-text-muted'}`} aria-hidden="true" />
+                  <strong className="font-condensed text-sm font-semibold uppercase tracking-wider text-text">{s.nombre}</strong>
+                  {e ? <span>{t(e.abierta ? 'Abierta' : 'Cerrada')} · {e.texto}</span> : <span>{t('Consulta el horario en la sede.')}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
 
-        <ul className="mt-6 flex flex-wrap gap-2 [@media(min-height:680px)_and_(min-width:1024px)]:hidden" aria-label={t('Estilos')}>
-          {estilos.map((nombre) => (
-            <li key={nombre} className="rounded-full border border-border px-3 py-1 font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
-              {t(nombre)}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Tablero */}
+      <div ref={tablero} className="tablero rounded-[1.75rem] p-[clamp(0.75rem,2dvh,1.5rem)] text-[clamp(0.6rem,min(2.5vw,2.3dvh),1.4rem)]">
+        <div className="mb-2 flex items-center justify-between px-1 font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-white/50">
+          <span className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true" />
+            {t('Salidas a la pista')}<span className="max-sm:hidden"> · F&amp;A Dance Company</span>
+          </span>
+          <span className="tabular-nums max-sm:hidden">{fecha}</span>
+        </div>
+        <div className="tablero-cuerpo">
+        <div className="tablero-fila tablero-cabeza" aria-hidden="true">
+          <span>{t('Hora')}</span><span>{t('Sede')}</span><span className="max-md:hidden">{t('Aula')}</span><span>{t('Estado')}</span>
+        </div>
+        {sedes === null ? (
+          <div className="flex flex-col gap-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-white/5" />)}</div>
+        ) : (
+          <>
+            {filas.map((c, i) => (
+              <div key={`${c.sede}-${c.aula}-${c.inicio}`} className={`tablero-fila ${c.estado.tipo === 'fin' ? 'opacity-45' : ''}`} aria-hidden="true">
+                <span>
+                  <span className="max-md:hidden"><Paletas texto={`${hhmm(c.inicio)}–${hhmm(c.fin)}`} largo={11} activo={visible} retraso={i * 140} /></span>
+                  <span className="md:hidden"><Paletas texto={hhmm(c.inicio)} largo={5} activo={visible} retraso={i * 140} /></span>
+                </span>
+                <Paletas texto={c.sede} largo={10} activo={visible} retraso={i * 140 + 60} />
+                <span className="max-md:hidden"><Paletas texto={c.aula} largo={8} activo={visible} retraso={i * 140 + 120} /></span>
+                <Paletas texto={c.estado.texto} largo={10} activo={visible} retraso={i * 140 + 180} tono={tonoEstado[c.estado.tipo]} />
+              </div>
+            ))}
+            {filas.length === 0 && (
+              <div className="tablero-fila" aria-hidden="true">
+                <Paletas texto={t('Sin clases')} largo={11} activo={visible} />
+                <Paletas texto={t('Hoy')} largo={10} activo={visible} retraso={60} />
+                <span className="max-md:hidden"><Paletas texto="" largo={8} activo={visible} /></span>
+                <Paletas texto={t('Mañana')} largo={10} activo={visible} retraso={180} tono="paletas-pronto" />
+              </div>
+            )}
+            {Array.from({ length: Math.max(0, vacias - (filas.length === 0 ? 1 : 0)) }, (_, i) => (
+              <div key={`v-${i}`} className="tablero-fila" aria-hidden="true">
+                <Paletas texto="" largo={11} activo={false} /><Paletas texto="" largo={10} activo={false} />
+                <span className="max-md:hidden"><Paletas texto="" largo={8} activo={false} /></span><Paletas texto="" largo={10} activo={false} />
+              </div>
+            ))}
+          </>
+        )}
+        </div>
+
+        {/* Misma información para lectores de pantalla */}
+        <table className="sr-only">
+          <caption>{t('Clases de hoy en las sedes')}</caption>
+          <thead><tr><th>{t('Hora')}</th><th>{t('Sede')}</th><th>{t('Aula')}</th><th>{t('Estado')}</th></tr></thead>
+          <tbody>
+            {filas.length === 0 ? (
+              <tr><td colSpan={4}>{t('Hoy no hay clases programadas.')}</td></tr>
+            ) : (
+              filas.map((c) => (
+                <tr key={`sr-${c.sede}-${c.aula}-${c.inicio}`}><td>{hhmm(c.inicio)} – {hhmm(c.fin)}</td><td>{c.sede}</td><td>{c.aula}</td><td>{c.estado.texto}</td></tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-[clamp(1rem,3dvh,2rem)] flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-xl font-body text-sm text-text-soft">{t('Llega 10 minutos antes. Las clases nuevas aparecen aquí apenas la academia las programa.')}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button size="md" onClick={() => irA('#sedes')}>{t('Ver sedes')}</Button>
+          <Button size="md" variant="outline" onClick={() => irA('#preinscripcion')}>{t('Preinscríbete')}</Button>
+        </div>
+      </div>
     </Reveal>
   );
 }
