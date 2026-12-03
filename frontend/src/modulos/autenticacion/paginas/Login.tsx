@@ -1,5 +1,5 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
-import { useRef, useState, type PointerEvent as EventoPuntero } from "react"
+import { useState } from "react"
 import logoFna from "@/recursos/logo-fna.webp"
 import Button from "@/compartido/ui/Button"
 import { useAuth } from "@/nucleo/auth/useAuth"
@@ -25,16 +25,6 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   const [recuperando, setRecuperando] = useState(false)
   const [mensajeRecuperacion, setMensajeRecuperacion] = useState("")
   const [mayusculas, setMayusculas] = useState(false)
-  const escena = useRef<HTMLDivElement>(null)
-
-  // Brillo que sigue al cursor sobre la foto (solo mouse)
-  const moverBrillo = (e: EventoPuntero<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !escena.current) return
-    const r = escena.current.getBoundingClientRect()
-    escena.current.style.setProperty("--lx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
-    escena.current.style.setProperty("--ly", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
-  }
-
   const solicitarRecuperacion = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
@@ -70,8 +60,8 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   }
 
   // Campo con ícono a la izquierda y etiqueta que flota al escribir (peer + placeholder-shown)
-  const campo = "peer w-full rounded-2xl border border-border bg-surface/70 pl-12 pr-4 pt-6 pb-2.5 font-body text-base text-text placeholder-transparent shadow-sm shadow-purple-950/5 backdrop-blur transition-[border-color,box-shadow] duration-200 hover:border-accent/50 focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
-  const etiquetaFlotante = "pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 font-body text-sm text-text-muted transition-all duration-200 peer-focus:top-3.5 peer-focus:translate-y-0 peer-focus:font-condensed peer-focus:text-[0.68rem] peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-3.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:font-condensed peer-[:not(:placeholder-shown)]:text-[0.68rem] peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-[0.18em]"
+  const campo = "peer w-full h-16 rounded-2xl border border-border bg-surface pl-12 pr-4 pt-5 font-body text-base text-text placeholder-transparent transition-[border-color,box-shadow] duration-200 hover:border-accent/50 focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
+  const etiquetaFlotante = "pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 font-body text-sm text-text-muted transition-all duration-200 peer-focus:top-3 peer-focus:translate-y-0 peer-focus:font-condensed peer-focus:text-[0.68rem] peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:font-condensed peer-[:not(:placeholder-shown)]:text-[0.68rem] peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-[0.18em]"
   const icono = "pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted transition-colors peer-focus:text-accent"
   const enlaceClass =
     "font-body text-sm text-accent underline-offset-4 hover:underline hover:text-accent-strong transition-colors cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -84,64 +74,51 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   )
 
   return (
-    <div ref={escena} onPointerMove={moverBrillo} className="relative min-h-dvh overflow-hidden bg-page text-text">
-      {/* Fondo: foto a pantalla completa con zoom lento, duotono violeta y brillo que sigue al cursor */}
-      <div className="login-escena absolute inset-0" aria-hidden="true">
-        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[50%_45%] grayscale contrast-125" />
+    <div className="grid min-h-dvh bg-page text-text lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      {/* Columna de imagen (escritorio): foto quieta en duotono violeta, con la marca y el lema. Sin movimiento. */}
+      <aside className="login-escena relative hidden overflow-hidden lg:block" aria-hidden="true">
+        <img src={FOTO_LOGIN} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] grayscale contrast-125" />
         <div className="login-tinte absolute inset-0" />
         <div className="login-sombra absolute inset-0" />
-        <div className="login-brillo absolute inset-0" />
-        <div className="absolute inset-0 grid-lines opacity-20" />
-      </div>
+        <div className="grain absolute inset-0" />
 
-      {/* Lema gigante en contorno que corre detrás del panel */}
-      <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 overflow-hidden md:block" aria-hidden="true">
-        <div className="login-lema flex w-max font-display uppercase leading-none text-[clamp(6rem,26dvh,16rem)]">
-          {[0, 1].map((k) => (
-            <span key={k} className="whitespace-nowrap pr-[0.4em]">{tr("Baila")} · {tr("Crece")} · {tr("Regresa")} ·&nbsp;</span>
-          ))}
+        <div className="relative flex h-full flex-col justify-end p-12 text-white xl:p-16">
+          <p className="font-display text-[clamp(3.5rem,6vw,6rem)] uppercase leading-[0.9]">
+            {tr("La pista")}
+            <br />
+            <span className="login-contorno">{tr("te espera")}</span>
+          </p>
         </div>
-      </div>
+      </aside>
 
-      <div className="relative z-10 flex min-h-dvh flex-col px-4 py-[clamp(0.75rem,2.5dvh,1.5rem)] sm:px-8">
-        <header className="flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="group flex min-h-11 items-center gap-3 rounded font-condensed text-sm uppercase tracking-[0.2em] text-white/85 transition-colors hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/30 backdrop-blur transition-all duration-300 group-hover:-translate-x-1 group-hover:border-white" aria-hidden="true">←</span>
-            <span className="hidden sm:inline">{tr("Volver al inicio")}</span>
-            <span className="sm:hidden">{tr("Volver")}</span>
-          </button>
-          <img src={logoFna} alt={tr("F&A Dance Company")} width={40} height={40} className="h-10 w-auto object-contain brightness-0 invert" />
-        </header>
+      {/* Columna del formulario */}
+      <main className="relative flex min-h-dvh flex-col px-6 py-8 sm:px-12 lg:px-16">
+        {/* Logo: vuelve a la landing */}
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={tr("Ir al inicio de F&A Dance Company")}
+          className="group flex w-fit items-center gap-3 rounded-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          <img src={logoFna} alt="" width={48} height={48} className="h-12 w-12 object-contain brightness-0 opacity-85 transition-opacity group-hover:opacity-100 dark:brightness-100 dark:opacity-100" />
+          <span className="flex flex-col text-left leading-none">
+            <span className="font-display text-xl uppercase text-text">F&amp;A Dance</span>
+            <span className="mt-1 font-condensed text-[11px] font-semibold uppercase tracking-[0.3em] text-text-muted">Company</span>
+          </span>
+        </button>
 
-        {/* Panel de vidrio centrado con el formulario */}
-        <main className="flex flex-1 items-center justify-center py-[clamp(0.25rem,1.5dvh,1.5rem)]">
-          <div className="login-vidrio login-entrada w-full max-w-[28rem] rounded-[2rem] px-6 py-[clamp(1rem,3.5dvh,2.25rem)] sm:px-9">
-          <div className="w-full">
-            <span className="login-entrada inline-flex items-center gap-3 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-accent">
-              <span className="h-px w-8 bg-accent" aria-hidden="true" />
-              {recuperando ? tr("Recuperar acceso") : tr("Portal F&A")}
-            </span>
-            <h1 className="login-entrada mt-4 font-display text-[clamp(2.25rem,min(9vw,7dvh),3.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
-              {recuperando ? tr("¿Olvidaste tu clave?") : (
-                <>
-                  {tr("Bienvenido")}
-                  <br />
-                  <span className="text-blush">{tr("de vuelta")}</span>
-                </>
-              )}
+        {/* Formulario centrado en su columna */}
+        <div className="flex flex-1 items-center justify-center py-12">
+          <div className="w-full max-w-[24rem]">
+            <h1 className="font-display text-[clamp(2.5rem,4vw,3.25rem)] uppercase leading-[0.95] text-text">
+              {recuperando ? tr("Recupera tu clave") : tr("Inicia sesión")}
             </h1>
-            <p className="login-entrada mt-3 mb-[clamp(1rem,3.5dvh,2rem)] max-w-sm font-body text-[0.95rem] text-text-soft" style={{ animationDelay: "160ms" }}>
-              {recuperando
-                ? tr("Te enviaremos un enlace al correo registrado en tu cuenta.")
-                : tr("Entra con tu número de documento para ver tus clases, horarios y pagos.")}
+            <p className="mt-3 mb-10 font-body text-base text-text-soft">
+              {recuperando ? tr("Te enviaremos un enlace a tu correo.") : tr("Ingresa con tu número de documento.")}
             </p>
 
             {recuperando ? (
-              <form onSubmit={solicitarRecuperacion} className="login-entrada flex flex-col gap-4" style={{ animationDelay: "240ms" }} noValidate>
+              <form onSubmit={solicitarRecuperacion} className="flex flex-col gap-5" noValidate>
                 {mensajeRecuperacion ? (
                   <p role="status" className={`${alerta} border-emerald-600/30 bg-emerald-600/10 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200`}>
                     {mensajeRecuperacion}
@@ -165,7 +142,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                       <label htmlFor="recuperar-documento" className={etiquetaFlotante}>{tr("Número de documento")}</label>
                       {IconoDocumento}
                     </div>
-                    <Button type="submit" size="lg" fullWidth className="mt-2" disabled={enviando}>
+                    <Button type="submit" size="lg" fullWidth className="mt-3" disabled={enviando}>
                       {enviando ? tr("Enviando...") : tr("Enviar enlace")}
                     </Button>
                   </>
@@ -184,7 +161,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleSubmit} className="login-entrada flex flex-col gap-4" style={{ animationDelay: "240ms" }}>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
                 {/* Documento: es el usuario de todas las cuentas */}
                 <div className="relative">
                   <input
@@ -248,13 +225,13 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                   )}
                 </div>
 
-                <div className="flex justify-end">
+                <div className="-mt-1 flex justify-end">
                   <button type="button" onClick={() => { setRecuperando(true); setError("") }} className={enlaceClass}>
                     {tr("¿Olvidaste tu contraseña?")}
                   </button>
                 </div>
 
-                <Button type="submit" size="lg" fullWidth className="group mt-1" disabled={enviando}>
+                <Button type="submit" size="lg" fullWidth className="group mt-3" disabled={enviando}>
                   <span className="inline-flex items-center gap-3">
                     {enviando ? (
                       <>
@@ -275,43 +252,12 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                   </p>
                 )}
 
-                {/* Cómo se obtiene la cuenta */}
-                <p className="mt-[clamp(0.75rem,2.5dvh,1.25rem)] text-center font-body text-sm text-text-muted">
-                  {tr("¿No tienes cuenta? La academia la crea cuando te inscribes en tu sede.")}
-                </p>
               </form>
             )}
           </div>
-
-        <footer className="relative mt-[clamp(0.75rem,2.5dvh,1.5rem)] flex items-center justify-center gap-2 border-t border-border pt-4 font-body text-xs text-text-muted">
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-          </svg>
-          {tr("Conexión cifrada. Tu clave nunca se guarda en texto plano.")}
-        </footer>
-          </div>
-        </main>
-
-        {/* Pie sobre la foto: lo que encuentras en el portal y los estilos */}
-        <div className="pointer-events-none absolute inset-x-4 bottom-[clamp(0.75rem,2.5dvh,1.5rem)] hidden items-end justify-between gap-6 text-white sm:inset-x-8 lg:flex" aria-hidden="true">
-          <ol className="flex max-w-[calc(50vw-15rem)] flex-wrap gap-x-8 gap-y-3">
-            {["Tus horarios", "Tu progreso", "Tus pagos"].map((txt, i) => (
-              <li key={txt} className="font-body text-sm text-white/85">
-                <span className="block font-condensed text-xs tracking-[0.2em] text-white/55">({String(i + 1).padStart(2, "0")})</span>
-                {tr(txt)}
-              </li>
-            ))}
-          </ol>
-          <svg viewBox="0 0 200 200" className="login-sello hidden h-28 w-28 text-white/75 lg:block">
-            <defs><path id="login-circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text className="fill-current font-condensed text-[15px] font-semibold uppercase tracking-[0.3em]">
-              <textPath href="#login-circulo" textLength="482" lengthAdjust="spacing">F&amp;A Dance Company · Portal ·</textPath>
-            </text>
-            <circle cx="100" cy="100" r="30" className="fill-none stroke-current" strokeWidth="1" />
-            <text x="100" y="108" textAnchor="middle" className="fill-current font-display text-[26px]">F&amp;A</text>
-          </svg>
         </div>
-      </div>
+
+      </main>
     </div>
   )
 }

@@ -115,45 +115,52 @@ export default function Locations() {
     sitioPublico.sedes().then(setSedesApi).catch(() => setSedesApi([]));
   }, []);
   return (
-    <section id="sedes" aria-labelledby="titulo-sedes" className="relative py-20 lg:pt-[5.5rem] lg:pb-8 bg-page overflow-hidden">
+    <section id="sedes" aria-labelledby="titulo-sedes" className="seccion relative bg-page overflow-hidden">
       <div className="max-w-[88rem] mx-auto px-6">
-        <div className="mb-10 lg:mb-8">
-          <Reveal>
-            <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">(07) {t('Dónde entrenar')}</span>
-          </Reveal>
-          <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text mt-4">
-            <span id="titulo-sedes">
-              <MaskLine>{t('Nuestras')}</MaskLine>
-              <MaskLine delay={150}><MaskText>{t('sedes')}</MaskText></MaskLine>
-            </span>
+        {/* Encabezado en una fila: título a la izquierda y el dato útil a la derecha, alineado con las tarjetas */}
+        <div className="mb-[clamp(1.5rem,4dvh,2.5rem)] grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <Reveal>
+              <span className="etiqueta-seccion">(08) {t('Dónde entrenar')}</span>
+            </Reveal>
+            <Reveal variant="mask" as="h2" className="titulo-seccion text-text mt-3">
+              <span id="titulo-sedes">
+                <MaskLine>{t('Nuestras')} <MaskText>{t('sedes')}</MaskText></MaskLine>
+              </span>
+            </Reveal>
+          </div>
+          <Reveal delay={120}>
+            <p className="max-w-sm font-body text-text-soft md:text-right">
+              {t('Dos sedes en el norte del Valle de Aburrá. Entrena en la que te quede más cerca.')}
+            </p>
           </Reveal>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {locations.map((loc, i) => (
             <Reveal key={loc.name} delay={i * 120}>
-              <article aria-labelledby={`sede-${i}`} className="group relative flex h-full flex-col overflow-hidden border border-border bg-surface">
-                <div className="relative aspect-[4/3] lg:aspect-auto lg:h-[26dvh] overflow-hidden bg-purple-900">
+              <article aria-labelledby={`sede-${i}`} className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[0_20px_50px_-35px_rgba(46,34,64,0.45)]">
+                <div className="relative aspect-[16/9] overflow-hidden bg-purple-900 lg:aspect-auto lg:h-[clamp(11rem,26dvh,18rem)]">
                   <ImagenSede sede={loc} />
                   {loc.photo && <div className="absolute inset-0 bg-purple-900/40 mix-blend-multiply" aria-hidden="true" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" aria-hidden="true" />
                   {loc.photo && loc.photoReferencia && (
-                    <span className="absolute right-4 top-4 bg-black/45 px-2 py-0.5 font-condensed text-[11px] uppercase tracking-widest text-white/85">
+                    <span className="absolute right-4 top-4 rounded-full bg-black/45 px-2.5 py-0.5 font-condensed text-[11px] uppercase tracking-widest text-white/85">
                       {t('Foto de referencia')}
                     </span>
                   )}
                   <div className="absolute top-4 left-4 flex items-center gap-3">
                     <span className="font-condensed text-sm text-white/80" aria-hidden="true">({String(i + 1).padStart(2, '0')})</span>
-                    <span className="bg-white/15 backdrop-blur border border-white/25 font-condensed text-xs uppercase tracking-widest text-white px-3 py-1">
+                    <span className="bg-white/15 backdrop-blur border border-white/25 font-condensed text-xs uppercase tracking-widest text-white px-3 py-1 rounded-full">
                       {t(loc.tag)}
                     </span>
                   </div>
-                  <h3 id={`sede-${i}`} className="absolute bottom-5 left-6 display text-6xl md:text-7xl text-white">
+                  <h3 id={`sede-${i}`} className="absolute bottom-5 left-6 display text-[clamp(2.5rem,5vw,4rem)] leading-none text-white">
                     <span className="sr-only">{t('Sede')} </span>{loc.name}
                   </h3>
                 </div>
 
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col p-6 lg:p-[clamp(1.25rem,3dvh,2rem)]">
                   <dl className="flex flex-col gap-3 mb-4 font-body text-sm text-text-soft">
                     <div className="flex gap-3">
                       <dt className="flex w-28 shrink-0 items-center gap-2 font-condensed uppercase tracking-wider text-accent">

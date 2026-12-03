@@ -2,31 +2,38 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
 
 /*
  * Pantallas apiladas ("card stack" con scroll): cada sección ocupa la pantalla y se queda fija
- * arriba mientras la siguiente la tapa. Las entradas se intercalan (TRANSICIONES): una sube con el
- * borde en arco, otra baja como cortina, otra entra desde un lado o se abre en círculo. La de atrás
- * se inclina hacia el fondo, se encoge y pierde color, como un escenario que se apaga.
+ * arriba mientras la siguiente la tapa. La de atrás se encoge un poco y se oscurece; la que entra
+ * sube como una tarjeta con las esquinas redondeadas y su contenido llega con un leve desfase.
  *
- * Reglas para que nunca se corte contenido ni se "secuestre" el scroll:
+ * Por qué ya no se traba (versión anterior: filtros, clip-path y rueda bloqueada):
+ * - Solo se animan transform y opacity, escritos directo en los elementos que se mueven: el
+ *   navegador los resuelve en la GPU sin recalcular estilos ni repintar. El oscurecido es una
+ *   capa encima (opacity), no un filter sobre toda la sección.
+ * - Las posiciones se miden una vez (al cargar y al cambiar el tamaño). En cada scroll solo se
+ *   hace aritmética con window.scrollY: ninguna lectura de layout por cuadro.
+ * - Solo se escriben variables en las dos pantallas que están en transición, y solo si cambian.
+ * - La rueda ya no se intercepta: el scroll es nativo. Al soltar, si quedaste a medio camino
+ *   entre dos pantallas, se acomoda suave a la más cercana (imán); cualquier gesto nuevo lo cancela.
+ *
+ * Reglas para no cortar contenido:
  * - Solo en escritorio (≥ 1024 px de ancho y ≥ 680 px de alto). En móvil, scroll normal.
- * - Una sección se fija solo si su contenido cabe en la pantalla; si es más alta (o es un
- *   formulario marcado con `libre`), sigue con scroll normal y simplemente tapa a la anterior.
- * - Con prefers-reduced-motion no hay encogido ni oscurecido (las secciones igual se apilan,
- *   porque eso no anima nada por sí solo).
- * - Sin librerías: position: sticky + una variable CSS (--cubierta, de 0 a 1) que se calcula
- *   en un solo requestAnimationFrame por scroll.
+ * - Una sección se fija solo si cabe en la pantalla; si es más alta (o es un formulario marcado
+ *   con `libre`), sigue con scroll normal y simplemente tapa a la anterior.
+ * - Con prefers-reduced-motion no hay encogido, oscurecido ni imán.
  */
 
 const ESCRITORIO = "(min-width: 1024px) and (min-height: 680px)"
-// Orden en que se intercalan las entradas (la primera pantalla no tiene entrada)
-const TRANSICIONES = ["arriba", "izquierda", "abajo", "circulo", "derecha"]
 
 export function Pantalla({ children, libre = false }: { children: ReactNode; libre?: boolean }) {
   return (
     <div className="pantalla" data-libre={libre || undefined}>
       {children}
+      <span className="pantalla-sombra" aria-hidden="true" />
     </div>
   )
 }
+
+type Tramo = { el: HTMLElement; inicio: number; fin: number; fija: boolean }
 
 export default function PantallasApiladas({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -35,64 +42,121 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     const raiz = ref.current
     if (!raiz) return
     const consulta = window.matchMedia(ESCRITORIO)
+    const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)")
     const pantallas = () => [...raiz.querySelectorAll<HTMLElement>(":scope > .pantalla")]
+    let tramos: Tramo[] = []
+    let alto = window.innerHeight
     let raf = 0
+    /*
+     * Se escribe transform y opacity directo en los elementos que se mueven (no variables CSS en
+     * la pantalla: una variable se hereda y obliga a recalcular el estilo de toda la sección).
+     * Solo se toca el estilo si el valor cambió.
+     */
+    const escritos = new WeakMap<HTMLElement, string>()
+    const poner = (el: Element | null | undefined, prop: "transform" | "opacity", valor: string) => {
+      if (!(el instanceof HTMLElement) || escritos.get(el) === prop + valor) return
+      escritos.set(el, prop + valor)
+      el.style[prop] = valor
+    }
+    const escribir = (el: HTMLElement, cubierta: number, entrada: number) => {
+      const seccion = el.firstElementChild
+      // La de atrás retrocede un poco y se apaga con una capa encima
+      poner(seccion, "transform", cubierta > 0 ? `translate3d(0, ${(cubierta * -2.5).toFixed(2)}%, 0) scale(${(1 - cubierta * 0.06).toFixed(4)})` : "")
+      poner(el.querySelector(":scope > .pantalla-sombra"), "opacity", (cubierta * 0.6).toFixed(3))
+      // El contenido de la que entra llega con un leve desfase
+      const desfase = entrada < 1 ? `translate3d(0, ${((1 - entrada) * 7).toFixed(2)}vh, 0)` : ""
+      if (seccion) for (const hijo of seccion.children) if (!hijo.classList.contains("absolute")) poner(hijo, "transform", desfase)
+    }
 
-    // Decide cuáles se fijan: las que caben en el alto de la ventana
+    /*
+     * Alto real del contenido de una sección. No se usa scrollHeight porque cuenta el desplazamiento
+     * de los elementos que aún no han hecho su entrada (Reveal los baja unos px con transform).
+     */
+    const altoNatural = (seccion: HTMLElement) => {
+      let fondo = 0
+      for (const hijo of seccion.children) {
+        if (!(hijo instanceof HTMLElement) || getComputedStyle(hijo).position === "absolute") continue
+        fondo = Math.max(fondo, hijo.offsetTop + hijo.offsetHeight)
+      }
+      return fondo + parseFloat(getComputedStyle(seccion).paddingBottom || "0")
+    }
+
+    // Decide cuáles se fijan (las que caben en la pantalla) y guarda dónde empieza cada una
     const medir = () => {
       const activo = consulta.matches
       raiz.classList.toggle("pantallas-activas", activo)
-      let n = 0
-      pantallas().forEach((p, i) => {
+      alto = window.innerHeight
+      const lista = pantallas()
+      lista.forEach((p) => {
         const contenido = p.firstElementChild as HTMLElement | null
-        const cabe = !!contenido && contenido.scrollHeight <= window.innerHeight + 2
-        const fija = activo && cabe && !p.dataset.libre
-        p.classList.toggle("pantalla-fija", fija)
-        // Las que no se fijan (más altas que la pantalla) entran con el scroll normal
-        if (i === 0) delete p.dataset.transicion
-        else p.dataset.transicion = fija ? TRANSICIONES[n++ % TRANSICIONES.length] : "abajo"
+        const cabe = !!contenido && altoNatural(contenido) <= alto + 2
+        p.classList.toggle("pantalla-fija", activo && cabe && !p.dataset.libre)
+      })
+      // sticky no cambia la altura que ocupa cada pantalla: el inicio es la suma de las anteriores
+      let inicio = raiz.getBoundingClientRect().top + window.scrollY
+      tramos = lista.map((el) => {
+        const t = { el, inicio, fin: inicio + el.offsetHeight, fija: el.classList.contains("pantalla-fija") }
+        inicio = t.fin
+        return t
       })
       pintar()
     }
 
-    // --cubierta: cuánto la tapa la siguiente (0 = nada, 1 = completamente)
+    // En cada scroll: solo aritmética con scrollY
     const pintar = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        const lista = pantallas()
-        const alto = window.innerHeight
-        lista.forEach((p, i) => {
-          // --entrada: cuánto ha subido esta pantalla (0 = aún abajo, 1 = ya llegó arriba)
-          const propia = p.getBoundingClientRect().top
-          p.style.setProperty("--entrada", Math.min(1, Math.max(0, 1 - propia / alto)).toFixed(3))
-          // --subida: cuánto le falta para llegar arriba (px); las cortinas lo usan para quedarse quietas
-          p.style.setProperty("--subida", Math.min(alto, Math.max(0, propia)).toFixed(1))
-          const siguiente = lista[i + 1]
-          if (!p.classList.contains("pantalla-fija") || !siguiente) {
-            p.style.removeProperty("--cubierta")
-            return
-          }
-          const tope = siguiente.getBoundingClientRect().top
-          const cubierta = Math.min(1, Math.max(0, (alto - tope) / alto))
-          p.style.setProperty("--cubierta", cubierta.toFixed(3))
+        const y = window.scrollY
+        const activo = raiz.classList.contains("pantallas-activas") && !movimiento.matches
+        tramos.forEach((t, i) => {
+          const siguiente = tramos[i + 1]
+          // entrada: cuánto ha subido esta pantalla (0 = aún abajo, 1 = ya llegó arriba)
+          const entrada = i === 0 ? 1 : Math.min(1, Math.max(0, 1 - (t.inicio - y) / alto))
+          // cubierta: cuánto la tapa la siguiente (solo si está fija)
+          const cubierta = activo && t.fija && siguiente ? Math.min(1, Math.max(0, (y + alto - siguiente.inicio) / alto)) : 0
+          escribir(t.el, cubierta, activo ? entrada : 1)
         })
       })
     }
 
     /*
+     * Imán: al terminar un gesto, si quedaste a medio camino entre dos pantallas fijas,
+     * se acomoda a la más cercana con el scroll suave nativo. No bloquea nada: si el usuario
+     * vuelve a mover la rueda o el dedo, el navegador cancela el acomodo.
+     */
+    let espera = 0
+    let acomodando = false
+    const acomodar = () => {
+      if (acomodando || movimiento.matches || !raiz.classList.contains("pantallas-activas")) return
+      const y = window.scrollY
+      const i = tramos.findIndex((t) => y >= t.inicio - 1 && y < t.fin - 1)
+      if (i === -1) return
+      const actual = tramos[i]
+      const siguiente = tramos[i + 1]
+      if (!actual.fija || !siguiente) return
+      const avance = (y - actual.inicio) / alto
+      if (avance < 0.02 || avance > 0.98) return
+      const destino = avance < 0.5 ? actual.inicio : siguiente.inicio
+      acomodando = true
+      window.scrollTo({ top: Math.round(destino), behavior: "smooth" })
+      window.setTimeout(() => { acomodando = false }, 700)
+    }
+    const alScroll = () => {
+      pintar()
+      window.clearTimeout(espera)
+      espera = window.setTimeout(acomodar, 140)
+    }
+
+    /*
      * Saltos a secciones (#sedes, #planes...). Con position: sticky el navegador calcula mal a
-     * dónde ir, así que la posición real se obtiene sumando la altura de las pantallas anteriores
-     * (sticky no cambia la altura que ocupan en la página).
+     * dónde ir, así que la posición real sale de los tramos medidos.
      */
     const destino = (el: Element): number | null => {
       if (!raiz.classList.contains("pantallas-activas")) return null
       const pantalla = el.closest<HTMLElement>(".pantalla")
-      if (!pantalla || pantalla.parentElement !== raiz) return null
-      let top = raiz.getBoundingClientRect().top + window.scrollY
-      for (const p of pantallas()) {
-        if (p === pantalla) break
-        top += p.offsetHeight
-      }
+      const tramo = tramos.find((t) => t.el === pantalla)
+      if (!pantalla || !tramo) return null
+      let top = tramo.inicio
       if (el !== pantalla && el !== pantalla.firstElementChild) {
         top += el.getBoundingClientRect().top - pantalla.getBoundingClientRect().top
       }
@@ -103,9 +167,11 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
       const top = destino(this)
       if (top === null) return original.call(this, opciones)
       const suave = typeof opciones === "object" && opciones?.behavior === "smooth"
+      acomodando = true
       window.scrollTo({ top, behavior: suave ? "smooth" : "auto" })
+      window.setTimeout(() => { acomodando = false }, 1200)
     }
-    // Enlaces normales con href="#seccion" (pie de página, "saltar al contenido" queda igual)
+    // Enlaces normales con href="#seccion" (pie de página)
     const alClic = (e: MouseEvent) => {
       const enlace = (e.target as Element | null)?.closest?.('a[href^="#"]')
       const id = enlace?.getAttribute("href")?.slice(1)
@@ -117,90 +183,29 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     }
     document.addEventListener("click", alClic)
 
-    /*
-     * Una rueditada = una pantalla. Con el mouse es fácil quedar a medio camino entre dos
-     * pantallas (la animación "rebota"); aquí cada gesto de la rueda lleva a la pantalla
-     * siguiente o anterior con un recorrido animado, y se ignoran los golpes extra mientras dura
-     * (también la inercia del trackpad). Las pantallas más altas que la ventana (formularios) se
-     * recorren con scroll normal hasta su borde. Teclado y barra de scroll quedan como siempre.
-     * Sin esto con prefers-reduced-motion o fuera de escritorio.
-     */
-    const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let bloqueado = false
-    let ultimaRueda = 0
-    let animacion = 0
-    const facil = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
-    const irSuave = (destinoY: number) => {
-      const desde = window.scrollY
-      const distancia = destinoY - desde
-      const duracion = Math.min(1100, Math.max(650, Math.abs(distancia) * 0.9))
-      const inicio = performance.now()
-      bloqueado = true
-      cancelAnimationFrame(animacion)
-      const paso = (ahora: number) => {
-        const x = Math.min(1, (ahora - inicio) / duracion)
-        window.scrollTo({ top: desde + distancia * facil(x), behavior: "instant" as ScrollBehavior })
-        if (x < 1) animacion = requestAnimationFrame(paso)
-        else window.setTimeout(() => { bloqueado = false }, 380)
-      }
-      animacion = requestAnimationFrame(paso)
-    }
-    const alRueda = (e: WheelEvent) => {
-      if (!raiz.classList.contains("pantallas-activas") || movimiento.matches || e.ctrlKey) return
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 2) return
-      // Menús abiertos y listas con scroll propio se mueven solos
-      if ((e.target as Element | null)?.closest?.("[data-scroll-propio], [role='dialog'], [role='menu']")) return
-      // Un gesto = todos los golpes de rueda seguidos (sin pausa de más de 220 ms)
-      const ahora = performance.now()
-      const pausa = ahora - ultimaRueda
-      ultimaRueda = ahora
-      if (bloqueado) { e.preventDefault(); return }
-      const lista = pantallas()
-      const base = raiz.getBoundingClientRect().top + window.scrollY
-      const alto = window.innerHeight
-      const y = window.scrollY
-      let inicio = base
-      const tramos = lista.map((p) => { const t = { inicio, fin: inicio + p.offsetHeight, libre: !p.classList.contains("pantalla-fija") }; inicio = t.fin; return t })
-      const i = tramos.findIndex((t) => y >= t.inicio - 2 && y < t.fin - 2)
-      if (i === -1) return
-      const actual = tramos[i]
-      const abajo = e.deltaY > 0
-      let destinoY: number | null = null
-      if (abajo) {
-        if (actual.libre && y + alto < actual.fin - 2) return
-        if (i + 1 < tramos.length) destinoY = tramos[i + 1].inicio
-      } else {
-        if (actual.libre && y > actual.inicio + 2) return
-        if (!actual.libre && y > actual.inicio + 2) destinoY = actual.inicio
-        else if (i > 0) destinoY = tramos[i - 1].libre ? tramos[i - 1].fin - alto : tramos[i - 1].inicio
-      }
-      if (destinoY === null) return
-      e.preventDefault()
-      if (pausa < 220) return
-      irSuave(Math.round(destinoY))
-    }
-    window.addEventListener("wheel", alRueda, { passive: false })
-
     // Las secciones cambian de alto al cargar datos (planes, sedes): se vuelve a medir
-    const observador = new ResizeObserver(() => medir())
+    let medirRaf = 0
+    const remedir = () => { cancelAnimationFrame(medirRaf); medirRaf = requestAnimationFrame(medir) }
+    const observador = new ResizeObserver(remedir)
     pantallas().forEach((p) => p.firstElementChild && observador.observe(p.firstElementChild))
 
     medir()
-    // Si la página abre con #seccion en la URL, ir a la posición correcta
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
-    window.addEventListener("scroll", pintar, { passive: true })
-    window.addEventListener("resize", medir)
-    consulta.addEventListener("change", medir)
+    window.addEventListener("scroll", alScroll, { passive: true })
+    window.addEventListener("resize", remedir)
+    consulta.addEventListener("change", remedir)
+    movimiento.addEventListener("change", pintar)
     return () => {
       Element.prototype.scrollIntoView = original
       document.removeEventListener("click", alClic)
-      window.removeEventListener("wheel", alRueda)
-      cancelAnimationFrame(animacion)
       cancelAnimationFrame(raf)
+      cancelAnimationFrame(medirRaf)
+      window.clearTimeout(espera)
       observador.disconnect()
-      window.removeEventListener("scroll", pintar)
-      window.removeEventListener("resize", medir)
-      consulta.removeEventListener("change", medir)
+      window.removeEventListener("scroll", alScroll)
+      window.removeEventListener("resize", remedir)
+      consulta.removeEventListener("change", remedir)
+      movimiento.removeEventListener("change", pintar)
     }
   }, [])
 
