@@ -210,11 +210,11 @@ export default function Estilos() {
   const encabezado = (
     <>
       <Reveal>
-        <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">
+        <span className="etiqueta-seccion">
           (02) {t('Lo que enseñamos')}
         </span>
       </Reveal>
-      <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text mt-4">
+      <Reveal variant="mask" as="h2" className="titulo-seccion text-text mt-4">
         <span id="titulo-estilos">
           <MaskLine>{t('Nuestros')}</MaskLine>
           <MaskLine delay={150}><span className="text-blush">{t('estilos')}</span></MaskLine>
@@ -225,7 +225,7 @@ export default function Estilos() {
 
   if (!escenario) {
     return (
-      <section id="estilos" aria-labelledby="titulo-estilos" className="relative bg-page py-20">
+      <section id="estilos" aria-labelledby="titulo-estilos" className="seccion relative bg-page">
         <div className="max-w-[88rem] mx-auto w-full px-6 mb-8">
           {encabezado}
           <p className="mt-4 max-w-sm font-body text-text-soft">{t('Desliza para ver los siete estilos.')}</p>
@@ -251,13 +251,13 @@ export default function Estilos() {
       ref={seccion}
       id="estilos"
       aria-labelledby="titulo-estilos"
-      className="relative bg-page"
+      className="seccion relative bg-page"
       onPointerEnter={() => setEncima(true)}
       onPointerLeave={() => setEncima(false)}
       onFocus={() => setEncima(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setEncima(false); }}
     >
-      <div className="mx-auto grid h-dvh max-w-[88rem] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-12 px-6 pt-[5.5rem] pb-8 xl:gap-16">
+      <div className="mx-auto grid h-[clamp(34rem,calc(100dvh-6rem),46rem)] max-w-[88rem] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-12 px-6 xl:gap-16">
         {/* Índice */}
         <div className="flex min-h-0 flex-col">
           {encabezado}

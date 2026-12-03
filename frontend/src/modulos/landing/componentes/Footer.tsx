@@ -15,6 +15,7 @@ const columns: { title: string; links: EnlaceFooter[] }[] = [
   { title: "Legal", links: [
     { texto: "Aviso legal", href: "/aviso-legal" },
     { texto: "Política de datos personales", href: "/politica-de-privacidad" },
+    { texto: "Licencias de código abierto", href: "/licencias" },
   ] },
   { title: "Contacto", links: [
     { texto: CONTACTO.correo, href: `mailto:${CONTACTO.correo}`, traducir: false },
@@ -50,18 +51,11 @@ const socials = [
   },
 ]
 
-// Software de terceros que usa la plataforma (verificado contra package.json y requirements.txt)
-const licencias = [
-  { grupo: "Interfaz", items: [
-    ["React y React DOM", "MIT"], ["Vite", "MIT"], ["Tailwind CSS", "MIT"], ["TypeScript", "Apache-2.0"], ["Heroicons", "MIT"],
-  ] },
-  { grupo: "Servidor", items: [
-    ["FastAPI", "MIT"], ["Uvicorn", "BSD-3-Clause"], ["Pydantic", "MIT"], ["SQLAlchemy", "MIT"], ["psycopg", "LGPL-3.0"],
-    ["PyJWT", "MIT"], ["pwdlib y argon2-cffi", "MIT"], ["email-validator", "Unlicense"], ["python-multipart", "Apache-2.0"], ["vercel-blob", "MIT"],
-  ] },
-  { grupo: "Tipografías", items: [
-    ["Anton", "OFL-1.1"], ["Barlow Condensed", "OFL-1.1"], ["Inter", "OFL-1.1"], ["Big Shoulders Display", "OFL-1.1"],
-  ] },
+// Enlaces legales del pie, cada uno con su ícono (Heroicons outline): escudo, balanza y código
+const enlacesLegales = [
+  { texto: "Privacidad", href: "/politica-de-privacidad", icono: "M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" },
+  { texto: "Aviso legal", href: "/aviso-legal", icono: "M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 0 1-2.031.352 5.989 5.989 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971Z" },
+  { texto: "Licencias", href: "/licencias", icono: "M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" },
 ]
 
 export default function Footer() {
@@ -112,46 +106,21 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-border pt-8 flex flex-col sm:flex-row justify-between gap-4 items-center">
+        <div className="border-t border-border pt-8 flex flex-col sm:flex-row justify-between gap-4 items-center sm:pr-20">
           <p className={`font-body text-xs text-text-soft ${hoverMorado}`}>© {new Date().getFullYear()} F&A Dance Company. {t("Todos los derechos reservados.")}</p>
-          <div className="flex gap-6">
-            {[
-              { texto: "Privacidad", href: "/politica-de-privacidad" },
-              { texto: "Aviso legal", href: "/aviso-legal" },
-            ].map((link) => (
-              <a key={link.texto} href={link.href} className={`font-body text-xs text-text-soft ${hoverMorado} ${focoVisible}`}>
-                {t(link.texto)}
-              </a>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            {enlacesLegales.map((link) => (
+              <li key={link.texto}>
+                <a href={link.href} className={`group inline-flex items-center gap-1.5 font-body text-xs text-text-soft ${hoverMorado} ${focoVisible}`}>
+                  <svg className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-px" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d={link.icono} />
+                  </svg>
+                  {t(link.texto)}
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-
-        <details className="group mt-6 border-t border-border pt-4">
-          <summary className={`inline-flex cursor-pointer list-none items-center gap-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-text-soft ${hoverMorado} ${focoVisible}`}>
-            {t("Licencias de código abierto")}
-            <svg className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-            </svg>
-          </summary>
-          <div className="mt-4 grid gap-6 sm:grid-cols-3">
-            {licencias.map((g) => (
-              <div key={g.grupo}>
-                <p className="mb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent">{t(g.grupo)}</p>
-                <ul className="flex flex-col gap-1">
-                  {g.items.map(([nombre, licencia]) => (
-                    <li key={nombre} className="flex justify-between gap-3 font-body text-xs text-text-soft">
-                      <span>{nombre}</span>
-                      <span className="font-condensed font-semibold tracking-wide">{licencia}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 font-body text-xs text-text-soft">
-            {t("Cada componente conserva los derechos de sus autores y se distribuye bajo la licencia indicada.")}
-          </p>
-        </details>
       </div>
     </footer>
   )

@@ -28,7 +28,7 @@ const values = [
 export default function ValueProposition() {
   const { t } = useIdioma();
   return (
-    <section id="nosotros" className="relative py-20 lg:pt-[5.5rem] lg:pb-8 bg-purple-700 text-white dark:bg-page dark:text-text overflow-hidden">
+    <section id="nosotros" className="seccion relative bg-purple-700 text-white dark:bg-page dark:text-text overflow-hidden">
       <div className="absolute inset-0 grid-lines opacity-40 pointer-events-none [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
 
       <div className="relative max-w-[88rem] mx-auto px-6">
@@ -39,7 +39,7 @@ export default function ValueProposition() {
                 (01) {t('Por qué elegirnos')}
               </span>
             </Reveal>
-            <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-white dark:text-text mt-4">
+            <Reveal variant="mask" as="h2" className="titulo-seccion text-white dark:text-text mt-4">
               <MaskLine>{t('Más que')}</MaskLine>
               <MaskLine delay={150}><span className="text-purple-100 dark:text-blush">{t('una academia')}</span></MaskLine>
             </Reveal>

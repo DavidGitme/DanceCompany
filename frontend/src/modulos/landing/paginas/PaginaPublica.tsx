@@ -3,6 +3,7 @@ import { useIdioma } from "@/nucleo/i18n/useIdioma"
 import { ES_BORRADOR, type SeccionLegal } from "@/modulos/autenticacion/legal/textosLegales"
 import { CONTACTO } from "@/nucleo/contacto"
 import logoFna from "@/recursos/logo-fna.webp"
+import { licencias } from "../datos/licencias"
 
 /*
  * Páginas públicas sin la landing completa: /aviso-legal, /politica-de-privacidad
@@ -62,6 +63,46 @@ export function PaginaLegal({ titulo, secciones }: { titulo: string; secciones: 
           </section>
         ))}
       </div>
+    </Marco>
+  )
+}
+
+// Enlace al texto oficial de cada licencia (SPDX)
+const textoLicencia = (id: string) => `https://spdx.org/licenses/${id}.html`
+
+export function PaginaLicencias() {
+  const { t } = useIdioma()
+  return (
+    <Marco titulo={t("Licencias de código abierto")}>
+      <p className="mt-6 font-body text-base leading-relaxed text-text-soft">
+        {t("La plataforma de F&A Dance Company se construye con software libre. Estos son los componentes de terceros que usa y la licencia de cada uno.")}
+      </p>
+      <div className="mt-10 flex flex-col gap-8">
+        {licencias.map((g) => (
+          <section key={g.grupo} aria-labelledby={`licencias-${g.grupo}`}>
+            <h2 id={`licencias-${g.grupo}`} className="mb-3 font-condensed text-sm font-bold uppercase tracking-[0.2em] text-accent">{t(g.grupo)}</h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {g.items.map(([nombre, licencia]) => (
+                <li key={nombre} className="flex items-center justify-between gap-4 px-5 py-3.5">
+                  <span className="font-body text-base text-text">{nombre}</span>
+                  <a
+                    href={textoLicencia(licencia)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t("Licencia {licencia} de {nombre} (se abre en una pestaña nueva)", { licencia, nombre })}
+                    className="shrink-0 rounded-full border border-border bg-surface-alt px-3 py-1 font-condensed text-sm font-semibold tracking-wide text-text-soft transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {licencia}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p className="mt-8 font-body text-sm text-text-muted">
+        {t("Cada componente conserva los derechos de sus autores y se distribuye bajo la licencia indicada.")}
+      </p>
     </Marco>
   )
 }

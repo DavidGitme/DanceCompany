@@ -150,8 +150,9 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
                 {principales.map((link) => (
                   <li key={link.href}>
                     <button onClick={() => scrollTo(link.href)} className={enlace}>
-                      {t(link.label)}
-                      <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+                      {/* Mini animación: el texto rueda hacia arriba y entra su copia; la línea crece debajo */}
+                      <span className="rodar"><span>{t(link.label)}</span></span>
+                      <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -162,7 +163,7 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
                     aria-haspopup="true"
                     className={`${enlace} inline-flex items-center gap-1.5`}
                   >
-                    {t('Más')}
+                    <span className="rodar"><span>{t('Más')}</span></span>
                     <svg className={`h-3.5 w-3.5 transition-transform duration-300 ${masOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
@@ -177,7 +178,7 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
                       <button
                         key={l.href}
                         onClick={() => scrollTo(l.href)}
-                        className="block w-full rounded-xl px-4 py-3 text-left font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-text-soft transition-colors hover:bg-surface-alt hover:text-accent"
+                        className="block w-full rounded-xl px-4 py-3 text-left font-condensed text-sm font-semibold uppercase tracking-[0.14em] text-text-soft transition-[color,background-color,padding] duration-300 hover:bg-surface-alt hover:pl-6 hover:text-accent motion-reduce:hover:pl-4"
                       >
                         {t(l.label)}
                       </button>
@@ -194,7 +195,7 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
             {!compacto && (
               <>
                 <span className="h-6 w-px bg-current opacity-20" aria-hidden="true" />
-                <button onClick={onLoginClick} className={enlace}>{t('Iniciar sesión')}</button>
+                <button onClick={onLoginClick} className={enlace}><span className="rodar"><span>{t('Iniciar sesión')}</span></span></button>
                 <Button size="sm" onClick={() => abrirWhatsApp('navbar')}>{t('Escríbenos')}</Button>
               </>
             )}

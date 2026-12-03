@@ -221,7 +221,7 @@ export default function RentalForm() {
   };
 
   return (
-    <section id="alquiler" aria-labelledby="titulo-alquiler" className="relative py-28 bg-surface-alt overflow-hidden">
+    <section id="alquiler" aria-labelledby="titulo-alquiler" className="seccion relative bg-surface-alt overflow-hidden">
       <div className="absolute inset-0 grid-lines opacity-30 pointer-events-none" />
 
       <div className="relative max-w-[88rem] mx-auto px-6">
@@ -229,9 +229,9 @@ export default function RentalForm() {
           {/* Info */}
           <div className="lg:sticky lg:top-28">
             <Reveal>
-              <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">(08) {t('Espacio profesional')}</span>
+              <span className="etiqueta-seccion">(09) {t('Espacio profesional')}</span>
             </Reveal>
-            <Reveal variant="mask" as="h2" className="display text-[clamp(2.8rem,7vw,6.5rem)] text-text mt-4 mb-6">
+            <Reveal variant="mask" as="h2" className="titulo-seccion text-text mt-4 mb-6">
               <span id="titulo-alquiler">
                 <MaskLine>{t('¿Necesitas')}</MaskLine>
                 <MaskLine delay={120}>{t('un espacio')}</MaskLine>

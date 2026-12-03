@@ -580,7 +580,7 @@ export default function Preinscripcion() {
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-6 w-6"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" /></svg>
           </span>
-          <p className="display mt-6 text-[clamp(2.25rem,4vw,3.5rem)] text-text">{t(periodoActual ? 'Abre muy pronto' : 'Vuelve en el próximo periodo')}</p>
+          <p className="display mt-6 text-[clamp(1.9rem,3vw,2.75rem)] text-text">{t(periodoActual ? 'Abre muy pronto' : 'Vuelve en el próximo periodo')}</p>
           <p className="mt-3 max-w-lg font-body text-text-soft">
             {periodoActual
               ? t('La preinscripción de {periodo} abre el {inicio}. Mientras tanto puedes inscribirte en persona en tu sede.', { periodo: periodoActual.nombre, inicio: fechaHoraLegible(periodoActual.fecha_inicio) })
@@ -638,7 +638,7 @@ export default function Preinscripcion() {
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-on-accent" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-6 w-6"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
           </span>
-          <p className="display mt-6 text-[clamp(2.25rem,4vw,3.5rem)] text-text">{t(enviada.correoEnviado ? 'Revisa tu correo' : 'Preinscripción recibida')}</p>
+          <p className="display mt-6 text-[clamp(1.9rem,3vw,2.75rem)] text-text">{t(enviada.correoEnviado ? 'Revisa tu correo' : 'Preinscripción recibida')}</p>
           <p className="mt-3 max-w-lg font-body text-text-soft">
             {enviada.correoEnviado
               ? t('Enviamos un enlace a {correo}. Ábrelo en las próximas 48 horas para confirmar tu correo; después la sede te contactará.', { correo: enviada.email })
@@ -718,18 +718,17 @@ export default function Preinscripcion() {
   };
 
   return (
-    <section id="preinscripcion" aria-labelledby="titulo-preinscripcion" className="relative py-28 bg-page overflow-hidden">
+    <section id="preinscripcion" aria-labelledby="titulo-preinscripcion" className="seccion relative bg-page overflow-hidden">
       <div className="relative max-w-[88rem] mx-auto px-6">
         {/* Encabezado: título a la izquierda, estado del periodo a la derecha */}
-        <div className="mb-12 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="mb-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <Reveal>
-              <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">(06) {t('Matrícula')}</span>
+              <span className="etiqueta-seccion">(07) {t('Matrícula')}</span>
             </Reveal>
-            <Reveal variant="mask" as="h2" className="display text-[clamp(2.75rem,7vw,6rem)] text-text mt-3">
+            <Reveal variant="mask" as="h2" className="titulo-seccion text-text mt-3">
               <span id="titulo-preinscripcion">
-                <MaskLine>{t('Preinscríbete')}</MaskLine>
-                <MaskLine delay={150}><span className="text-blush">{t('en línea')}</span></MaskLine>
+                <MaskLine>{t('Preinscríbete')} <span className="text-blush">{t('en línea')}</span></MaskLine>
               </span>
             </Reveal>
           </div>
