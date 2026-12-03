@@ -1,7 +1,5 @@
-import SelectorIdioma from "@/compartido/ui/SelectorIdioma"
-import ThemeToggle from "@/compartido/ui/ThemeToggle"
 import { tr } from "@/nucleo/i18n/IdiomaContext"
-import { useState } from "react"
+import { useRef, useState, type PointerEvent as EventoPuntero } from "react"
 import logoFna from "@/recursos/logo-fna.webp"
 import Button from "@/compartido/ui/Button"
 import { useAuth } from "@/nucleo/auth/useAuth"
@@ -9,7 +7,7 @@ import type { UsuarioSesion } from "../dtos/autenticacionDto"
 import { autenticacionServicio } from "../servicios/autenticacionServicio"
 
 // Retrato de Unsplash (provisional hasta tener fotos propias de la academia)
-const FOTO_LOGIN = "https://images.unsplash.com/photo-1574022597485-46926298c9f9?w=1400&h=1800&fit=crop&auto=format"
+const FOTO_LOGIN = "https://images.unsplash.com/photo-1511929958725-bd96f4db195f?w=2000&h=1300&fit=crop&auto=format&q=75"
 
 interface LoginProps {
   onBack: () => void
@@ -26,6 +24,16 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   // "¿Olvidaste tu contraseña?" se resuelve en la misma tarjeta
   const [recuperando, setRecuperando] = useState(false)
   const [mensajeRecuperacion, setMensajeRecuperacion] = useState("")
+  const [mayusculas, setMayusculas] = useState(false)
+  const escena = useRef<HTMLDivElement>(null)
+
+  // Brillo que sigue al cursor sobre la foto (solo mouse)
+  const moverBrillo = (e: EventoPuntero<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !escena.current) return
+    const r = escena.current.getBoundingClientRect()
+    escena.current.style.setProperty("--lx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`)
+    escena.current.style.setProperty("--ly", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
+  }
 
   const solicitarRecuperacion = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -61,249 +69,249 @@ export default function Login({ onBack, onLogin }: LoginProps) {
     }
   }
 
-  // Campos con tokens semánticos: funcionan igual en modo claro y oscuro
-  const inputClass =
-    "w-full rounded-xl bg-surface border border-border text-text placeholder:text-text-muted px-4 py-3.5 font-body text-sm transition-colors duration-200 hover:border-accent/60 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
-  const labelClass = "font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft mb-1.5 block"
+  // Campo con ícono a la izquierda y etiqueta que flota al escribir (peer + placeholder-shown)
+  const campo = "peer w-full rounded-2xl border border-border bg-surface/70 pl-12 pr-4 pt-6 pb-2.5 font-body text-base text-text placeholder-transparent shadow-sm shadow-purple-950/5 backdrop-blur transition-[border-color,box-shadow] duration-200 hover:border-accent/50 focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
+  const etiquetaFlotante = "pointer-events-none absolute left-12 top-1/2 -translate-y-1/2 font-body text-sm text-text-muted transition-all duration-200 peer-focus:top-3.5 peer-focus:translate-y-0 peer-focus:font-condensed peer-focus:text-[0.68rem] peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-3.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:font-condensed peer-[:not(:placeholder-shown)]:text-[0.68rem] peer-[:not(:placeholder-shown)]:uppercase peer-[:not(:placeholder-shown)]:tracking-[0.18em]"
+  const icono = "pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted transition-colors peer-focus:text-accent"
   const enlaceClass =
     "font-body text-sm text-accent underline-offset-4 hover:underline hover:text-accent-strong transition-colors cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+  const alerta = "rounded-2xl border px-4 py-3 font-body text-sm"
+
+  const IconoDocumento = (
+    <svg className={icono} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
+    </svg>
+  )
 
   return (
-    <div className="min-h-screen bg-page text-text lg:grid lg:grid-cols-2">
-      {/* Columna del formulario: es lo prioritario en todos los tamaños */}
-      <div className="relative flex min-h-screen flex-col px-6 py-6 sm:px-10 lg:px-14">
+    <div ref={escena} onPointerMove={moverBrillo} className="relative min-h-dvh overflow-hidden bg-page text-text">
+      {/* Fondo: foto a pantalla completa con zoom lento, duotono violeta y brillo que sigue al cursor */}
+      <div className="login-escena absolute inset-0" aria-hidden="true">
+        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[50%_45%] grayscale contrast-125" />
+        <div className="login-tinte absolute inset-0" />
+        <div className="login-sombra absolute inset-0" />
+        <div className="login-brillo absolute inset-0" />
+        <div className="absolute inset-0 grid-lines opacity-20" />
+      </div>
+
+      {/* Lema gigante en contorno que corre detrás del panel */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 overflow-hidden md:block" aria-hidden="true">
+        <div className="login-lema flex w-max font-display uppercase leading-none text-[clamp(6rem,26dvh,16rem)]">
+          {[0, 1].map((k) => (
+            <span key={k} className="whitespace-nowrap pr-[0.4em]">{tr("Baila")} · {tr("Crece")} · {tr("Regresa")} ·&nbsp;</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 flex min-h-dvh flex-col px-4 py-[clamp(0.75rem,2.5dvh,1.5rem)] sm:px-8">
         <header className="flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-2 rounded font-condensed text-sm uppercase tracking-widest text-text-soft transition-colors hover:text-accent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-11 items-center gap-3 rounded font-condensed text-sm uppercase tracking-[0.2em] text-white/85 transition-colors hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            ← <span className="hidden sm:inline">{tr("Volver al inicio")}</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/30 backdrop-blur transition-all duration-300 group-hover:-translate-x-1 group-hover:border-white" aria-hidden="true">←</span>
+            <span className="hidden sm:inline">{tr("Volver al inicio")}</span>
             <span className="sm:hidden">{tr("Volver")}</span>
           </button>
-          <div className="flex items-center gap-2 text-text-soft">
-            <SelectorIdioma />
-            <ThemeToggle />
-          </div>
+          <img src={logoFna} alt={tr("F&A Dance Company")} width={40} height={40} className="h-10 w-auto object-contain brightness-0 invert" />
         </header>
 
-        {/* Franja de imagen en móvil: corta para no desplazar el formulario */}
-        <div className="relative mt-6 h-28 overflow-hidden rounded-2xl lg:hidden" aria-hidden="true">
-          <img src={FOTO_LOGIN} alt="" className="h-full w-full object-cover object-[50%_30%] grayscale" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2e2240]/90 via-[#5a4577]/60 to-transparent" />
-          <p className="absolute bottom-3 left-4 font-display text-2xl uppercase leading-none text-white">
-            {tr("BAILA.")} <span className="text-purple-100">{tr("CRECE.")}</span> {tr("REGRESA.")}
-          </p>
-        </div>
-
-        <div className="flex flex-1 items-center justify-center py-6 sm:py-10">
-        <div className="w-full max-w-md">
-          {/* Logo: oscuro en claro, original en oscuro */}
-          <img
-            src={logoFna}
-            alt={tr("F&A Dance Company")}
-            className="mb-6 h-12 w-auto object-contain sm:mb-10 brightness-0 opacity-85 dark:brightness-100 dark:opacity-100"
-          />
-
-          <h1 className="font-display text-5xl uppercase leading-none text-text mb-3">
-            {recuperando ? tr("RECUPERAR ACCESO") : tr("BIENVENIDO")}
-          </h1>
-          <p className="font-body text-text-soft text-sm mb-8 sm:mb-10">
-            {recuperando
-              ? tr("Te enviaremos un enlace al correo registrado en tu cuenta.")
-              : tr("Inicia sesión con tu número de documento")}
-          </p>
-
-          {recuperando ? (
-            <form onSubmit={solicitarRecuperacion} className="flex flex-col gap-4" noValidate>
-              {mensajeRecuperacion ? (
-                <p role="status" className="rounded-xl border border-emerald-600/30 bg-emerald-600/10 p-4 font-body text-sm text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200">
-                  {mensajeRecuperacion}
-                </p>
-              ) : (
+        {/* Panel de vidrio centrado con el formulario */}
+        <main className="flex flex-1 items-center justify-center py-[clamp(0.25rem,1.5dvh,1.5rem)]">
+          <div className="login-vidrio login-entrada w-full max-w-[28rem] rounded-[2rem] px-6 py-[clamp(1rem,3.5dvh,2.25rem)] sm:px-9">
+          <div className="w-full">
+            <span className="login-entrada inline-flex items-center gap-3 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-accent">
+              <span className="h-px w-8 bg-accent" aria-hidden="true" />
+              {recuperando ? tr("Recuperar acceso") : tr("Portal F&A")}
+            </span>
+            <h1 className="login-entrada mt-4 font-display text-[clamp(2.25rem,min(9vw,7dvh),3.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
+              {recuperando ? tr("¿Olvidaste tu clave?") : (
                 <>
-                  <div>
-                    <label htmlFor="recuperar-documento" className={labelClass}>
-                      {tr("Número de documento")}
-                    </label>
-                    <input
-                      id="recuperar-documento"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="username"
-                      className={inputClass}
-                      placeholder={tr("Ej. 1000000001")}
-                      value={email}
-                      maxLength={20}
-                      onChange={(e) => setEmail(e.target.value)}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? "login-error" : undefined}
-                    />
-                  </div>
-                  <Button type="submit" size="lg" fullWidth className="mt-2">
-                    {enviando ? tr("Enviando...") : tr("Enviar enlace")}
-                  </Button>
+                  {tr("Bienvenido")}
+                  <br />
+                  <span className="text-blush">{tr("de vuelta")}</span>
                 </>
               )}
-              {error && (
-                <p id="login-error" role="alert" className="rounded-xl border border-red-600/30 bg-red-600/10 px-4 py-3 font-body text-sm text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={() => { setRecuperando(false); setMensajeRecuperacion(""); setError("") }}
-                className={enlaceClass}
-              >
-                ← {tr("Volver a iniciar sesión")}
-              </button>
-            </form>
-          ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Documento: es el usuario de todas las cuentas */}
-            <div>
-              <label htmlFor="login-documento" className={labelClass}>
-                {tr("Número de documento")}
-              </label>
-              <input
-                id="login-documento"
-                type="text"
-                inputMode="numeric"
-                autoComplete="username"
-                className={inputClass}
-                placeholder={tr("Ej. 1000000001")}
-                value={email}
-                maxLength={30}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+            </h1>
+            <p className="login-entrada mt-3 mb-[clamp(1rem,3.5dvh,2rem)] max-w-sm font-body text-[0.95rem] text-text-soft" style={{ animationDelay: "160ms" }}>
+              {recuperando
+                ? tr("Te enviaremos un enlace al correo registrado en tu cuenta.")
+                : tr("Entra con tu número de documento para ver tus clases, horarios y pagos.")}
+            </p>
 
-            {/* Password */}
-            <div>
-              <label htmlFor="login-clave" className={labelClass}>
-                {tr("Contraseña")}
-              </label>
-              <div className="relative">
-                <input
-                  id="login-clave"
-                  type={showPass ? "text" : "password"}
-                  autoComplete="current-password"
-                  className={inputClass + " pr-12"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+            {recuperando ? (
+              <form onSubmit={solicitarRecuperacion} className="login-entrada flex flex-col gap-4" style={{ animationDelay: "240ms" }} noValidate>
+                {mensajeRecuperacion ? (
+                  <p role="status" className={`${alerta} border-emerald-600/30 bg-emerald-600/10 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200`}>
+                    {mensajeRecuperacion}
+                  </p>
+                ) : (
+                  <>
+                    <div className="relative">
+                      <input
+                        id="recuperar-documento"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="username"
+                        className={campo}
+                        placeholder={tr("Número de documento")}
+                        value={email}
+                        maxLength={20}
+                        onChange={(e) => setEmail(e.target.value)}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? "login-error" : undefined}
+                      />
+                      <label htmlFor="recuperar-documento" className={etiquetaFlotante}>{tr("Número de documento")}</label>
+                      {IconoDocumento}
+                    </div>
+                    <Button type="submit" size="lg" fullWidth className="mt-2" disabled={enviando}>
+                      {enviando ? tr("Enviando...") : tr("Enviar enlace")}
+                    </Button>
+                  </>
+                )}
+                {error && (
+                  <p id="login-error" role="alert" className={`${alerta} border-red-600/30 bg-red-600/10 text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200`}>
+                    {error}
+                  </p>
+                )}
                 <button
                   type="button"
-                  onClick={() => setShowPass(!showPass)}
-                  aria-label={showPass ? tr("Ocultar contraseña") : tr("Mostrar contraseña")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full text-text-muted hover:text-accent transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+                  onClick={() => { setRecuperando(false); setMensajeRecuperacion(""); setError("") }}
+                  className={`${enlaceClass} self-start`}
                 >
-                  {showPass ? (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
-                      />
-                    </svg>
-                  ) : (
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                    </svg>
-                  )}
+                  ← {tr("Volver a iniciar sesión")}
                 </button>
-              </div>
-            </div>
+              </form>
+            ) : (
+              <form onSubmit={handleSubmit} className="login-entrada flex flex-col gap-4" style={{ animationDelay: "240ms" }}>
+                {/* Documento: es el usuario de todas las cuentas */}
+                <div className="relative">
+                  <input
+                    id="login-documento"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="username"
+                    className={campo}
+                    placeholder={tr("Número de documento")}
+                    value={email}
+                    maxLength={30}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                  <label htmlFor="login-documento" className={etiquetaFlotante}>{tr("Número de documento")}</label>
+                  {IconoDocumento}
+                </div>
 
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => { setRecuperando(true); setError("") }}
-                className={enlaceClass}
-              >
-                {tr("¿Olvidaste tu contraseña?")}
-              </button>
-            </div>
+                {/* Contraseña */}
+                <div>
+                  <div className="relative">
+                    <input
+                      id="login-clave"
+                      type={showPass ? "text" : "password"}
+                      autoComplete="current-password"
+                      className={campo + " pr-14"}
+                      placeholder={tr("Contraseña")}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyUp={(e) => setMayusculas(e.getModifierState("CapsLock"))}
+                      onBlur={() => setMayusculas(false)}
+                      aria-describedby={mayusculas ? "aviso-mayusculas" : undefined}
+                      required
+                    />
+                    <label htmlFor="login-clave" className={etiquetaFlotante}>{tr("Contraseña")}</label>
+                    <svg className={icono} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                    </svg>
+                    <button
+                      type="button"
+                      onClick={() => setShowPass(!showPass)}
+                      aria-label={showPass ? tr("Ocultar contraseña") : tr("Mostrar contraseña")}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full text-text-muted hover:bg-surface-alt hover:text-accent transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                        {showPass ? (
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        ) : (
+                          <>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </>
+                        )}
+                      </svg>
+                    </button>
+                  </div>
+                  {mayusculas && (
+                    <p id="aviso-mayusculas" className="mt-2 flex items-center gap-2 font-body text-xs text-amber-700 dark:text-amber-300">
+                      <span aria-hidden="true">⇪</span> {tr("Bloq Mayús está activado.")}
+                    </p>
+                  )}
+                </div>
 
-            {/* Submit */}
-            <Button type="submit" size="lg" fullWidth className="mt-2">
-              {enviando ? tr("Ingresando...") : tr("Iniciar sesión")}
-            </Button>
-            {error && (
-              <p role="alert" className="rounded-xl border border-red-600/30 bg-red-600/10 px-4 py-3 font-body text-sm text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200">
-                {error}
-              </p>
+                <div className="flex justify-end">
+                  <button type="button" onClick={() => { setRecuperando(true); setError("") }} className={enlaceClass}>
+                    {tr("¿Olvidaste tu contraseña?")}
+                  </button>
+                </div>
+
+                <Button type="submit" size="lg" fullWidth className="group mt-1" disabled={enviando}>
+                  <span className="inline-flex items-center gap-3">
+                    {enviando ? (
+                      <>
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />
+                        {tr("Ingresando...")}
+                      </>
+                    ) : (
+                      <>
+                        {tr("Iniciar sesión")}
+                        <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+                      </>
+                    )}
+                  </span>
+                </Button>
+                {error && (
+                  <p role="alert" className={`${alerta} border-red-600/30 bg-red-600/10 text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200`}>
+                    {error}
+                  </p>
+                )}
+
+                {/* Cómo se obtiene la cuenta */}
+                <p className="mt-[clamp(0.75rem,2.5dvh,1.25rem)] text-center font-body text-sm text-text-muted">
+                  {tr("¿No tienes cuenta? La academia la crea cuando te inscribes en tu sede.")}
+                </p>
+              </form>
             )}
+          </div>
 
-            {/* Las cuentas las crea la academia al inscribir al estudiante */}
-            <p className="mt-4 border-t border-border pt-6 text-center font-body text-sm text-text-muted">
-              {tr("¿No tienes cuenta? La academia la crea cuando te inscribes en tu sede.")}
-            </p>
-          </form>
-          )}
-        </div>
+        <footer className="relative mt-[clamp(0.75rem,2.5dvh,1.5rem)] flex items-center justify-center gap-2 border-t border-border pt-4 font-body text-xs text-text-muted">
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+          </svg>
+          {tr("Conexión cifrada. Tu clave nunca se guarda en texto plano.")}
+        </footer>
+          </div>
+        </main>
+
+        {/* Pie sobre la foto: lo que encuentras en el portal y los estilos */}
+        <div className="pointer-events-none absolute inset-x-4 bottom-[clamp(0.75rem,2.5dvh,1.5rem)] hidden items-end justify-between gap-6 text-white sm:inset-x-8 lg:flex" aria-hidden="true">
+          <ol className="flex max-w-[calc(50vw-15rem)] flex-wrap gap-x-8 gap-y-3">
+            {["Tus horarios", "Tu progreso", "Tus pagos"].map((txt, i) => (
+              <li key={txt} className="font-body text-sm text-white/85">
+                <span className="block font-condensed text-xs tracking-[0.2em] text-white/55">({String(i + 1).padStart(2, "0")})</span>
+                {tr(txt)}
+              </li>
+            ))}
+          </ol>
+          <svg viewBox="0 0 200 200" className="login-sello hidden h-28 w-28 text-white/75 lg:block">
+            <defs><path id="login-circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text className="fill-current font-condensed text-[15px] font-semibold uppercase tracking-[0.3em]">
+              <textPath href="#login-circulo" textLength="482" lengthAdjust="spacing">F&amp;A Dance Company · Portal ·</textPath>
+            </text>
+            <circle cx="100" cy="100" r="30" className="fill-none stroke-current" strokeWidth="1" />
+            <text x="100" y="108" textAnchor="middle" className="fill-current font-display text-[26px]">F&amp;A</text>
+          </svg>
         </div>
       </div>
-
-      {/* Columna de imagen (escritorio): retrato con capas para dar profundidad */}
-      <aside className="relative hidden overflow-hidden bg-surface-alt lg:block" aria-hidden="true">
-        <div className="absolute inset-0 grid-lines opacity-60" />
-        {/* Halo de marca detrás del retrato */}
-        <div className="absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-accent/25 blur-3xl" />
-        <div className="absolute inset-y-10 left-10 right-10 xl:left-16 xl:right-16">
-          {/* Plano trasero desplazado */}
-          <div className="absolute inset-0 translate-x-5 translate-y-5 rounded-[2rem] bg-[#5a4577] dark:bg-[#3a2c50]" />
-          <figure className="relative h-full overflow-hidden rounded-[2rem] shadow-2xl shadow-[#2e2240]/40">
-            <img
-              src={FOTO_LOGIN}
-              alt=""
-              className="absolute inset-0 h-full w-full scale-105 object-cover object-[50%_25%] grayscale contrast-125"
-            />
-            {/* Duotono morado corporativo + viñeta inferior para el texto */}
-            <div className="absolute inset-0 bg-[#5a4577] mix-blend-multiply opacity-60" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1b1326] via-[#1b1326]/30 to-transparent" />
-            <figcaption className="absolute inset-x-0 bottom-0 p-10 xl:p-12">
-              <p className="font-display text-6xl uppercase leading-[0.95] text-white xl:text-7xl">
-                {tr("BAILA.")}
-                <br />
-                <span className="text-purple-100/80">{tr("CRECE.")}</span>
-                <br />
-                {tr("REGRESA.")}
-              </p>
-              <p className="mt-5 max-w-sm font-body text-sm leading-relaxed text-white/80">
-                {tr("Tu cuenta F&A te da acceso a horarios, progreso, comunidad y mucho más.")}
-              </p>
-            </figcaption>
-          </figure>
-          {/* Esquinas tipo visor, como en la sección de bienestar */}
-          <span className="absolute -left-4 -top-4 h-14 w-14 border-l-2 border-t-2 border-accent" />
-          <span className="absolute -bottom-9 -right-9 h-14 w-14 border-b-2 border-r-2 border-accent" />
-        </div>
-      </aside>
     </div>
   )
 }

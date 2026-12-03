@@ -520,13 +520,13 @@ textarea { cursor: text; }
 
 /* ---------- Landing por pantallas: cada sección ocupa al menos una pantalla en escritorio ---------- */
 @media (min-width: 1024px) and (min-height: 640px) {
-  .landing-secciones > section:not(#inicio) {
+  .landing-secciones .pantalla > section:not(#inicio) {
     min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
-  .landing-secciones > section:not(#inicio) > :not(.absolute) { width: 100%; }
+  .landing-secciones .pantalla > section:not(#inicio) > :not(.absolute) { width: 100%; }
 }
 /*
  * No se usa scroll-snap: en las pruebas con rueda del mouse retenía el desplazamiento en Chrome.
@@ -544,11 +544,54 @@ textarea { cursor: text; }
   .paso-entra-atras { animation: none; }
 }
 
-/* Reloj de sedes (HorariosPorSede): el arco del horario se dibuja al aparecer */
-.reloj-arco { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar-arco 1.4s cubic-bezier(.2,.7,.2,1) .25s forwards; }
-@keyframes dibujar-arco { to { stroke-dashoffset: 0; } }
+/* Horarios: tablero de paletas (split-flap). Igual en claro y oscuro: es un objeto, como el de una estación */
+.tablero {
+  background: radial-gradient(120% 140% at 0% 0%, #241b30, #120d18 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px -35px rgb(20 10 35 / 0.8);
+  color: #f6f1fd;
+}
+/* Todas las filas comparten columnas (subgrid) para que la cabecera quede alineada */
+.tablero-cuerpo { display: grid; grid-template-columns: auto auto 1fr auto; column-gap: 0.9em; }
+.tablero-fila {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.28em 0.25em;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+  transition: opacity 0.4s ease;
+}
+@media (max-width: 767px) { .tablero-cuerpo { grid-template-columns: auto 1fr auto; } }
+.tablero-cabeza {
+  font-family: var(--font-condensed, inherit);
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45); border-top: 0; padding-block: 0.25rem 0.5rem;
+}
+.paleta {
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: 0.92em; height: 1.3em;
+  border-radius: 0.14em;
+  background: linear-gradient(#2c2238 0 50%, #251c30 50% 100%);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.35);
+  font-family: var(--font-condensed, inherit); font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* La bisagra del medio */
+.paleta::after { content: ''; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: rgb(0 0 0 / 0.55); }
+.paleta-gira { animation: paleta-caer 55ms linear; }
+@keyframes paleta-caer { from { transform: perspective(200px) rotateX(-70deg); filter: brightness(1.6); } }
+.paletas-curso .paleta { color: #b9f2cf; }
+.paletas-pronto .paleta { color: #f3c9de; }
+.paletas-fin .paleta { color: rgb(255 255 255 / 0.55); }
+@media (prefers-reduced-motion: reduce) { .paleta-gira { animation: none; } }
+
+/* Planes: brillo que sigue al cursor sobre el boleto */
+.plan-brillo { opacity: 0; transition: opacity .4s ease; background: radial-gradient(22rem circle at var(--px, 50%) var(--py, 0%), color-mix(in oklab, var(--color-accent) 16%, transparent), transparent 60%); }
+.plan-boleto:hover .plan-brillo { opacity: 1; }
+.tarjeta-estilo-morada .plan-brillo { background: radial-gradient(22rem circle at var(--px, 50%) var(--py, 0%), rgb(255 255 255 / 0.16), transparent 60%); }
 @media (prefers-reduced-motion: reduce) {
-  .reloj-arco { animation: none; stroke-dashoffset: 0; }
+  .plan-brillo { transition: none; }
 }
 
 /* ---------- Fase 7: efectos de texto y parallax (src/compartido/ui/efectos.tsx) ---------- */
@@ -591,3 +634,148 @@ textarea { cursor: text; }
   .scramble.animando > .scramble-texto { color: inherit; }
   .scramble::after { content: none; }
 }
+
+/* ---------- Pantallas apiladas (src/compartido/ui/PantallasApiladas.tsx) ---------- */
+/* Todas posicionadas: así la sección siguiente siempre se pinta encima de la anterior */
+.pantalla { position: relative; }
+.pantallas-activas .pantalla-fija {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+/* La sección llena la pantalla y centra su contenido verticalmente */
+.pantallas-activas .pantalla-fija { perspective: 1800px; }
+.pantallas-activas .pantalla-fija > section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform-origin: 50% 0%;
+  /* La de atrás: se inclina hacia el fondo, se encoge y se apaga */
+  transform: rotateX(calc(var(--cubierta, 0) * 8deg)) scale(calc(1 - var(--cubierta, 0) * 0.09));
+  filter: brightness(calc(1 - var(--cubierta, 0) * 0.55)) saturate(calc(1 - var(--cubierta, 0) * 0.5));
+  will-change: transform;
+}
+/*
+ * Entradas intercaladas: cada pantalla entra de una forma distinta (data-transicion la pone
+ * PantallasApiladas). "abajo" sube con el borde en arco, como un telón; las demás se quedan quietas
+ * arriba (--subida compensa el scroll) y se revelan con una cortina: desde arriba, desde un lado o
+ * en círculo desde el centro. --entrada va de 0 (aún abajo) a 1 (ya llegó).
+ */
+.pantallas-activas .pantalla + .pantalla[data-transicion="abajo"] > section {
+  border-top-left-radius: calc((1 - var(--entrada, 1)) * 50vw) calc((1 - var(--entrada, 1)) * 9rem);
+  border-top-right-radius: calc((1 - var(--entrada, 1)) * 50vw) calc((1 - var(--entrada, 1)) * 9rem);
+  box-shadow: 0 -30px 60px -30px rgb(20 10 35 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pantallas-activas .pantalla-fija[data-transicion]:not([data-transicion="abajo"]) > section {
+    transform: translateY(calc(var(--subida, 0) * -1px)) rotateX(calc(var(--cubierta, 0) * 8deg)) scale(calc(1 - var(--cubierta, 0) * 0.09));
+  }
+  .pantallas-activas .pantalla-fija[data-transicion="arriba"] > section { clip-path: inset(0 0 calc((1 - var(--entrada, 1)) * 100%) 0); }
+  .pantallas-activas .pantalla-fija[data-transicion="izquierda"] > section { clip-path: inset(0 calc((1 - var(--entrada, 1)) * 100%) 0 0); }
+  .pantallas-activas .pantalla-fija[data-transicion="derecha"] > section { clip-path: inset(0 0 0 calc((1 - var(--entrada, 1)) * 100%)); }
+  .pantallas-activas .pantalla-fija[data-transicion="circulo"] > section { clip-path: circle(calc(var(--entrada, 1) * 75%) at 50% 55%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantallas-activas .pantalla-fija > section { transform: none; filter: none; }
+  .pantallas-activas .pantalla + .pantalla > section { border-radius: 0; }
+}
+
+/* ---------- Login (src/modulos/autenticacion/paginas/Login.tsx) ---------- */
+.login-entrada { animation: login-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.login-palabra { animation: login-subir 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+@keyframes login-subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.login-foto { animation: login-zoom 24s ease-in-out infinite alternate; transform-origin: 50% 35%; }
+@keyframes login-zoom { from { transform: scale(1.04); } to { transform: scale(1.14); } }
+.login-columna { animation: login-columna 30s linear infinite; }
+@keyframes login-columna { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.login-brillo { background: radial-gradient(32rem circle at var(--lx, 70%) var(--ly, 30%), rgba(195, 168, 240, 0.28), transparent 60%); mix-blend-mode: screen; transition: background 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .login-entrada, .login-palabra, .login-foto, .login-columna { animation: none; }
+}
+
+/* ---------- Estilos como escenario (Estilos.tsx) ---------- */
+/* Las ocultas esperan fuera de cuadro del lado por donde va a entrar la siguiente */
+.escenario { --oculta: inset(0 0 0 100%); }
+.escenario[data-dir="ant"] { --oculta: inset(0 100% 0 0); }
+.escenario-foto { clip-path: var(--oculta); transform: scale(1.12); filter: grayscale(0.35) contrast(1.05); z-index: 0; }
+.escenario-foto-previa { clip-path: inset(0 0 0 0); transform: scale(1); z-index: 1; }
+.escenario-foto-activa {
+  clip-path: inset(0 0 0 0); transform: scale(1); z-index: 2;
+  transition: clip-path 0.85s cubic-bezier(0.77, 0, 0.18, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.escenario-ficha { z-index: 4; animation: login-subir 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.escenario-numero { animation: login-subir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.escenario-progreso { transform: scaleX(0); animation: llenar-barra linear forwards; }
+@keyframes llenar-barra { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .escenario-foto-activa { transition: none; }
+  .escenario-ficha, .escenario-numero { animation: none; }
+}
+
+/* ---------- Tarjetas de pago (src/compartido/ui/TarjetaPago.tsx) ---------- */
+/* El degradado es el mismo en claro y oscuro: la tarjeta es un objeto, como una tarjeta física */
+.tarjeta-pago {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: #fff;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s ease;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 30px 60px -32px rgb(46 34 64 / 0.75);
+}
+.tarjeta-pago:hover { transition-duration: 0.15s, 0.6s; box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 40px 70px -30px rgb(46 34 64 / 0.85); }
+.tarjeta-pago-violeta { background: radial-gradient(130% 120% at 0% 0%, #7a64a2 0%, #5a4577 48%, #2e2240 100%); }
+.tarjeta-pago-noche { background: radial-gradient(130% 120% at 100% 0%, #4b3a66 0%, #2e2240 45%, #17111f 100%); }
+.tarjeta-pago-alerta { background: radial-gradient(130% 120% at 0% 0%, #b4566e 0%, #7a2f4a 50%, #3b1726 100%); }
+/* Líneas guilloché, como en los billetes */
+.tarjeta-pago-ondas {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18;
+  background: repeating-radial-gradient(circle at 115% 120%, transparent 0 14px, rgb(255 255 255 / 0.55) 15px 16px);
+  mask-image: linear-gradient(120deg, transparent 25%, #000 75%);
+}
+/* Brillo holográfico que sigue al cursor */
+.tarjeta-pago-brillo {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background:
+    radial-gradient(28rem circle at var(--sx, 50%) var(--sy, 0%), rgb(255 255 255 / 0.28), transparent 55%),
+    conic-gradient(from 200deg at var(--sx, 50%) var(--sy, 50%), rgb(255 190 230 / 0.16), rgb(170 210 255 / 0.16), rgb(200 255 220 / 0.12), rgb(255 190 230 / 0.16));
+  mix-blend-mode: soft-light;
+}
+.tarjeta-pago:hover .tarjeta-pago-brillo { opacity: 1; }
+.tarjeta-pago-chip { background: linear-gradient(135deg, #f3e3b0, #c9a85c 55%, #f1dc9d); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-pago { transform: none; transition: none; }
+  .tarjeta-pago-brillo { transition: none; }
+}
+
+/* Login: color de la escena (sin hex en el JSX) */
+.login-escena { background: #1b1326; }
+.login-tinte { background: #5a4577; mix-blend-mode: multiply; opacity: 0.7; }
+.login-sombra { background: linear-gradient(to top, rgb(27 19 38 / 0.9), rgb(27 19 38 / 0.2) 45%, rgb(27 19 38 / 0.55)); }
+/* Panel de vidrio del formulario: claro u oscuro según el tema de la landing */
+.login-vidrio {
+  background: rgb(250 247 253 / 0.84);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 40px 80px -40px rgb(20 10 35 / 0.8);
+}
+.dark .login-vidrio {
+  background: rgb(22 17 30 / 0.84);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 40px 80px -40px rgb(0 0 0 / 0.9);
+}
+/* Lema en contorno que corre detrás del panel del login */
+.login-lema { color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.22); animation: correr-lema 60s linear infinite; }
+@keyframes correr-lema { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .login-lema { animation: none; } }
+/* Sello circular que gira despacio */
+.login-sello { animation: girar 28s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .login-sello { animation: none; } }
+.escenario-fondo { background: #1b1326; }
+.escenario-degradado { background: linear-gradient(to top, #1b1326, rgb(27 19 38 / 0.35), transparent); }

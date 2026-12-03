@@ -153,7 +153,10 @@ interface ContextoLista {
 }
 
 const contextos = new Map<string, ContextoLista>()
-const contextoInicial: ContextoLista = { pagina: 1, tamano: 10, buscar: "", estado: "", filtros: {} }
+// Filas que caben en la pantalla sin hacer scroll (encabezado, filtros y paginador ocupan ~440px; cada fila ~64px)
+const filasQueCaben = (extra = 0) =>
+  typeof window === "undefined" ? 10 : Math.max(3, Math.min(25, Math.floor((window.innerHeight - 440 - extra) / 64)))
+const contextoInicial = (extra = 0): ContextoLista => ({ pagina: 1, tamano: filasQueCaben(extra), buscar: "", estado: "", filtros: {} })
 
 const ESTADO_ACTIVO = 1
 const ESTADO_INACTIVO = 2
@@ -164,7 +167,7 @@ const rutasIcono = {
   buscar: "M21 21l-5.2-5.2m0 0A7.5 7.5 0 105.2 5.2a7.5 7.5 0 0010.6 10.6z",
   mas: "M12 4.5v15m7.5-7.5h-15",
   editar: "M16.86 4.49l1.69-1.69a1.88 1.88 0 112.65 2.65L10.58 16.07a4.5 4.5 0 01-1.9 1.13L6 18l.8-2.69a4.5 4.5 0 011.13-1.9l8.93-8.92z",
-  apagar: "M5.64 6.36a9 9 0 1012.73 0M12 3v9",
+  inactivar: "M18.36 18.36A9 9 0 005.64 5.64m12.72 12.72A9 9 0 015.64 5.64m12.72 12.72L5.64 5.64",
   encender: "M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   eliminar: "M14.74 9l-.35 9m-4.78 0L9.26 9m9.97-3.21L18.16 19.67A2.25 2.25 0 0115.92 21.75H8.08a2.25 2.25 0 01-2.24-2.08L4.77 5.79m14.46 0a48 48 0 00-3.48-.4m-12 .56c.34-.06.68-.11 1.02-.17m0 0a48 48 0 013.48-.4m7.5 0v-.92c0-1.18-.91-2.16-2.09-2.2a51.96 51.96 0 00-3.32 0c-1.18.04-2.09 1.02-2.09 2.2v.92m7.5 0a48.67 48.67 0 00-7.5 0",
   cerrar: "M6 18L18 6M6 6l12 12",
@@ -279,6 +282,15 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
   const [guardando, setGuardando] = useState(false)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const tituloId = useId()
+  // Con muchos campos el formulario se ensancha a cuatro columnas para caber en una pantalla
+  const amplio = definicion.campos.length >= 7
+  // En cuatro columnas: textos largos ocupan la fila, listas y casillas tres columnas (al lado de su campo previo)
+  const anchoCampo = (campo: { ancho?: string; tipo?: string }) => {
+    if (!amplio) return campo.tipo === "area" || campo.tipo === "multiple" || campo.ancho !== "mitad" ? "sm:col-span-2" : ""
+    if (campo.tipo === "area") return "sm:col-span-2 lg:col-span-4"
+    if (campo.tipo === "multiple" || campo.tipo === "casilla") return "sm:col-span-2 lg:col-span-3"
+    return ""
+  }
   const dialogoRef = useRef<HTMLFormElement>(null)
   const guardandoRef = useRef(false)
   const cerrarRef = useRef(onCerrar)
@@ -400,9 +412,9 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
         aria-labelledby={tituloId}
         noValidate
         onSubmit={enviar}
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-3xl animar-entrada"
+        className={`flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-3xl animar-entrada ${amplio ? "max-w-6xl" : "max-w-2xl"}`}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>
             <p className="font-condensed text-xs font-semibold uppercase tracking-[0.2em] text-accent">{tr(definicion.titulo)}</p>
             <h2 id={tituloId} className="mt-1 font-display text-2xl uppercase leading-none text-text">{titulo}</h2>
@@ -412,18 +424,15 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        {/* El scroll interno solo aparece en pantallas muy bajas (móvil); en escritorio el formulario cabe completo */}
+        <div className="flex-1 overflow-y-auto px-6 py-5 [scrollbar-gutter:auto]">
           {errorGeneral && (
             <p role="alert" className="mb-4 flex gap-2 rounded-xl border border-red-400/30 bg-red-400/10 p-3 font-body text-sm text-red-600 dark:text-red-300">
               <Icono nombre="alerta" clase="h-5 w-5 shrink-0" />
               {errorGeneral}
             </p>
           )}
-          <p className="mb-4 font-body text-xs text-text-muted">
-            {tr("Los campos con")} <span className="text-red-500" aria-hidden="true">*</span>
-            <span className="sr-only">{tr("asterisco")}</span> {tr("son obligatorios.")}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={`grid gap-x-5 gap-y-3.5 sm:grid-cols-2 ${amplio ? "lg:grid-cols-4" : ""}`}>
             {definicion.campos.map((campo) => {
               const id = `${definicion.id}-${campo.clave}`
               const error = errores[campo.clave]
@@ -536,7 +545,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                 control = (
                   <textarea
                     {...comunes}
-                    rows={3}
+                    rows={amplio ? 2 : 3}
                     maxLength={campo.max}
                     placeholder={campo.placeholder}
                     value={comoTexto(valor)}
@@ -566,11 +575,11 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
               return (
                 <Fragment key={campo.clave}>
                   {nuevaSeccion && (
-                    <p className="mt-1 border-b border-border pb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent sm:col-span-2">
+                    <p className={`mt-1 border-b border-border pb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent sm:col-span-2 ${amplio ? "lg:col-span-4" : ""}`}>
                       {campo.seccion}
                     </p>
                   )}
-                <div className={campo.ancho === "mitad" ? "" : "sm:col-span-2"}>
+                <div className={anchoCampo(campo)}>
                   <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                     {tr(campo.etiqueta)}
                     {campo.requerido && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
@@ -585,7 +594,11 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
           </div>
         </div>
 
-        <footer className="flex flex-col-reverse gap-3 border-t border-border px-6 py-4 sm:flex-row sm:justify-end">
+        <footer className="flex flex-col-reverse gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+          <p className="font-body text-xs text-text-muted sm:mr-auto">
+            {tr("Los campos con")} <span className="text-red-500" aria-hidden="true">*</span>
+            <span className="sr-only">{tr("asterisco")}</span> {tr("son obligatorios.")}
+          </p>
           <button type="button" onClick={onCerrar} disabled={guardando} className={claseBotonSecundario}>{tr("Cancelar")}</button>
           <button type="submit" disabled={guardando} aria-busy={guardando} className={claseBotonPrincipal}>
             {guardando && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
@@ -764,6 +777,10 @@ interface PantallaRecursoProps<T> {
   definicionEdicion?: (fila: T) => DefinicionRecurso<any> | undefined // eslint-disable-line @typescript-eslint/no-explicit-any
   // Se llama con la respuesta del servidor al crear (avisos del backend)
   alCreado?: (respuesta: unknown) => void
+  // Muestra cada registro como tarjeta en lugar de la tabla (métodos de pago)
+  vistaTarjeta?: (fila: T, acciones: ReactNode) => ReactNode
+  // Alto en px que ocupa `antesDeLista`, para calcular cuántas filas caben sin scroll
+  alturaExtra?: number
 }
 
 type Accion<T> = { tipo: "estado" | "eliminar"; fila: T } | null
@@ -784,12 +801,14 @@ export default function PantallaRecurso<T extends FilaBase>({
   creacionesExtra,
   definicionEdicion,
   alCreado,
+  vistaTarjeta,
+  alturaExtra = 0,
 }: PantallaRecursoProps<T>) {
   // Lo que el rol puede hacer en el módulo; el backend vuelve a validar cada acción
   const permitido = (accion: string) => !privilegios || privilegios.includes(accion)
   const permiteCrear = permiteCrearProp && permitido("crear")
   const definicion = useMemo(() => conSedeFija(definicionBase, sedeFija), [definicionBase, sedeFija])
-  const [contexto, setContexto] = useState<ContextoLista>(() => contextos.get(definicion.id) ?? contextoInicial)
+  const [contexto, setContexto] = useState<ContextoLista>(() => contextos.get(definicion.id) ?? (vistaTarjeta ? { ...contextoInicial(), tamano: 8 } : contextoInicial(alturaExtra)))
   const [busqueda, setBusqueda] = useState(contexto.buscar)
   const [filas, setFilas] = useState<T[]>([])
   const [total, setTotal] = useState(0)
@@ -993,7 +1012,7 @@ export default function PantallaRecurso<T extends FilaBase>({
             aria-label={tr(activo ? "Inactivar {nombre}" : "Activar {nombre}", { nombre })}
             title={tr(activo ? "Inactivar" : "Activar")}
           >
-            <Icono nombre={activo ? "apagar" : "encender"} />
+            <Icono nombre={activo ? "inactivar" : "encender"} />
           </button>
         )}
         {definicion.eliminable && permitido("eliminar") && (
@@ -1172,6 +1191,14 @@ export default function PantallaRecurso<T extends FilaBase>({
           </div>
         ) : (
           <div className={`transition-opacity ${cargando ? "opacity-60" : ""}`}>
+            {vistaTarjeta ? (
+              <ul className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filas.map((fila) => (
+                  <li key={String(fila[definicion.idClave])}>{vistaTarjeta(fila, acciones(fila))}</li>
+                ))}
+              </ul>
+            ) : (
+            <>
             {/* Tabla en pantallas medianas y grandes */}
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left">
@@ -1232,6 +1259,8 @@ export default function PantallaRecurso<T extends FilaBase>({
                 </li>
               ))}
             </ul>
+            </>
+            )}
 
             <Paginacion
               total={total}
@@ -1240,7 +1269,7 @@ export default function PantallaRecurso<T extends FilaBase>({
               totalPaginas={totalPaginas}
               onPagina={(pagina) => setContexto((prev) => ({ ...prev, pagina }))}
               onTamano={(tamano) => actualizar({ tamano })}
-              opciones={[10, 20, 50, 100]}
+              opciones={vistaTarjeta ? [8, 16, 32] : [...new Set([filasQueCaben(alturaExtra), 10, 20, 50, 100])].sort((a, b) => a - b)}
             />
           </div>
         )}
