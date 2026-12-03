@@ -9,6 +9,7 @@ import Plans from "@/modulos/landing/componentes/Planes"
 import Locations from "@/modulos/landing/componentes/Sedes"
 import RentalForm from "@/modulos/landing/componentes/Alquiler"
 import PantallaHorarios from "@/modulos/landing/componentes/PantallaHorarios"
+import PantallasApiladas, { Pantalla } from "@/compartido/ui/PantallasApiladas"
 import Footer from "@/modulos/landing/componentes/Footer"
 import Preinscripcion from "@/modulos/landing/componentes/Preinscripcion"
 import ConfirmarPreinscripcion from "@/modulos/landing/paginas/ConfirmarPreinscripcion"
@@ -222,17 +223,19 @@ export default function App() {
         onLoginClick={() => setPage("login")}
       />
       <main id="contenido" className="landing-secciones">
-        {/* Scroll normal: cada sección con su propio alto y entradas suaves (Reveal) */}
-        <Hero />
-        <ValueProposition />
-        <Estilos />
-        <PantallaHorarios />
-        <Instructors />
-        <DanceWellness />
-        <Plans />
-        <Preinscripcion />
-        <Locations />
-        <RentalForm />
+        {/* Pantallas apiladas en escritorio: cada sección tapa a la anterior. Los formularios van libres. */}
+        <PantallasApiladas>
+          <Pantalla><Hero /></Pantalla>
+          <Pantalla><ValueProposition /></Pantalla>
+          <Pantalla><Estilos /></Pantalla>
+          <Pantalla><PantallaHorarios /></Pantalla>
+          <Pantalla><Instructors /></Pantalla>
+          <Pantalla><DanceWellness /></Pantalla>
+          <Pantalla><Plans /></Pantalla>
+          <Pantalla libre><Preinscripcion /></Pantalla>
+          <Pantalla><Locations /></Pantalla>
+          <Pantalla libre><RentalForm /></Pantalla>
+        </PantallasApiladas>
       </main>
       <Footer />
       <AvisoCookies />

@@ -44,7 +44,7 @@ export default function Instructors() {
   return (
     <section id="instructores" aria-labelledby="titulo-instructores" className="seccion relative bg-surface-alt overflow-hidden">
       <div className="max-w-[88rem] mx-auto px-6">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-[clamp(1.5rem,4dvh,2.5rem)] flex flex-wrap items-end justify-between gap-6">
           <div>
             <Reveal>
               <span className="etiqueta-seccion">(04) {t("El equipo")}</span>
@@ -73,7 +73,7 @@ export default function Instructors() {
             <article
               tabIndex={0}
               aria-labelledby={`instructor-${i}`}
-              className="group relative aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-purple-900 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-alt"
+              className="group relative aspect-[3/4] overflow-hidden lg:aspect-auto lg:h-[clamp(20rem,calc(100dvh-19rem),34rem)] rounded-[1.75rem] bg-purple-900 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-alt"
             >
               <img
                 src={inst.img}
