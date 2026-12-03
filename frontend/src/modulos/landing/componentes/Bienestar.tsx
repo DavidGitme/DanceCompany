@@ -22,7 +22,7 @@ export default function DanceWellness() {
                 src="https://images.unsplash.com/photo-1770739723922-a4fd700bdb3b?w=700&h=900&fit=crop&auto=format"
                 alt={t('Bailarina expresando emoción bajo luz de neón')}
                 loading="lazy"
-                className="block w-full aspect-[4/5] max-h-[40rem] object-cover object-[50%_30%] grayscale-[35%] transition-all duration-700 hover:grayscale-0"
+                className="block w-full aspect-[4/5] max-h-[40rem] lg:max-h-[calc(100dvh-10rem)] object-cover object-[50%_30%] grayscale-[35%] transition-all duration-700 hover:grayscale-0"
               />
               <div className="absolute inset-0 bg-purple-900/35 mix-blend-multiply pointer-events-none" />
               <span className="pointer-events-none absolute -left-3 -top-3 h-10 w-10 border-l border-t border-accent" />
@@ -38,14 +38,14 @@ export default function DanceWellness() {
               </span>
             </Reveal>
             {/* Jerarquía: frase corta pequeña, la idea central muy grande y el remate mediano */}
-            <Reveal variant="mask" as="h2" className="mt-5 mb-8 lg:mb-6 text-text">
+            <Reveal variant="mask" as="h2" className="mt-4 mb-8 lg:mb-[clamp(1rem,3dvh,1.5rem)] text-text">
               <MaskLine>
                 <span className="block font-condensed text-[clamp(1.25rem,2.2vw,1.9rem)] font-semibold uppercase tracking-[0.3em] text-text-soft">
                   {t('El cuerpo')}
                 </span>
               </MaskLine>
               <MaskLine delay={120}>
-                <span className="display block text-[clamp(3rem,6vw,5.75rem)] leading-[0.88] text-blush">{t('que baila')}</span>
+                <span className="display block text-[clamp(3rem,min(6vw,10dvh),5.75rem)] leading-[0.88] text-blush">{t('que baila')}</span>
               </MaskLine>
               <MaskLine delay={240}>
                 <span className="mt-3 flex items-center gap-4">
@@ -55,7 +55,7 @@ export default function DanceWellness() {
               </MaskLine>
             </Reveal>
             <Reveal delay={150}>
-              <p className="font-body text-text-soft text-lg leading-relaxed mb-8 lg:mb-6 max-w-xl">
+              <p className="font-body text-text-soft text-lg leading-relaxed mb-8 lg:mb-[clamp(1rem,3dvh,1.5rem)] max-w-xl">
                 {t('Bailar mejora el ánimo, la coordinación y los vínculos con otros. Más allá de la técnica, la danza urbana te transforma desde adentro.')}
               </p>
             </Reveal>

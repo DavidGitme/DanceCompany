@@ -118,7 +118,7 @@ export default function Locations() {
     <section id="sedes" aria-labelledby="titulo-sedes" className="seccion relative bg-page overflow-hidden">
       <div className="max-w-[88rem] mx-auto px-6">
         {/* Encabezado en una fila: título a la izquierda y el dato útil a la derecha, alineado con las tarjetas */}
-        <div className="mb-10 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="mb-[clamp(1.5rem,4dvh,2.5rem)] grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <div>
             <Reveal>
               <span className="etiqueta-seccion">(08) {t('Dónde entrenar')}</span>
@@ -140,7 +140,7 @@ export default function Locations() {
           {locations.map((loc, i) => (
             <Reveal key={loc.name} delay={i * 120}>
               <article aria-labelledby={`sede-${i}`} className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-border bg-surface shadow-[0_20px_50px_-35px_rgba(46,34,64,0.45)]">
-                <div className="relative aspect-[16/9] overflow-hidden bg-purple-900">
+                <div className="relative aspect-[16/9] overflow-hidden bg-purple-900 lg:aspect-auto lg:h-[clamp(11rem,26dvh,18rem)]">
                   <ImagenSede sede={loc} />
                   {loc.photo && <div className="absolute inset-0 bg-purple-900/40 mix-blend-multiply" aria-hidden="true" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" aria-hidden="true" />
@@ -160,7 +160,7 @@ export default function Locations() {
                   </h3>
                 </div>
 
-                <div className="flex flex-1 flex-col p-6 lg:p-8">
+                <div className="flex flex-1 flex-col p-6 lg:p-[clamp(1.25rem,3dvh,2rem)]">
                   <dl className="flex flex-col gap-3 mb-4 font-body text-sm text-text-soft">
                     <div className="flex gap-3">
                       <dt className="flex w-28 shrink-0 items-center gap-2 font-condensed uppercase tracking-wider text-accent">
