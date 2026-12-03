@@ -12,7 +12,8 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
  * - Las posiciones se miden una vez (al cargar y al cambiar el tamaño). En cada scroll solo se
  *   hace aritmética con window.scrollY: ninguna lectura de layout por cuadro.
  * - Solo se escriben variables en las dos pantallas que están en transición, y solo si cambian.
- * - Un gesto de rueda o touchpad = una pantalla, sin bloqueos de tiempo fijo (ver alRueda).
+ * - La rueda y el touchpad nunca se bloquean: scroll nativo y, al soltar, acomodo a la pantalla
+ *   más cercana en la dirección del movimiento (ver acomodar).
  *
  * Reglas para no cortar contenido:
  * - Solo en escritorio (≥ 1024 px de ancho y ≥ 680 px de alto). En móvil, scroll normal.
@@ -121,129 +122,91 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     }
 
     /*
-     * Un gesto = una pantalla. Un solo movimiento de la rueda o del touchpad lleva a la pantalla
-     * siguiente (o anterior) con un recorrido animado; no hay que girar la rueda varias veces.
-     * Qué evita que se sienta trabado:
-     * - No hay un bloqueo de tiempo fijo. Un "gesto" son los golpes de rueda seguidos; termina
-     *   cuando hay una pausa de 160 ms. La inercia del touchpad cuenta como el mismo gesto.
-     * - Un gesto nuevo durante el recorrido no se pierde: cambia el destino a la pantalla
-     *   siguiente y el recorrido sigue desde donde va, sin frenar.
-     * - Las pantallas más altas que la ventana (formularios) se recorren con scroll normal y al
-     *   llegar a su borde el siguiente gesto salta a la pantalla vecina.
-     * Teclado y barra de scroll quedan como siempre; al soltarlos a medio camino, un imán acomoda.
-     * Sin nada de esto con prefers-reduced-motion o fuera de escritorio.
+     * Scroll 100 % nativo + acomodo al soltar.
+     * La rueda y el touchpad nunca se bloquean (nada de preventDefault): la página se mueve
+     * exactamente como el usuario la empuja, hacia abajo o hacia arriba, tanto como quiera.
+     * Cuando el scroll se detiene (evento scrollend, o 120 ms sin moverse), si quedó a medio
+     * camino entre dos pantallas fijas, se acomoda sola hacia donde iba:
+     *   - bajando: con pasar un 6 % de la pantalla (un clic de rueda) ya va a la siguiente;
+     *   - subiendo: igual, hacia la anterior.
+     * Si el usuario vuelve a mover la rueda o el dedo durante el acomodo, se cancela al instante.
+     * Las pantallas libres (formularios más altos que la ventana) no se acomodan por dentro.
      */
     let animacion = 0
     let animando = false
-    let destinoActual: number | null = null
-    let ultimaRueda = 0
-    let gestoUsado = false
-    let ultimoGolpe = 0
-    let progreso = 1
-    const facil = (x: number) => 1 - Math.pow(1 - x, 4) // arranca rápido y se posa suave
+    let finAnimacion = 0
+    let ultimaY = window.scrollY
+    let direccion = 0 // 1 bajando, -1 subiendo
+    const facil = (x: number) => 1 - Math.pow(1 - x, 3)
     const irSuave = (destinoY: number) => {
       const desde = window.scrollY
       const distancia = destinoY - desde
       if (Math.abs(distancia) < 2) return
-      const duracion = Math.min(650, Math.max(420, Math.abs(distancia) * 0.5))
+      const duracion = Math.min(560, Math.max(280, Math.abs(distancia) * 0.6))
       const inicio = performance.now()
-      destinoActual = destinoY
       animando = true
       cancelAnimationFrame(animacion)
       const paso = (ahora: number) => {
+        if (!animando) return
         const x = Math.min(1, (ahora - inicio) / duracion)
-        progreso = x
         window.scrollTo({ top: desde + distancia * facil(x), behavior: "instant" as ScrollBehavior })
         if (x < 1) animacion = requestAnimationFrame(paso)
-        else { animando = false; destinoActual = null }
+        else { animando = false; finAnimacion = performance.now() }
       }
       animacion = requestAnimationFrame(paso)
     }
-    // Tramo donde está (o hacia donde va) la página
-    const tramoEn = (y: number) => tramos.findIndex((t) => y >= t.inicio - 2 && y < t.fin - 2)
-    const alRueda = (e: WheelEvent) => {
-      if (!raiz.classList.contains("pantallas-activas") || movimiento.matches || e.ctrlKey) return
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 1) return
-      // Menús abiertos, diálogos y listas con scroll propio se mueven solos
-      if ((e.target as Element | null)?.closest?.("[data-scroll-propio], [role='dialog'], [role='menu']")) return
-      const ahora = performance.now()
-      const golpe = Math.abs(e.deltaY)
-      const nuevoGesto = ahora - ultimaRueda > 160
-      ultimaRueda = ahora
-      if (nuevoGesto) gestoUsado = false
-      /*
-       * Rueda de mouse girando sin parar: cada "clic" de la rueda trae el mismo delta grande
-       * (100, 120…). Si el recorrido ya va por la mitad, ese clic encadena la pantalla siguiente,
-       * así no hay que soltar la rueda para seguir bajando o subiendo. La inercia del touchpad
-       * trae deltas que bajan poco a poco, y esos no encadenan.
-       */
-      const clicDeRueda = golpe >= 50 && Math.abs(golpe - ultimoGolpe) < 1
-      ultimoGolpe = golpe
-      if (gestoUsado && clicDeRueda && (!animando || progreso > 0.5)) gestoUsado = false
-
-      const y = destinoActual ?? window.scrollY
-      const i = tramoEn(y)
-      if (i === -1) return
-      const actual = tramos[i]
-      const abajo = e.deltaY > 0
-      let destinoY: number | null = null
-      /*
-       * Pantallas libres (formularios más altos que la ventana): si su borde está a menos de una
-       * pantalla, un gesto lleva hasta el borde; si falta más, se recorren con scroll normal.
-       * Así nunca hay que dar varios golpes para atravesar un tramo corto.
-       */
-      if (abajo) {
-        const restante = actual.fin - alto - y
-        if (!actual.fija && restante > 2) {
-          if (restante <= alto * 0.9) destinoY = actual.fin - alto
-          else if (!animando) return
-        } else if (i + 1 < tramos.length) destinoY = tramos[i + 1].inicio
-      } else {
-        const restante = y - actual.inicio
-        if (!actual.fija && restante > 2) {
-          if (restante <= alto * 0.9) destinoY = actual.inicio
-          else if (!animando) return
-        } else if (actual.fija && restante > 2) destinoY = actual.inicio
-        else if (i > 0) destinoY = tramos[i - 1].fija ? tramos[i - 1].inicio : Math.max(tramos[i - 1].inicio, tramos[i - 1].fin - alto)
-      }
-      if (destinoY === null) {
-        // Mientras corre un recorrido, la rueda no empuja la página por su cuenta (evita tirones)
-        if (animando) e.preventDefault()
-        return // último tramo: el pie de página baja con scroll normal
-      }
-      e.preventDefault()
-      // Cada gesto cuenta una sola vez (la inercia del touchpad no salta más pantallas)
-      if (gestoUsado) return
-      gestoUsado = true
-      irSuave(Math.round(destinoY))
+    // El usuario retoma el control: se suelta el acomodo de inmediato
+    const soltar = () => {
+      if (!animando) return
+      animando = false
+      cancelAnimationFrame(animacion)
     }
-    window.addEventListener("wheel", alRueda, { passive: false })
+    const tramoEn = (y: number) => tramos.findIndex((t) => y >= t.inicio - 2 && y < t.fin - 2)
 
-    /*
-     * Imán: con teclado o barra de scroll, si quedaste a medio camino entre dos pantallas fijas,
-     * se acomoda a la más cercana con el scroll suave nativo.
-     */
-    let espera = 0
-    let acomodando = false
     const acomodar = () => {
-      if (animando || acomodando || movimiento.matches || !raiz.classList.contains("pantallas-activas")) return
+      if (animando || performance.now() - finAnimacion < 120) return
+      if (movimiento.matches || !raiz.classList.contains("pantallas-activas")) return
       const y = window.scrollY
       const i = tramoEn(y)
       if (i === -1) return
       const actual = tramos[i]
       const siguiente = tramos[i + 1]
+      // Dentro de una pantalla fija que la siguiente está tapando a medias
       if (!actual.fija || !siguiente) return
-      const avance = (y - actual.inicio) / alto
-      if (avance < 0.02 || avance > 0.98) return
-      acomodando = true
-      irSuave(Math.round(avance < 0.5 ? actual.inicio : siguiente.inicio))
-      window.setTimeout(() => { acomodando = false }, 950)
+      const avance = (y - actual.inicio) / (siguiente.inicio - actual.inicio)
+      if (avance < 0.01 || avance > 0.99) return
+      const umbral = 0.06
+      const haciaSiguiente = direccion >= 0 ? avance > umbral : avance > 1 - umbral
+      irSuave(Math.round(haciaSiguiente ? siguiente.inicio : actual.inicio))
     }
+
+    let espera = 0
+    const conScrollend = "onscrollend" in window
     const alScroll = () => {
       pintar()
-      window.clearTimeout(espera)
-      espera = window.setTimeout(acomodar, 160)
+      const y = window.scrollY
+      if (!animando && Math.abs(y - ultimaY) > 0.5) direccion = y > ultimaY ? 1 : -1
+      ultimaY = y
+      // Sin scrollend (Safari viejo): se espera a que pase un momento sin moverse
+      if (!conScrollend) {
+        window.clearTimeout(espera)
+        espera = window.setTimeout(acomodar, 150)
+      }
     }
+    // Un respiro corto tras scrollend: algunos equipos lo disparan entre golpe y golpe de la rueda
+    // o del touchpad; si llega otro movimiento antes, no se acomoda todavía
+    const alTerminar = () => {
+      window.clearTimeout(espera)
+      espera = window.setTimeout(acomodar, 90)
+    }
+    const alRueda = () => {
+      soltar()
+      window.clearTimeout(espera)
+    }
+    window.addEventListener("wheel", alRueda, { passive: true })
+    window.addEventListener("touchstart", soltar, { passive: true })
+    window.addEventListener("keydown", soltar)
+    window.addEventListener("scrollend", alTerminar)
 
     /*
      * Saltos a secciones (#sedes, #planes...). Con position: sticky el navegador calcula mal a
@@ -301,6 +264,9 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
       observador.disconnect()
       window.removeEventListener("scroll", alScroll)
       window.removeEventListener("wheel", alRueda)
+      window.removeEventListener("touchstart", soltar)
+      window.removeEventListener("keydown", soltar)
+      window.removeEventListener("scrollend", alTerminar)
       cancelAnimationFrame(animacion)
       window.removeEventListener("resize", remedir)
       consulta.removeEventListener("change", remedir)
