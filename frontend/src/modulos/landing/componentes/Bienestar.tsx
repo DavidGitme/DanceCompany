@@ -11,7 +11,7 @@ const benefits = [
 export default function DanceWellness() {
   const { t } = useIdioma();
   return (
-    <section id="bienestar" className="relative py-20 lg:pt-[5.5rem] lg:pb-8 bg-page overflow-hidden">
+    <section id="bienestar" className="seccion relative bg-page overflow-hidden">
       <div className="relative max-w-[88rem] mx-auto px-6">
         {/* 5/7: la imagen acompaña al texto sin dejar un hueco entre columnas */}
         <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 xl:gap-20 items-center">
@@ -22,7 +22,7 @@ export default function DanceWellness() {
                 src="https://images.unsplash.com/photo-1770739723922-a4fd700bdb3b?w=700&h=900&fit=crop&auto=format"
                 alt={t('Bailarina expresando emoción bajo luz de neón')}
                 loading="lazy"
-                className="block w-full aspect-[4/5] max-h-[76svh] lg:max-h-[calc(100dvh-10rem)] object-cover object-[50%_30%] grayscale-[35%] transition-all duration-700 hover:grayscale-0"
+                className="block w-full aspect-[4/5] max-h-[40rem] object-cover object-[50%_30%] grayscale-[35%] transition-all duration-700 hover:grayscale-0"
               />
               <div className="absolute inset-0 bg-purple-900/35 mix-blend-multiply pointer-events-none" />
               <span className="pointer-events-none absolute -left-3 -top-3 h-10 w-10 border-l border-t border-accent" />
@@ -33,19 +33,19 @@ export default function DanceWellness() {
           {/* Contenido */}
           <div className="order-1 lg:order-2">
             <Reveal>
-              <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">
-                (04) {t('Danza y bienestar')}
+              <span className="etiqueta-seccion">
+                (05) {t('Danza y bienestar')}
               </span>
             </Reveal>
             {/* Jerarquía: frase corta pequeña, la idea central muy grande y el remate mediano */}
             <Reveal variant="mask" as="h2" className="mt-5 mb-8 lg:mb-6 text-text">
               <MaskLine>
-                <span className="block font-condensed text-[clamp(1.4rem,2.6vw,2.25rem)] font-semibold uppercase tracking-[0.3em] text-text-soft">
+                <span className="block font-condensed text-[clamp(1.25rem,2.2vw,1.9rem)] font-semibold uppercase tracking-[0.3em] text-text-soft">
                   {t('El cuerpo')}
                 </span>
               </MaskLine>
               <MaskLine delay={120}>
-                <span className="display block text-[clamp(3.6rem,min(8vw,9dvh),8rem)] leading-[0.88] text-blush">{t('que baila')}</span>
+                <span className="display block text-[clamp(3rem,6vw,5.75rem)] leading-[0.88] text-blush">{t('que baila')}</span>
               </MaskLine>
               <MaskLine delay={240}>
                 <span className="mt-3 flex items-center gap-4">

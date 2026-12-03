@@ -36,13 +36,13 @@ export default function Plans() {
   };
 
   return (
-    <section id="planes" aria-labelledby="titulo-planes" className="relative overflow-hidden bg-surface-alt py-20">
+    <section id="planes" aria-labelledby="titulo-planes" className="seccion relative overflow-hidden bg-surface-alt">
       <div className="relative mx-auto grid max-w-[88rem] gap-10 px-6 xl:grid-cols-[minmax(0,0.75fr)_minmax(0,2.25fr)] xl:items-center xl:gap-14">
         <div>
           <Reveal>
-            <span className="font-condensed text-sm font-semibold uppercase tracking-[0.25em] text-accent">(05) {t('Planes')}</span>
+            <span className="etiqueta-seccion">(06) {t('Planes')}</span>
           </Reveal>
-          <Reveal variant="mask" as="h2" className="display mt-3 text-[clamp(2.75rem,min(7vw,11dvh),6rem)] text-text">
+          <Reveal variant="mask" as="h2" className="titulo-seccion text-text mt-3">
             <span id="titulo-planes">
               <MaskLine>{t('Elige tu')}</MaskLine>
               <MaskLine delay={150}><span className="text-blush">{t('plan')}</span></MaskLine>

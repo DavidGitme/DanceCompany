@@ -140,7 +140,7 @@ export default function Sidebar({
                   aria-current={activo ? 'page' : undefined}
                   title={compacto ? tr(nodo.etiqueta) : undefined}
                   className={[
-                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                    'item-menu flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
                     activo ? 'bg-accent text-on-accent' : 'text-text-soft hover:bg-accent/10 hover:text-text',
                     compacto ? 'lg:justify-center' : '',
                   ].join(' ')}
@@ -169,7 +169,7 @@ export default function Sidebar({
                   aria-controls={compacto ? undefined : idLista}
                   title={compacto ? tr(nodo.etiqueta) : undefined}
                   className={[
-                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                    'item-menu flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
                     activo ? 'text-accent' : 'text-text-soft hover:bg-accent/10 hover:text-text',
                     compacto ? 'lg:justify-center' : '',
                     compacto && activo ? 'bg-accent/15' : '',
@@ -196,7 +196,7 @@ export default function Sidebar({
                             onClick={() => elegir(hijo.id)}
                             aria-current={actual ? 'page' : undefined}
                             className={[
-                              'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-condensed text-sm font-semibold uppercase tracking-wider transition-colors',
+                              'item-menu flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-condensed text-sm font-semibold uppercase tracking-wider transition-colors',
                               actual ? 'bg-accent text-on-accent' : 'text-text-muted hover:bg-accent/10 hover:text-text',
                             ].join(' ')}
                           >
@@ -227,7 +227,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onExit}
-            className={['flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500', compacto ? 'lg:justify-center' : ''].join(' ')}
+            className={['item-menu flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500', compacto ? 'lg:justify-center' : ''].join(' ')}
             aria-label={tr("Cerrar sesión")}
           >
             {salir}

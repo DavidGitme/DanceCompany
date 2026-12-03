@@ -4,7 +4,8 @@
     { "source": "/restablecer", "destination": "/index.html" },
     { "source": "/confirmar-preinscripcion", "destination": "/index.html" },
     { "source": "/aviso-legal", "destination": "/index.html" },
-    { "source": "/politica-de-privacidad", "destination": "/index.html" }
+    { "source": "/politica-de-privacidad", "destination": "/index.html" },
+    { "source": "/licencias", "destination": "/index.html" }
   ],
   "headers": [
     {

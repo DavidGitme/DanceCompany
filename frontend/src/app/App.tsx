@@ -9,7 +9,6 @@ import Plans from "@/modulos/landing/componentes/Planes"
 import Locations from "@/modulos/landing/componentes/Sedes"
 import RentalForm from "@/modulos/landing/componentes/Alquiler"
 import PantallaHorarios from "@/modulos/landing/componentes/PantallaHorarios"
-import PantallasApiladas, { Pantalla } from "@/compartido/ui/PantallasApiladas"
 import Footer from "@/modulos/landing/componentes/Footer"
 import Preinscripcion from "@/modulos/landing/componentes/Preinscripcion"
 import ConfirmarPreinscripcion from "@/modulos/landing/paginas/ConfirmarPreinscripcion"
@@ -27,7 +26,7 @@ import BotonVolverArriba from "@/compartido/ui/BotonVolverArriba"
 import { useIdioma } from "@/nucleo/i18n/useIdioma"
 import { useTema } from "@/nucleo/tema/TemaContext"
 import BotonWhatsApp from "@/compartido/ui/BotonWhatsApp"
-import { PaginaLegal, PaginaNoEncontrada } from "@/modulos/landing/paginas/PaginaPublica"
+import { PaginaLegal, PaginaLicencias, PaginaNoEncontrada } from "@/modulos/landing/paginas/PaginaPublica"
 import { AVISO_LEGAL, POLITICA_DATOS } from "@/modulos/autenticacion/legal/textosPublicos"
 
 // Paneles internos en archivos aparte: quien visita la landing no descarga el panel de administración
@@ -39,7 +38,7 @@ const PortalEstudiante = lazy(() => import("@/modulos/portal_estudiante").then((
 const cargandoPanel = <div className="esqueleto min-h-screen" aria-busy="true" />
 
 // Rutas que existen además de "/". Cualquier otra muestra "página no encontrada".
-const RUTAS_PUBLICAS = ["/", "/index.html", "/restablecer", "/confirmar-preinscripcion", "/aviso-legal", "/politica-de-privacidad"]
+const RUTAS_PUBLICAS = ["/", "/index.html", "/restablecer", "/confirmar-preinscripcion", "/aviso-legal", "/politica-de-privacidad", "/licencias"]
 const rutaActual = () => window.location.pathname.replace(/\/+$/, "") || "/"
 
 // Enlace del correo: /restablecer?token=...
@@ -130,13 +129,15 @@ export default function App() {
   }
 
   const ruta = rutaActual()
-  if (ruta === "/aviso-legal" || ruta === "/politica-de-privacidad" || !RUTAS_PUBLICAS.includes(ruta)) {
+  if (ruta === "/aviso-legal" || ruta === "/politica-de-privacidad" || ruta === "/licencias" || !RUTAS_PUBLICAS.includes(ruta)) {
     return (
       <div className={rootClass}>
         {ruta === "/aviso-legal" ? (
           <PaginaLegal titulo={t("Aviso legal")} secciones={AVISO_LEGAL} />
         ) : ruta === "/politica-de-privacidad" ? (
           <PaginaLegal titulo={t("Política de tratamiento de datos personales")} secciones={POLITICA_DATOS} />
+        ) : ruta === "/licencias" ? (
+          <PaginaLicencias />
         ) : (
           <PaginaNoEncontrada />
         )}
@@ -221,19 +222,17 @@ export default function App() {
         onLoginClick={() => setPage("login")}
       />
       <main id="contenido" className="landing-secciones">
-        {/* Pantallas apiladas en escritorio: cada sección tapa a la anterior. Los formularios van libres. */}
-        <PantallasApiladas>
-          <Pantalla><Hero /></Pantalla>
-          <Pantalla><ValueProposition /></Pantalla>
-          <Pantalla><Estilos /></Pantalla>
-          <Pantalla><PantallaHorarios /></Pantalla>
-          <Pantalla><Instructors /></Pantalla>
-          <Pantalla><DanceWellness /></Pantalla>
-          <Pantalla><Plans /></Pantalla>
-          <Pantalla libre><Preinscripcion /></Pantalla>
-          <Pantalla><Locations /></Pantalla>
-          <Pantalla libre><RentalForm /></Pantalla>
-        </PantallasApiladas>
+        {/* Scroll normal: cada sección con su propio alto y entradas suaves (Reveal) */}
+        <Hero />
+        <ValueProposition />
+        <Estilos />
+        <PantallaHorarios />
+        <Instructors />
+        <DanceWellness />
+        <Plans />
+        <Preinscripcion />
+        <Locations />
+        <RentalForm />
       </main>
       <Footer />
       <AvisoCookies />
