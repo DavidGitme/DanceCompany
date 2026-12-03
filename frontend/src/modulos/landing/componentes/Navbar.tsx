@@ -88,8 +88,12 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
     observador.observe(centro);
     observador.observe(medidor);
     document.fonts?.ready.then(medir).catch(() => {});
+    document.fonts?.addEventListener?.('loadingdone', medir);
     medir();
-    return () => observador.disconnect();
+    return () => {
+      observador.disconnect();
+      document.fonts?.removeEventListener?.('loadingdone', medir);
+    };
   }, []);
 
   useEffect(() => {
@@ -131,7 +135,7 @@ export default function Navbar({ isDark, onToggleTheme, onLoginClick }: NavbarPr
         className={[
           'fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
           mostrar ? 'translate-y-0' : '-translate-y-full',
-          !arriba && !menuOpen ? 'bg-page/80 backdrop-blur-xl border-b border-border' : 'bg-transparent border-b border-transparent',
+          !arriba && !menuOpen ? 'bg-page/95 border-b border-border' : 'bg-transparent border-b border-transparent',
         ].join(' ')}
       >
         <div className="max-w-[88rem] mx-auto px-6 h-[4.5rem] grid grid-cols-[auto_1fr_auto] items-center gap-6">

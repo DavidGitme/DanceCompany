@@ -1,5 +1,12 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
-import { en } from "./en"
+
+// El diccionario en inglés (≈27 kB) se descarga solo si alguien elige inglés
+let en: Record<string, string> = {}
+let promesaIngles: Promise<void> | null = null
+function cargarIngles() {
+  promesaIngles ??= import("./en").then((m) => { en = m.en })
+  return promesaIngles
+}
 
 export type Idioma = "es" | "en"
 
@@ -44,7 +51,13 @@ export function tr(texto: string, variables?: Variables): string {
 
 export function IdiomaProvider({ children }: { children: ReactNode }) {
   const [idioma, setIdioma] = useState<Idioma>(idiomaInicial)
+  const [diccionarioListo, setDiccionarioListo] = useState(0)
   idiomaActual = idioma
+
+  // Al pasar a inglés se trae el diccionario y se vuelve a pintar (mientras tanto, en español)
+  useEffect(() => {
+    if (idioma === "en") cargarIngles().then(() => setDiccionarioListo((n) => n + 1))
+  }, [idioma])
 
   useEffect(() => {
     document.documentElement.lang = idioma
@@ -61,7 +74,8 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (texto: string, variables?: Variables) => reemplazar(idioma === "en" ? (en[texto] ?? texto) : texto, variables),
-    [idioma],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [idioma, diccionarioListo],
   )
 
   const valor = useMemo(() => ({ idioma, cambiarIdioma, t }), [idioma, cambiarIdioma, t])
