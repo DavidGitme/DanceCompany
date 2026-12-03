@@ -153,6 +153,27 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             {"aulas": aulas, "activo": ESTADO_ACTIVO, "dia": dia},
         ))
 
+    def clases_publicas_del_dia(self, dia: str):
+        """Clases de grupos activos ese día de la semana en sedes activas: estilo, nivel, edades,
+        sede, aula y cupos. Sin nombres de grupos, instructores ni estudiantes."""
+        return _filas(self.sesion.execute(
+            text(
+                'SELECT s.idSede AS "idSede", s.nombre AS sede, g.idAula AS "idAula", '
+                "est.nombre AS estilo, n.nombre AS nivel, n.edad_minima, n.edad_maxima, "
+                "h.hora_inicio, h.hora_fin, g.capacidad, "
+                "(SELECT COUNT(*) FROM matricula m JOIN estudiante e ON e.idEstudiante = m.idEstudiante "
+                "  WHERE m.idGrupo = g.idGrupo AND m.idEstado = :activo AND e.idEstado = :activo) AS inscritos "
+                "FROM horario h "
+                "JOIN grupo g ON g.idGrupo = h.idGrupo "
+                "JOIN sede s ON s.idSede = g.idSede "
+                "JOIN estilo est ON est.idEstilo = g.idEstilo "
+                "JOIN nivel n ON n.idNivel = g.idNivel "
+                "WHERE g.idEstado = :activo AND s.idEstado = :activo AND h.dia_semana = :dia "
+                "ORDER BY h.hora_inicio, s.idSede"
+            ),
+            {"activo": ESTADO_ACTIVO, "dia": dia},
+        ))
+
     def reservas_del_dia(self, aulas: list[int], fecha, excluir=None):
         """Solicitudes aprobadas o en revisión de esas aulas en esa fecha."""
         if not aulas:

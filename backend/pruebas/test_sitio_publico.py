@@ -52,6 +52,16 @@ class Repo:
     def clases_del_dia(self, aulas, dia):
         return [{"idAula": 1, "hora_inicio": time(18), "hora_fin": time(19)}] if dia == "Miercoles" else []
 
+    def clases_publicas_del_dia(self, dia):
+        if dia != "Miercoles":
+            return []
+        return [
+            {"idSede": 1, "sede": "Bello", "idAula": 2, "estilo": "Breaking", "nivel": "Básico", "edad_minima": 8,
+             "edad_maxima": 12, "hora_inicio": time(18), "hora_fin": time(19), "capacidad": 15, "inscritos": 15},
+            {"idSede": 1, "sede": "Bello", "idAula": 1, "estilo": "Hip Hop", "nivel": "Inicial", "edad_minima": None,
+             "edad_maxima": None, "hora_inicio": time(17), "hora_fin": time(18), "capacidad": 20, "inscritos": 12},
+        ]
+
     def reservas_del_dia(self, aulas, fecha, excluir=None):
         estado = {38: "Pendiente", 39: "Aprobada", 40: "Rechazada"}
         return [
@@ -150,6 +160,14 @@ def test_disponibilidad_marca_clases_y_reservas_sin_datos_personales():
     franjas = dia["aulas"][0]["ocupado"]
     assert [f["motivo"] for f in franjas] == ["En revisión", "Clase"]
     assert all(set(f) == {"horaInicio", "horaFin", "motivo"} for f in franjas)
+
+
+def test_clases_del_dia_muestran_lo_util_sin_datos_de_personas():
+    clases = ConsultarDisponibilidad(Repo()).clases_de(MIERCOLES)
+    assert [c["estilo"] for c in clases] == ["Hip Hop", "Breaking"]  # ordenadas por hora
+    assert clases[0]["cuposLibres"] == 8 and clases[1]["cuposLibres"] == 0
+    assert clases[1]["aula"] == "Aula 2" and clases[1]["edadMin"] == 8
+    assert all("grupo" not in c and "instructor" not in c for c in clases)
 
 
 @pytest.mark.parametrize(
