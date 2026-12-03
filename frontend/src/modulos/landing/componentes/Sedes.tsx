@@ -115,13 +115,13 @@ export default function Locations() {
     sitioPublico.sedes().then(setSedesApi).catch(() => setSedesApi([]));
   }, []);
   return (
-    <section id="sedes" aria-labelledby="titulo-sedes" className="relative py-28 bg-page overflow-hidden">
+    <section id="sedes" aria-labelledby="titulo-sedes" className="relative py-20 lg:pt-[5.5rem] lg:pb-8 bg-page overflow-hidden">
       <div className="max-w-[88rem] mx-auto px-6">
-        <div className="mb-16">
+        <div className="mb-10 lg:mb-8">
           <Reveal>
             <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">(07) {t('Dónde entrenar')}</span>
           </Reveal>
-          <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
+          <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text mt-4">
             <span id="titulo-sedes">
               <MaskLine>{t('Nuestras')}</MaskLine>
               <MaskLine delay={150}><MaskText>{t('sedes')}</MaskText></MaskLine>
@@ -133,7 +133,7 @@ export default function Locations() {
           {locations.map((loc, i) => (
             <Reveal key={loc.name} delay={i * 120}>
               <article aria-labelledby={`sede-${i}`} className="group relative flex h-full flex-col overflow-hidden border border-border bg-surface">
-                <div className="relative aspect-[4/3] overflow-hidden bg-purple-900">
+                <div className="relative aspect-[4/3] lg:aspect-auto lg:h-[26dvh] overflow-hidden bg-purple-900">
                   <ImagenSede sede={loc} />
                   {loc.photo && <div className="absolute inset-0 bg-purple-900/40 mix-blend-multiply" aria-hidden="true" />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" aria-hidden="true" />

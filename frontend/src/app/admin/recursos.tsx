@@ -1331,9 +1331,9 @@ export const mensualidades: DefinicionRecurso<Cobro> = {
       opcionesDe<{ idMatricula: number; estudiante: string; grupo: string }>("/matriculas/disponibles", "idMatricula", (m) => `${m.estudiante} · ${m.grupo}`),
   },
   columnas: [
-    { clave: "numero", etiqueta: "Cuenta de cobro", render: (c) => <span className="font-condensed text-base tracking-wider">{c.numero}</span> },
+    { clave: "numero", etiqueta: "Cuenta de cobro", render: (c) => <span className="whitespace-nowrap font-condensed text-base tracking-wider">{c.numero}</span> },
     { clave: "estudiante", etiqueta: "Estudiante", render: (c) => <span>{c.estudiante}<span className="block font-body text-xs text-text-muted">{c.grupo}</span></span> },
-    { clave: "fecha_limite", etiqueta: "Vence", render: (c) => fecha(c.fecha_limite) },
+    { clave: "fecha_limite", etiqueta: "Vence", render: (c) => <span className="whitespace-nowrap">{fecha(c.fecha_limite)}</span> },
     { clave: "valor_pagar", etiqueta: "Valor", alinear: "derecha", render: (c) => formatoPesos(c.valor_pagar) },
     { clave: "saldo", etiqueta: "Saldo", alinear: "derecha", render: (c) => formatoPesos(c.saldo) },
     { clave: "estado", etiqueta: "Estado", render: (c) => <span className="flex flex-col items-start gap-1"><StatusBadge status={c.estado} /><span className="font-body text-[11px] text-text-muted">{c.fechaEstado ? fechaHora(c.fechaEstado) : ""}</span></span> },

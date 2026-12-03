@@ -85,7 +85,7 @@ export default function HeroOscuro() {
         <span className="pointer-events-none absolute right-6 top-28 hidden dark:block h-10 w-10 border-r border-t border-[#dcc8db]/60" />
         <span className="pointer-events-none absolute right-6 bottom-28 hidden dark:md:block h-10 w-10 border-r border-b border-[#dcc8db]/60" />
 
-        <div ref={textRef} className="relative z-10 flex flex-1 flex-col justify-between max-w-[88rem] w-full mx-auto px-6 pt-32 pb-10 transition-transform duration-100 ease-out will-change-transform">
+        <div ref={textRef} className="relative z-10 flex flex-1 flex-col justify-between max-w-[88rem] w-full mx-auto px-6 pt-32 lg:pt-[5.5rem] pb-10 lg:pb-6 transition-transform duration-100 ease-out will-change-transform">
           {/* Fila superior */}
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-10">
             <Reveal delay={200}>
@@ -94,9 +94,9 @@ export default function HeroOscuro() {
               </p>
             </Reveal>
 
-            <ul className="hidden dark:block font-condensed text-lg md:text-xl uppercase tracking-wide md:text-right">
+            <ul className="hidden dark:block font-condensed text-lg md:text-xl lg:text-[clamp(1rem,2.2dvh,1.25rem)] uppercase tracking-wide md:text-right">
               {estilos.map((e, i) => (
-                <Reveal as="li" key={e} delay={300 + i * 70} className="flex md:justify-end gap-3 py-0.5">
+                <Reveal as="li" key={e} delay={300 + i * 70} className="flex md:justify-end gap-3 py-0.5 lg:py-0">
                   <span className="text-xs text-purple-50/60 pt-1.5">{String(i + 1).padStart(2, '0')}</span>
                   <span>({e})</span>
                 </Reveal>
@@ -112,8 +112,8 @@ export default function HeroOscuro() {
           </div>
 
           {/* Titular */}
-          <div className="mt-16 md:max-w-[56%] dark:md:max-w-none">
-            <Reveal variant="mask" as="h1" className="display text-[clamp(3.6rem,13vw,13.5rem)] md:text-[clamp(3.6rem,9vw,8.5rem)] dark:md:text-[clamp(3.6rem,14.5vw,13.5rem)]">
+          <div className="mt-16 lg:mt-6 md:max-w-[56%] dark:md:max-w-none">
+            <Reveal variant="mask" as="h1" className="display text-[clamp(3.6rem,13vw,13.5rem)] md:text-[clamp(3.6rem,9vw,8.5rem)] dark:md:text-[clamp(3.6rem,min(14.5vw,21dvh),13.5rem)]">
               <MaskLine delay={100}>{t('Bailamos sin')}</MaskLine>
               <MaskLine delay={260}>
                 <span className="text-purple-700 dark:text-[#dcc8db]">{t('límites')}</span>
@@ -123,7 +123,7 @@ export default function HeroOscuro() {
               </MaskLine>
             </Reveal>
 
-            <div className="mt-10 grid gap-8 dark:lg:grid-cols-[1fr_auto] dark:lg:items-end">
+            <div className="mt-10 lg:mt-6 grid gap-8 dark:lg:grid-cols-[1fr_auto] dark:lg:items-end">
               <Reveal delay={500} className="max-w-xl">
                 <p className="font-body text-base md:text-lg leading-relaxed text-[#3d3050] dark:text-purple-50/85">
                   {t('La única academia especializada 100% en Hip Hop urbano. Entrena con los mejores, expresa quién eres y transforma tu vida a través del movimiento.')}

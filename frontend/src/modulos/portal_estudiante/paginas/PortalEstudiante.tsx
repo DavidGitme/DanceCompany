@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react"
 import ThemeToggle from "@/compartido/ui/ThemeToggle"
 import Button from "@/compartido/ui/Button"
 import StatusBadge from "@/compartido/ui/StatusBadge"
+import TarjetaPago, { ChipTarjeta, OndaSinContacto } from "@/compartido/ui/TarjetaPago"
 import logoFna from "@/recursos/logo-fna.webp"
 import type { ErrorApi } from "@/nucleo/http/clienteHttp"
 import IconoEstudiante, { type NombreIconoEstudiante } from "../componentes/IconoEstudiante"
@@ -389,6 +390,9 @@ function MisPagos({ datos }: { datos: DatosPortal }) {
   const totalVencido = vencidas.reduce((suma, m) => suma + m.saldo, 0)
   // Historial claro: del pago más reciente al más antiguo
   const pagos = [...f.pagos].sort((a, b) => b.fecha.localeCompare(a.fecha))
+  // Lo pagado frente a todo lo cobrado (matrícula y mensualidades)
+  const cobrado = f.totalPagado + f.saldoPendiente
+  const avancePago = cobrado > 0 ? Math.round((f.totalPagado / cobrado) * 100) : 100
   return (
     <div className="space-y-8">
       <CabeceraPagina
@@ -421,10 +425,59 @@ function MisPagos({ datos }: { datos: DatosPortal }) {
           </div>
         </section>
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <TarjetaMetrica etiqueta="Saldo pendiente" valor={pesos(f.saldoPendiente)} ayuda={f.saldoPendiente > 0 ? "Por pagar" : "Estás al día"} icono="pagos" alerta={f.saldoPendiente > 0} />
-        <TarjetaMetrica etiqueta="Total pagado" valor={pesos(f.totalPagado)} ayuda={`${f.pagos.length} pago(s) registrados`} icono="check" />
-        <TarjetaMetrica etiqueta="Próximo vencimiento" valor={f.proximoVencimiento ? fecha(f.proximoVencimiento) : "—"} ayuda="Fecha límite más cercana" icono="calendario" />
+      {/* Tarjeta de cuenta: saldo, avance de lo pagado y próximo vencimiento */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <TarjetaPago tono={vencidas.length > 0 ? "alerta" : "violeta"} className="p-6 sm:p-7">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="font-condensed text-xs font-semibold uppercase tracking-[0.25em] text-white/80">F&amp;A Dance Company</p>
+              <p className="mt-0.5 font-body text-xs text-white/70">{datos.perfil.sede ? `Sede ${datos.perfil.sede}` : "Cuenta del estudiante"}</p>
+            </div>
+            <OndaSinContacto />
+          </div>
+          <div className="mt-6 flex items-center gap-4">
+            <ChipTarjeta />
+            <span className="font-condensed text-xs uppercase tracking-[0.25em] text-white/80">{f.saldoPendiente > 0 ? "Saldo pendiente" : "Estás al día"}</span>
+          </div>
+          <p className="mt-2 font-display text-[clamp(2.5rem,6vw,3.75rem)] leading-none tabular-nums">{pesos(f.saldoPendiente)}</p>
+          <div className="mt-6">
+            <div className="h-1.5 overflow-hidden rounded-full bg-white/20" role="img" aria-label={`${avancePago}% de tus cobros pagado`}>
+              <div className="h-full origin-left rounded-full bg-white transition-transform duration-700" style={{ transform: `scaleX(${avancePago / 100})` }} />
+            </div>
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-condensed text-[11px] uppercase tracking-[0.25em] text-white/70">Titular</p>
+                <p className="truncate font-display text-xl uppercase leading-tight">{datos.perfil.nombre}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-condensed text-[11px] uppercase tracking-[0.25em] text-white/70">Vence</p>
+                <p className="font-display text-xl tabular-nums leading-tight">{f.proximoVencimiento ? fecha(f.proximoVencimiento) : "—"}</p>
+              </div>
+            </div>
+          </div>
+        </TarjetaPago>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <TarjetaMetrica etiqueta="Total pagado" valor={pesos(f.totalPagado)} ayuda={`${avancePago}% de lo cobrado · ${f.pagos.length} pago(s)`} icono="check" />
+          <section className={`${superficie} p-5`} aria-labelledby="titulo-recibos">
+            <h2 id="titulo-recibos" className="font-condensed text-xs uppercase tracking-wider text-text-muted">Últimos recibos</h2>
+            {pagos.length === 0 ? (
+              <p className="mt-3 text-sm text-text-muted">Aún no hay pagos registrados.</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-dashed divide-border">
+                {pagos.slice(0, 3).map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-text">{p.concepto}</span>
+                      <span className="block text-xs text-text-muted">{fecha(p.fecha)} · {p.metodo}</span>
+                    </span>
+                    <span className="font-display text-lg tabular-nums text-text">{pesos(p.monto)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
 
       <Tabla
