@@ -2,12 +2,11 @@ import { tr } from "@/nucleo/i18n/IdiomaContext"
 import { useState } from "react"
 import logoFna from "@/recursos/logo-fna.webp"
 import Button from "@/compartido/ui/Button"
+import PosterLogin from "../componentes/PosterLogin"
 import { useAuth } from "@/nucleo/auth/useAuth"
 import type { UsuarioSesion } from "../dtos/autenticacionDto"
 import { autenticacionServicio } from "../servicios/autenticacionServicio"
 
-// Retrato de Unsplash (provisional hasta tener fotos propias de la academia)
-const FOTO_LOGIN = "https://images.unsplash.com/photo-1511929958725-bd96f4db195f?w=2000&h=1300&fit=crop&auto=format&q=75"
 
 interface LoginProps {
   onBack: () => void
@@ -74,22 +73,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
   )
 
   return (
-    <div className="grid min-h-dvh bg-page text-text lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      {/* Columna de imagen (escritorio): foto quieta en duotono violeta, con la marca y el lema. Sin movimiento. */}
-      <aside className="login-escena relative hidden overflow-hidden lg:block" aria-hidden="true">
-        <img src={FOTO_LOGIN} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] grayscale contrast-125" />
-        <div className="login-tinte absolute inset-0" />
-        <div className="login-sombra absolute inset-0" />
-        <div className="grain absolute inset-0" />
-
-        <div className="relative flex h-full flex-col justify-end p-12 text-white xl:p-16">
-          <p className="font-display text-[clamp(3.5rem,6vw,6rem)] uppercase leading-[0.9]">
-            {tr("La pista")}
-            <br />
-            <span className="login-contorno">{tr("te espera")}</span>
-          </p>
-        </div>
-      </aside>
+    <div className="grid min-h-dvh bg-page text-text lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
 
       {/* Columna del formulario */}
       <main className="relative flex min-h-dvh flex-col px-6 py-8 sm:px-12 lg:px-16">
@@ -258,6 +242,11 @@ export default function Login({ onBack, onLogin }: LoginProps) {
         </div>
 
       </main>
+
+      {/* Póster animado (escritorio): la bailarina de la marca con vinilo, ecualizador y notas */}
+      <aside className="relative hidden p-5 lg:flex xl:p-6" aria-hidden="true">
+        <PosterLogin />
+      </aside>
     </div>
   )
 }

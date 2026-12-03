@@ -90,7 +90,8 @@ const distancia = (i: number, activo: number) => {
  *   hacia el fondo en 3D, más pequeñas y en gris; se puede hacer clic en ellas para traerlas.
  * - Detrás, el nombre del estilo en contorno gigante cruza el escenario.
  * - Abajo, una pista con los siete nombres: la barra del activo se llena y pasa al siguiente.
- * - Se arrastra con el mouse o el dedo, y se maneja con las flechas del teclado.
+ * - Se pasa de carta deslizando dos dedos en el touchpad, arrastrando con el mouse o el dedo,
+ *   dejando el puntero sobre una carta vecina (sin clic) o con las flechas del teclado.
  * Rendimiento: solo transform, opacity y filter al cambiar de estilo (nunca por scroll).
  * Se pausa con el mouse encima, con el foco dentro o fuera de la vista; sin avance automático
  * con prefers-reduced-motion.
@@ -99,6 +100,9 @@ export default function Estilos() {
   const { t } = useIdioma();
   const seccion = useRef<HTMLElement>(null);
   const arrastre = useRef<{ x: number; id: number } | null>(null);
+  const escenario = useRef<HTMLDivElement>(null);
+  const intencion = useRef(0);
+  const ultimoCambio = useRef(0);
   const [activo, setActivo] = useState(0);
   const [encima, setEncima] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -122,10 +126,56 @@ export default function Estilos() {
     return () => obs.disconnect();
   }, []);
 
-  const ir = (i: number) => setActivo(((i % TOTAL) + TOTAL) % TOTAL);
+  const ir = (i: number) => {
+    ultimoCambio.current = performance.now();
+    setActivo(((i % TOTAL) + TOTAL) % TOTAL);
+  };
   const siguiente = () => ir(activo + 1);
   const anterior = () => ir(activo - 1);
   const pausado = encima || !visible || quieto;
+
+  /*
+   * Deslizar con el touchpad del portátil (dos dedos hacia un lado) o con Shift + rueda:
+   * un gesto = una carta. El gesto termina tras 160 ms sin movimiento (así la inercia no salta
+   * varias cartas). La rueda normal hacia arriba o abajo sigue moviendo la página.
+   */
+  useEffect(() => {
+    const el = escenario.current;
+    if (!el) return;
+    let ultimo = 0;
+    let usado = false;
+    let acumulado = 0;
+    const alRueda = (e: WheelEvent) => {
+      const dx = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault(); // evita que el navegador lo tome como "atrás/adelante"
+      const ahora = performance.now();
+      if (ahora - ultimo > 160) { usado = false; acumulado = 0; }
+      ultimo = ahora;
+      if (usado) return;
+      acumulado += dx;
+      if (Math.abs(acumulado) < 30) return;
+      usado = true;
+      setActivo((a) => (((a + (acumulado > 0 ? 1 : -1)) % TOTAL) + TOTAL) % TOTAL);
+      ultimoCambio.current = ahora;
+    };
+    el.addEventListener('wheel', alRueda, { passive: false });
+    return () => el.removeEventListener('wheel', alRueda);
+  }, []);
+
+  /*
+   * Con el mouse no hace falta hacer clic: al dejar el puntero un instante sobre una carta
+   * vecina, esa carta pasa al centro. La pausa corta (200 ms) evita cambios al cruzar por encima,
+   * y tras cada cambio hay un respiro para que el abanico no "persiga" al puntero.
+   */
+  const alEntrarCarta = (e: EventoPuntero<HTMLLIElement>, i: number) => {
+    if (e.pointerType !== 'mouse' || i === activo || arrastre.current) return;
+    window.clearTimeout(intencion.current);
+    const espera = Math.max(200, 750 - (performance.now() - ultimoCambio.current));
+    intencion.current = window.setTimeout(() => ir(i), espera);
+  };
+  const alSalirCarta = () => window.clearTimeout(intencion.current);
+  useEffect(() => () => window.clearTimeout(intencion.current), []);
 
   const alTeclado = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); siguiente(); }
@@ -207,6 +257,7 @@ export default function Estilos() {
 
       {/* Escenario en abanico */}
       <div
+        ref={escenario}
         id="escenario-estilos"
         role="region"
         aria-roledescription={t('carrusel')}
@@ -237,6 +288,8 @@ export default function Estilos() {
                 style={{ '--d': d, '--ad': Math.abs(d) } as CSSProperties}
                 aria-hidden={!esActivo}
                 onClick={() => !esActivo && ir(i)}
+                onPointerEnter={(ev) => alEntrarCarta(ev, i)}
+                onPointerLeave={alSalirCarta}
               >
                 <img src={fotoGrande(e.foto)} alt="" loading={Math.abs(d) <= 1 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="abanico-foto" />
                 <span className="abanico-velo" aria-hidden="true" />

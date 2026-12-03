@@ -106,9 +106,11 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-border pt-8 flex flex-col sm:flex-row justify-between gap-4 items-center sm:pr-20">
+        {/* Fila final alineada a la izquierda y con margen a la derecha: los botones flotantes
+            (volver arriba y WhatsApp) quedan sobre el espacio vacío, no sobre los enlaces */}
+        <div className="border-t border-border pt-8 flex flex-col items-start gap-x-10 gap-y-4 pr-20 lg:flex-row lg:items-center lg:pr-28 2xl:pr-80">
           <p className={`font-body text-xs text-text-soft ${hoverMorado}`}>© {new Date().getFullYear()} F&A Dance Company. {t("Todos los derechos reservados.")}</p>
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {enlacesLegales.map((link) => (
               <li key={link.texto}>
                 <a href={link.href} className={`group inline-flex items-center gap-1.5 font-body text-xs text-text-soft ${hoverMorado} ${focoVisible}`}>

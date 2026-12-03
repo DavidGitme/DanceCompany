@@ -52,6 +52,19 @@ class FranjaOcupada(BaseModel):
     motivo: str
 
 
+class ClasePublica(BaseModel):
+    idSede: int
+    sede: str
+    aula: str
+    estilo: str
+    nivel: str
+    edadMin: int | None = None
+    edadMax: int | None = None
+    horaInicio: str
+    horaFin: str
+    cuposLibres: int | None = None
+
+
 class AulaDisponibilidad(BaseModel):
     idAula: int
     nombre: str
