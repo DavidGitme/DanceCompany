@@ -27,13 +27,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Tipografías de la marca: una sola hoja, conectada antes para no bloquear el render -->
+    <!-- Tipografías de la marca: una sola hoja, conectada antes -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700;800&family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@300;400;500;600;700;900&display=swap"
-    />
+    <!-- Solo los pesos que se usan; la hoja carga sin bloquear el primer pintado (display=swap) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700&family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700&family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 
     <!-- Datos estructurados (Google). Mantener igual a src/nucleo/contacto.ts y a la sección Sedes. -->
     <script type="application/ld+json">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as EventoPuntero } from 'react';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
+import { msDesdeScroll } from '@/compartido/ui/efectos';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
 
 /*
@@ -8,7 +9,8 @@ import { useIdioma } from '@/nucleo/i18n/useIdioma';
  */
 // Fotos de Unsplash (provisionales hasta tener fotos propias de cada clase)
 const foto = (id: string, w = 900, h = 1100) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=75`;
-const fotoGrande = (url: string) => url.replace('w=900&h=1100', 'w=1400&h=1500');
+// Tamaño de la carta del abanico (máx. ~30rem de ancho): 800 px basta también en pantallas retina medianas
+const fotoGrande = (url: string) => url.replace('w=900&h=1100', 'w=800&h=1000');
 
 const estilos = [
   {
@@ -164,17 +166,18 @@ export default function Estilos() {
   }, []);
 
   /*
-   * Con el mouse no hace falta hacer clic: al dejar el puntero un instante sobre una carta
-   * vecina, esa carta pasa al centro. La pausa corta (200 ms) evita cambios al cruzar por encima,
-   * y tras cada cambio hay un respiro para que el abanico no "persiga" al puntero.
+   * Con el mouse no hace falta hacer clic: al mover el puntero sobre una carta vecina, pasa al
+   * centro en ~0,1 s. No reacciona mientras la página se desplaza (el puntero queda quieto y las
+   * cartas pasan por debajo) y tras cada cambio hay un respiro corto para que no "persiga" al puntero.
    */
   const alEntrarCarta = (e: EventoPuntero<HTMLLIElement>, i: number) => {
-    if (e.pointerType !== 'mouse' || i === activo || arrastre.current) return;
-    window.clearTimeout(intencion.current);
-    const espera = Math.max(200, 750 - (performance.now() - ultimoCambio.current));
-    intencion.current = window.setTimeout(() => ir(i), espera);
+    // Solo con el mouse moviéndose de verdad: si la página se está desplazando, no cuenta
+    if (e.pointerType !== 'mouse' || i === activo || arrastre.current || msDesdeScroll() < 400) return;
+    if (intencion.current) return;
+    const espera = Math.max(110, 450 - (performance.now() - ultimoCambio.current));
+    intencion.current = window.setTimeout(() => { intencion.current = 0; ir(i); }, espera);
   };
-  const alSalirCarta = () => window.clearTimeout(intencion.current);
+  const alSalirCarta = () => { window.clearTimeout(intencion.current); intencion.current = 0; };
   useEffect(() => () => window.clearTimeout(intencion.current), []);
 
   const alTeclado = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -288,10 +291,10 @@ export default function Estilos() {
                 style={{ '--d': d, '--ad': Math.abs(d) } as CSSProperties}
                 aria-hidden={!esActivo}
                 onClick={() => !esActivo && ir(i)}
-                onPointerEnter={(ev) => alEntrarCarta(ev, i)}
+                onPointerMove={(ev) => alEntrarCarta(ev, i)}
                 onPointerLeave={alSalirCarta}
               >
-                <img src={fotoGrande(e.foto)} alt="" loading={Math.abs(d) <= 1 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="abanico-foto" />
+                {Math.abs(d) <= 2 && <img src={fotoGrande(e.foto)} alt="" loading={Math.abs(d) <= 1 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="abanico-foto" />}
                 <span className="abanico-velo" aria-hidden="true" />
                 <span className="abanico-numero display" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div className="abanico-ficha">

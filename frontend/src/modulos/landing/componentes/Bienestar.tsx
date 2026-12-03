@@ -24,7 +24,7 @@ export default function DanceWellness() {
                 loading="lazy"
                 className="block w-full aspect-[4/5] max-h-[40rem] lg:max-h-[calc(100dvh-10rem)] object-cover object-[50%_30%] grayscale-[35%] transition-all duration-700 hover:grayscale-0"
               />
-              <div className="absolute inset-0 bg-purple-900/35 mix-blend-multiply pointer-events-none" />
+              <div className="absolute inset-0 bg-purple-900/25 pointer-events-none" />
               <span className="pointer-events-none absolute -left-3 -top-3 h-10 w-10 border-l border-t border-accent" />
               <span className="pointer-events-none absolute -right-3 -bottom-3 h-10 w-10 border-r border-b border-accent" />
             </div>

@@ -52,7 +52,7 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
      * Solo se toca el estilo si el valor cambió.
      */
     const escritos = new WeakMap<HTMLElement, string>()
-    const poner = (el: Element | null | undefined, prop: "transform" | "opacity", valor: string) => {
+    const poner = (el: Element | null | undefined, prop: "transform" | "opacity" | "visibility", valor: string) => {
       if (!(el instanceof HTMLElement) || escritos.get(el) === prop + valor) return
       escritos.set(el, prop + valor)
       el.style[prop] = valor
@@ -62,6 +62,8 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
       // La de atrás retrocede un poco y se apaga con una capa encima
       poner(seccion, "transform", cubierta > 0 ? `translate3d(0, ${(cubierta * -2.5).toFixed(2)}%, 0) scale(${(1 - cubierta * 0.06).toFixed(4)})` : "")
       poner(el.querySelector(":scope > .pantalla-sombra"), "opacity", (cubierta * 0.6).toFixed(3))
+      // Tapada del todo: el navegador deja de dibujarla (menos trabajo en cada cuadro)
+      poner(seccion, "visibility", cubierta >= 1 ? "hidden" : "")
       // El contenido de la que entra llega con un leve desfase
       const desfase = entrada < 1 ? `translate3d(0, ${((1 - entrada) * 7).toFixed(2)}vh, 0)` : ""
       if (seccion) for (const hijo of seccion.children) if (!hijo.classList.contains("absolute")) poner(hijo, "transform", desfase)
@@ -136,18 +138,21 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     let destinoActual: number | null = null
     let ultimaRueda = 0
     let gestoUsado = false
+    let ultimoGolpe = 0
+    let progreso = 1
     const facil = (x: number) => 1 - Math.pow(1 - x, 4) // arranca rápido y se posa suave
     const irSuave = (destinoY: number) => {
       const desde = window.scrollY
       const distancia = destinoY - desde
       if (Math.abs(distancia) < 2) return
-      const duracion = Math.min(900, Math.max(520, Math.abs(distancia) * 0.75))
+      const duracion = Math.min(650, Math.max(420, Math.abs(distancia) * 0.5))
       const inicio = performance.now()
       destinoActual = destinoY
       animando = true
       cancelAnimationFrame(animacion)
       const paso = (ahora: number) => {
         const x = Math.min(1, (ahora - inicio) / duracion)
+        progreso = x
         window.scrollTo({ top: desde + distancia * facil(x), behavior: "instant" as ScrollBehavior })
         if (x < 1) animacion = requestAnimationFrame(paso)
         else { animando = false; destinoActual = null }
@@ -162,9 +167,19 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
       // Menús abiertos, diálogos y listas con scroll propio se mueven solos
       if ((e.target as Element | null)?.closest?.("[data-scroll-propio], [role='dialog'], [role='menu']")) return
       const ahora = performance.now()
+      const golpe = Math.abs(e.deltaY)
       const nuevoGesto = ahora - ultimaRueda > 160
       ultimaRueda = ahora
       if (nuevoGesto) gestoUsado = false
+      /*
+       * Rueda de mouse girando sin parar: cada "clic" de la rueda trae el mismo delta grande
+       * (100, 120…). Si el recorrido ya va por la mitad, ese clic encadena la pantalla siguiente,
+       * así no hay que soltar la rueda para seguir bajando o subiendo. La inercia del touchpad
+       * trae deltas que bajan poco a poco, y esos no encadenan.
+       */
+      const clicDeRueda = golpe >= 50 && Math.abs(golpe - ultimoGolpe) < 1
+      ultimoGolpe = golpe
+      if (gestoUsado && clicDeRueda && (!animando || progreso > 0.5)) gestoUsado = false
 
       const y = destinoActual ?? window.scrollY
       const i = tramoEn(y)
@@ -172,16 +187,30 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
       const actual = tramos[i]
       const abajo = e.deltaY > 0
       let destinoY: number | null = null
+      /*
+       * Pantallas libres (formularios más altos que la ventana): si su borde está a menos de una
+       * pantalla, un gesto lleva hasta el borde; si falta más, se recorren con scroll normal.
+       * Así nunca hay que dar varios golpes para atravesar un tramo corto.
+       */
       if (abajo) {
-        // En una pantalla libre (formulario) se baja normal hasta su borde
-        if (!actual.fija && window.scrollY + alto < actual.fin - 2) { if (!animando) return }
-        else if (i + 1 < tramos.length) destinoY = tramos[i + 1].inicio
+        const restante = actual.fin - alto - y
+        if (!actual.fija && restante > 2) {
+          if (restante <= alto * 0.9) destinoY = actual.fin - alto
+          else if (!animando) return
+        } else if (i + 1 < tramos.length) destinoY = tramos[i + 1].inicio
       } else {
-        if (!actual.fija && window.scrollY > actual.inicio + 2) { if (!animando) return }
-        else if (actual.fija && y > actual.inicio + 2) destinoY = actual.inicio
-        else if (i > 0) destinoY = tramos[i - 1].fija ? tramos[i - 1].inicio : tramos[i - 1].fin - alto
+        const restante = y - actual.inicio
+        if (!actual.fija && restante > 2) {
+          if (restante <= alto * 0.9) destinoY = actual.inicio
+          else if (!animando) return
+        } else if (actual.fija && restante > 2) destinoY = actual.inicio
+        else if (i > 0) destinoY = tramos[i - 1].fija ? tramos[i - 1].inicio : Math.max(tramos[i - 1].inicio, tramos[i - 1].fin - alto)
       }
-      if (destinoY === null) return // último tramo: el pie de página baja con scroll normal
+      if (destinoY === null) {
+        // Mientras corre un recorrido, la rueda no empuja la página por su cuenta (evita tirones)
+        if (animando) e.preventDefault()
+        return // último tramo: el pie de página baja con scroll normal
+      }
       e.preventDefault()
       // Cada gesto cuenta una sola vez (la inercia del touchpad no salta más pantallas)
       if (gestoUsado) return

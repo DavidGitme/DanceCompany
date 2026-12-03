@@ -170,10 +170,13 @@ export default function HeroClaro() {
         if (tam > 0) lienzo.style.setProperty(`--w${n}`, (linea.getBoundingClientRect().width / tam).toFixed(3));
       });
     };
+    // Las tipografías cargan sin bloquear: se vuelve a medir cuando termina cada carga
     document.fonts.ready.then(medir);
+    document.fonts.addEventListener?.('loadingdone', medir);
     medir();
     return () => {
       activo = false;
+      document.fonts.removeEventListener?.('loadingdone', medir);
     };
   }, [linea1, linea2]);
 
