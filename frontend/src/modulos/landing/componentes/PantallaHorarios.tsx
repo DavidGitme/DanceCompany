@@ -1,12 +1,11 @@
 import HorariosPorSede from './HorariosPorSede';
-import { NOMBRES_ESTILOS } from './Estilos';
 
-/** Horarios por sede como pantalla propia (antes iba al final de «Nuestros estilos»). */
+/** Horarios de hoy como pantalla propia: tablero de paletas con las clases de las sedes. */
 export default function PantallaHorarios() {
   return (
-    <section id="horarios" className="relative bg-page py-16 lg:pt-[5.5rem] lg:pb-8">
+    <section id="horarios" aria-labelledby="titulo-horarios-sede" className="relative bg-page py-16 lg:pt-[5.5rem] lg:pb-8">
       <div className="max-w-[88rem] mx-auto px-6">
-        <HorariosPorSede estilos={NOMBRES_ESTILOS} />
+        <HorariosPorSede />
       </div>
     </section>
   );

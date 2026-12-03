@@ -2,9 +2,9 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
 
 /*
  * Pantallas apiladas ("card stack" con scroll): cada sección ocupa la pantalla y se queda fija
- * arriba mientras la siguiente sube y la tapa. La que sube entra con el borde superior en arco,
- * como un telón que se aplana al llegar; la de atrás se inclina hacia el fondo, se encoge y pierde
- * color, como un escenario que se apaga.
+ * arriba mientras la siguiente la tapa. Las entradas se intercalan (TRANSICIONES): una sube con el
+ * borde en arco, otra baja como cortina, otra entra desde un lado o se abre en círculo. La de atrás
+ * se inclina hacia el fondo, se encoge y pierde color, como un escenario que se apaga.
  *
  * Reglas para que nunca se corte contenido ni se "secuestre" el scroll:
  * - Solo en escritorio (≥ 1024 px de ancho y ≥ 680 px de alto). En móvil, scroll normal.
@@ -17,6 +17,8 @@ import { Children, useEffect, useRef, type ReactNode } from "react"
  */
 
 const ESCRITORIO = "(min-width: 1024px) and (min-height: 680px)"
+// Orden en que se intercalan las entradas (la primera pantalla no tiene entrada)
+const TRANSICIONES = ["arriba", "izquierda", "abajo", "circulo", "derecha"]
 
 export function Pantalla({ children, libre = false }: { children: ReactNode; libre?: boolean }) {
   return (
@@ -40,11 +42,16 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     const medir = () => {
       const activo = consulta.matches
       raiz.classList.toggle("pantallas-activas", activo)
-      for (const p of pantallas()) {
+      let n = 0
+      pantallas().forEach((p, i) => {
         const contenido = p.firstElementChild as HTMLElement | null
         const cabe = !!contenido && contenido.scrollHeight <= window.innerHeight + 2
-        p.classList.toggle("pantalla-fija", activo && cabe && !p.dataset.libre)
-      }
+        const fija = activo && cabe && !p.dataset.libre
+        p.classList.toggle("pantalla-fija", fija)
+        // Las que no se fijan (más altas que la pantalla) entran con el scroll normal
+        if (i === 0) delete p.dataset.transicion
+        else p.dataset.transicion = fija ? TRANSICIONES[n++ % TRANSICIONES.length] : "abajo"
+      })
       pintar()
     }
 
@@ -58,6 +65,8 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
           // --entrada: cuánto ha subido esta pantalla (0 = aún abajo, 1 = ya llegó arriba)
           const propia = p.getBoundingClientRect().top
           p.style.setProperty("--entrada", Math.min(1, Math.max(0, 1 - propia / alto)).toFixed(3))
+          // --subida: cuánto le falta para llegar arriba (px); las cortinas lo usan para quedarse quietas
+          p.style.setProperty("--subida", Math.min(alto, Math.max(0, propia)).toFixed(1))
           const siguiente = lista[i + 1]
           if (!p.classList.contains("pantalla-fija") || !siguiente) {
             p.style.removeProperty("--cubierta")
@@ -108,6 +117,70 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     }
     document.addEventListener("click", alClic)
 
+    /*
+     * Una rueditada = una pantalla. Con el mouse es fácil quedar a medio camino entre dos
+     * pantallas (la animación "rebota"); aquí cada gesto de la rueda lleva a la pantalla
+     * siguiente o anterior con un recorrido animado, y se ignoran los golpes extra mientras dura
+     * (también la inercia del trackpad). Las pantallas más altas que la ventana (formularios) se
+     * recorren con scroll normal hasta su borde. Teclado y barra de scroll quedan como siempre.
+     * Sin esto con prefers-reduced-motion o fuera de escritorio.
+     */
+    const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let bloqueado = false
+    let ultimaRueda = 0
+    let animacion = 0
+    const facil = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+    const irSuave = (destinoY: number) => {
+      const desde = window.scrollY
+      const distancia = destinoY - desde
+      const duracion = Math.min(1100, Math.max(650, Math.abs(distancia) * 0.9))
+      const inicio = performance.now()
+      bloqueado = true
+      cancelAnimationFrame(animacion)
+      const paso = (ahora: number) => {
+        const x = Math.min(1, (ahora - inicio) / duracion)
+        window.scrollTo({ top: desde + distancia * facil(x), behavior: "instant" as ScrollBehavior })
+        if (x < 1) animacion = requestAnimationFrame(paso)
+        else window.setTimeout(() => { bloqueado = false }, 380)
+      }
+      animacion = requestAnimationFrame(paso)
+    }
+    const alRueda = (e: WheelEvent) => {
+      if (!raiz.classList.contains("pantallas-activas") || movimiento.matches || e.ctrlKey) return
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 2) return
+      // Menús abiertos y listas con scroll propio se mueven solos
+      if ((e.target as Element | null)?.closest?.("[data-scroll-propio], [role='dialog'], [role='menu']")) return
+      // Un gesto = todos los golpes de rueda seguidos (sin pausa de más de 220 ms)
+      const ahora = performance.now()
+      const pausa = ahora - ultimaRueda
+      ultimaRueda = ahora
+      if (bloqueado) { e.preventDefault(); return }
+      const lista = pantallas()
+      const base = raiz.getBoundingClientRect().top + window.scrollY
+      const alto = window.innerHeight
+      const y = window.scrollY
+      let inicio = base
+      const tramos = lista.map((p) => { const t = { inicio, fin: inicio + p.offsetHeight, libre: !p.classList.contains("pantalla-fija") }; inicio = t.fin; return t })
+      const i = tramos.findIndex((t) => y >= t.inicio - 2 && y < t.fin - 2)
+      if (i === -1) return
+      const actual = tramos[i]
+      const abajo = e.deltaY > 0
+      let destinoY: number | null = null
+      if (abajo) {
+        if (actual.libre && y + alto < actual.fin - 2) return
+        if (i + 1 < tramos.length) destinoY = tramos[i + 1].inicio
+      } else {
+        if (actual.libre && y > actual.inicio + 2) return
+        if (!actual.libre && y > actual.inicio + 2) destinoY = actual.inicio
+        else if (i > 0) destinoY = tramos[i - 1].libre ? tramos[i - 1].fin - alto : tramos[i - 1].inicio
+      }
+      if (destinoY === null) return
+      e.preventDefault()
+      if (pausa < 220) return
+      irSuave(Math.round(destinoY))
+    }
+    window.addEventListener("wheel", alRueda, { passive: false })
+
     // Las secciones cambian de alto al cargar datos (planes, sedes): se vuelve a medir
     const observador = new ResizeObserver(() => medir())
     pantallas().forEach((p) => p.firstElementChild && observador.observe(p.firstElementChild))
@@ -121,6 +194,8 @@ export default function PantallasApiladas({ children }: { children: ReactNode })
     return () => {
       Element.prototype.scrollIntoView = original
       document.removeEventListener("click", alClic)
+      window.removeEventListener("wheel", alRueda)
+      cancelAnimationFrame(animacion)
       cancelAnimationFrame(raf)
       observador.disconnect()
       window.removeEventListener("scroll", pintar)
