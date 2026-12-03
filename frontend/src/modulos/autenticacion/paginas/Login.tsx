@@ -7,7 +7,7 @@ import type { UsuarioSesion } from "../dtos/autenticacionDto"
 import { autenticacionServicio } from "../servicios/autenticacionServicio"
 
 // Retrato de Unsplash (provisional hasta tener fotos propias de la academia)
-const FOTO_LOGIN = "https://images.unsplash.com/photo-1574022597485-46926298c9f9?w=1400&h=1800&fit=crop&auto=format"
+const FOTO_LOGIN = "https://images.unsplash.com/photo-1511929958725-bd96f4db195f?w=2000&h=1300&fit=crop&auto=format&q=75"
 
 interface LoginProps {
   onBack: () => void
@@ -87,43 +87,45 @@ export default function Login({ onBack, onLogin }: LoginProps) {
     <div ref={escena} onPointerMove={moverBrillo} className="relative min-h-dvh overflow-hidden bg-page text-text">
       {/* Fondo: foto a pantalla completa con zoom lento, duotono violeta y brillo que sigue al cursor */}
       <div className="login-escena absolute inset-0" aria-hidden="true">
-        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[60%_25%] grayscale contrast-125" />
+        <img src={FOTO_LOGIN} alt="" className="login-foto absolute inset-0 h-full w-full object-cover object-[50%_45%] grayscale contrast-125" />
         <div className="login-tinte absolute inset-0" />
         <div className="login-sombra absolute inset-0" />
         <div className="login-brillo absolute inset-0" />
         <div className="absolute inset-0 grid-lines opacity-20" />
       </div>
 
-      <div className="relative z-10 grid min-h-dvh gap-10 p-3 sm:p-5 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:p-[clamp(0.5rem,1.5dvh,1rem)]">
-      {/* Panel de vidrio con el formulario: es lo prioritario en todos los tamaños */}
-      <div className="login-vidrio login-entrada relative flex min-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2rem] px-6 py-[clamp(0.5rem,2dvh,1.25rem)] sm:min-h-[calc(100dvh-2.5rem)] sm:px-10 lg:min-h-0">
+      {/* Lema gigante en contorno que corre detrás del panel */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 overflow-hidden md:block" aria-hidden="true">
+        <div className="login-lema flex w-max font-display uppercase leading-none text-[clamp(6rem,26dvh,16rem)]">
+          {[0, 1].map((k) => (
+            <span key={k} className="whitespace-nowrap pr-[0.4em]">{tr("Baila")} · {tr("Crece")} · {tr("Regresa")} ·&nbsp;</span>
+          ))}
+        </div>
+      </div>
 
-        <header className="relative flex items-center justify-between gap-4">
+      <div className="relative z-10 flex min-h-dvh flex-col px-4 py-[clamp(0.75rem,2.5dvh,1.5rem)] sm:px-8">
+        <header className="flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="group flex min-h-11 items-center gap-3 rounded font-condensed text-sm uppercase tracking-[0.2em] text-text-soft transition-colors hover:text-accent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-11 items-center gap-3 rounded font-condensed text-sm uppercase tracking-[0.2em] text-white/85 transition-colors hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-border transition-all duration-300 group-hover:-translate-x-1 group-hover:border-accent" aria-hidden="true">←</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/30 backdrop-blur transition-all duration-300 group-hover:-translate-x-1 group-hover:border-white" aria-hidden="true">←</span>
             <span className="hidden sm:inline">{tr("Volver al inicio")}</span>
             <span className="sm:hidden">{tr("Volver")}</span>
           </button>
-          <img
-            src={logoFna}
-            alt={tr("F&A Dance Company")}
-            width={40}
-            height={40}
-            className="h-10 w-auto object-contain brightness-0 opacity-85 dark:brightness-100 dark:opacity-100"
-          />
+          <img src={logoFna} alt={tr("F&A Dance Company")} width={40} height={40} className="h-10 w-auto object-contain brightness-0 invert" />
         </header>
 
-        <div className="relative flex flex-1 items-center justify-center py-[clamp(1rem,3.5dvh,2.5rem)]">
-          <div className="w-full max-w-[26rem]">
+        {/* Panel de vidrio centrado con el formulario */}
+        <main className="flex flex-1 items-center justify-center py-[clamp(0.25rem,1.5dvh,1.5rem)]">
+          <div className="login-vidrio login-entrada w-full max-w-[28rem] rounded-[2rem] px-6 py-[clamp(1rem,3.5dvh,2.25rem)] sm:px-9">
+          <div className="w-full">
             <span className="login-entrada inline-flex items-center gap-3 font-condensed text-xs font-semibold uppercase tracking-[0.3em] text-accent">
               <span className="h-px w-8 bg-accent" aria-hidden="true" />
               {recuperando ? tr("Recuperar acceso") : tr("Portal F&A")}
             </span>
-            <h1 className="login-entrada mt-5 font-display text-[clamp(2.5rem,min(7vw,8.5dvh),4.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
+            <h1 className="login-entrada mt-4 font-display text-[clamp(2.25rem,min(9vw,7dvh),3.75rem)] uppercase leading-[0.9] text-text" style={{ animationDelay: "80ms" }}>
               {recuperando ? tr("¿Olvidaste tu clave?") : (
                 <>
                   {tr("Bienvenido")}
@@ -132,7 +134,7 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                 </>
               )}
             </h1>
-            <p className="login-entrada mt-4 mb-[clamp(1.25rem,4.5dvh,2.5rem)] max-w-sm font-body text-base text-text-soft" style={{ animationDelay: "160ms" }}>
+            <p className="login-entrada mt-3 mb-[clamp(1rem,3.5dvh,2rem)] max-w-sm font-body text-[0.95rem] text-text-soft" style={{ animationDelay: "160ms" }}>
               {recuperando
                 ? tr("Te enviaremos un enlace al correo registrado en tu cuenta.")
                 : tr("Entra con tu número de documento para ver tus clases, horarios y pagos.")}
@@ -273,69 +275,43 @@ export default function Login({ onBack, onLogin }: LoginProps) {
                   </p>
                 )}
 
-                {/* Quién entra aquí y cómo se obtiene la cuenta */}
-                <div className="mt-[clamp(1rem,3dvh,1.5rem)] border-t border-border pt-[clamp(1rem,3dvh,1.5rem)]">
-                  <ul className="flex flex-wrap gap-1.5 [@media(max-height:800px)]:hidden" aria-label={tr("Quién usa el portal")}>
-                    {["Estudiantes", "Instructores", "Administración"].map((r) => (
-                      <li key={r} className="rounded-full border border-border px-2.5 py-1 font-condensed text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-text-soft">
-                        {tr(r)}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 font-body text-sm text-text-muted [@media(max-height:820px)]:hidden">
-                    {tr("¿No tienes cuenta? La academia la crea cuando te inscribes en tu sede.")}
-                  </p>
-                </div>
+                {/* Cómo se obtiene la cuenta */}
+                <p className="mt-[clamp(0.75rem,2.5dvh,1.25rem)] text-center font-body text-sm text-text-muted">
+                  {tr("¿No tienes cuenta? La academia la crea cuando te inscribes en tu sede.")}
+                </p>
               </form>
             )}
           </div>
-        </div>
 
-        <footer className="relative flex items-center gap-2 font-body text-xs text-text-muted">
+        <footer className="relative mt-[clamp(0.75rem,2.5dvh,1.5rem)] flex items-center justify-center gap-2 border-t border-border pt-4 font-body text-xs text-text-muted">
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
           </svg>
           {tr("Conexión cifrada. Tu clave nunca se guarda en texto plano.")}
         </footer>
-      </div>
-
-        {/* Lado derecho (escritorio): sello que gira, columna de estilos y lema */}
-        <aside className="relative hidden lg:block" aria-hidden="true">
-          <svg viewBox="0 0 200 200" className="login-sello absolute right-16 top-4 h-36 w-36 text-white/70 xl:right-24">
-            <defs><path id="login-circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-            <text className="fill-current font-condensed text-[15px] font-semibold uppercase tracking-[0.35em]">
-              <textPath href="#login-circulo">F&amp;A Dance Company · Portal · Bello · Copacabana ·</textPath>
-            </text>
-            <circle cx="100" cy="100" r="30" className="fill-none stroke-current" strokeWidth="1" />
-            <text x="100" y="108" textAnchor="middle" className="fill-current font-display text-[26px]">F&amp;A</text>
-          </svg>
-        {/* Columna de estilos que corre en vertical */}
-        <div className="absolute inset-y-0 right-0 w-10 overflow-hidden [mask-image:linear-gradient(transparent,black_20%,black_80%,transparent)]">
-          <div className="login-columna flex flex-col gap-8 font-condensed text-sm font-semibold uppercase tracking-[0.4em] text-white/45 [writing-mode:vertical-rl]">
-            {[0, 1].map((k) => (
-              <span key={k} className="whitespace-nowrap">Hip Hop · Breaking · Popping · Locking · New Style · Krump · Freestyle ·</span>
-            ))}
           </div>
-        </div>
+        </main>
 
-        <div className="absolute inset-x-0 bottom-0 pb-[clamp(1rem,4dvh,3rem)] pr-16">
-          <p className="font-display text-[clamp(3.5rem,min(7vw,12dvh),7.5rem)] uppercase leading-[0.86] text-white">
-            <span className="login-palabra block">{tr("BAILA.")}</span>
-            <span className="login-palabra block text-purple-100/75" style={{ animationDelay: "140ms" }}>{tr("CRECE.")}</span>
-            <span className="login-palabra block" style={{ animationDelay: "280ms" }}>{tr("REGRESA.")}</span>
-          </p>
-          <ol className="mt-[clamp(1.25rem,4dvh,2.5rem)] grid max-w-xl grid-cols-3 gap-6 border-t border-white/20 pt-6">
+        {/* Pie sobre la foto: lo que encuentras en el portal y los estilos */}
+        <div className="pointer-events-none absolute inset-x-4 bottom-[clamp(0.75rem,2.5dvh,1.5rem)] hidden items-end justify-between gap-6 text-white sm:inset-x-8 lg:flex" aria-hidden="true">
+          <ol className="flex max-w-[calc(50vw-15rem)] flex-wrap gap-x-8 gap-y-3">
             {["Tus horarios", "Tu progreso", "Tus pagos"].map((txt, i) => (
-              <li key={txt} className="font-body text-sm text-white/80">
-                <span className="block font-condensed text-xs tracking-[0.2em] text-white/50">({String(i + 1).padStart(2, "0")})</span>
+              <li key={txt} className="font-body text-sm text-white/85">
+                <span className="block font-condensed text-xs tracking-[0.2em] text-white/55">({String(i + 1).padStart(2, "0")})</span>
                 {tr(txt)}
               </li>
             ))}
           </ol>
+          <svg viewBox="0 0 200 200" className="login-sello hidden h-28 w-28 text-white/75 lg:block">
+            <defs><path id="login-circulo" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+            <text className="fill-current font-condensed text-[15px] font-semibold uppercase tracking-[0.3em]">
+              <textPath href="#login-circulo" textLength="482" lengthAdjust="spacing">F&amp;A Dance Company · Portal ·</textPath>
+            </text>
+            <circle cx="100" cy="100" r="30" className="fill-none stroke-current" strokeWidth="1" />
+            <text x="100" y="108" textAnchor="middle" className="fill-current font-display text-[26px]">F&amp;A</text>
+          </svg>
         </div>
-        </aside>
       </div>
-
     </div>
   )
 }

@@ -996,4 +996,7 @@ export const en: Record<string, string> = {
   "Terminada": "Finished",
   "Ver {estilo}": "See {estilo}",
   "hoy": "today",
+  "Baila": "Dance",
+  "Crece": "Grow",
+  "Regresa": "Come back",
 }

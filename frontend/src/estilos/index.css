@@ -755,20 +755,24 @@ textarea { cursor: text; }
 /* Login: color de la escena (sin hex en el JSX) */
 .login-escena { background: #1b1326; }
 .login-tinte { background: #5a4577; mix-blend-mode: multiply; opacity: 0.7; }
-.login-sombra { background: linear-gradient(to top, #1b1326, rgb(27 19 38 / 0.15) 45%, rgb(27 19 38 / 0.45)), linear-gradient(to right, rgb(27 19 38 / 0.55), transparent 55%); }
+.login-sombra { background: linear-gradient(to top, rgb(27 19 38 / 0.9), rgb(27 19 38 / 0.2) 45%, rgb(27 19 38 / 0.55)); }
 /* Panel de vidrio del formulario: claro u oscuro según el tema de la landing */
 .login-vidrio {
   background: rgb(250 247 253 / 0.84);
-  backdrop-filter: blur(22px) saturate(1.4);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
   border: 1px solid rgb(255 255 255 / 0.65);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 40px 80px -40px rgb(20 10 35 / 0.8);
 }
 .dark .login-vidrio {
-  background: rgb(22 17 30 / 0.74);
+  background: rgb(22 17 30 / 0.84);
   border-color: rgb(255 255 255 / 0.09);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 40px 80px -40px rgb(0 0 0 / 0.9);
 }
+/* Lema en contorno que corre detrás del panel del login */
+.login-lema { color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.22); animation: correr-lema 60s linear infinite; }
+@keyframes correr-lema { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .login-lema { animation: none; } }
 /* Sello circular que gira despacio */
 .login-sello { animation: girar 28s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
