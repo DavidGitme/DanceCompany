@@ -54,16 +54,16 @@ export default function Instructors() {
   }
 
   return (
-    <section id="instructores" className="relative py-28 bg-surface-alt overflow-hidden">
+    <section id="instructores" className="relative py-20 lg:pt-[5.5rem] lg:pb-8 bg-surface-alt overflow-hidden">
       <div className="max-w-[88rem] mx-auto px-6">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-10 lg:mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <Reveal>
               <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">
                 (03) {t("El equipo")}
               </span>
             </Reveal>
-            <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
+            <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text mt-4">
               <MaskLine>{t("Nuestros")}</MaskLine>
               <MaskLine delay={150}><span className="text-blush"><ScrambleText texto={t("instructores")} /></span></MaskLine>
             </Reveal>
@@ -73,7 +73,7 @@ export default function Instructors() {
           </span>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-2 lg:h-[580px]" role="list" aria-label={t("Instructores")}>
+        <div className="flex flex-col lg:flex-row gap-2 lg:h-[clamp(20rem,calc(100dvh-24rem),580px)]" role="list" aria-label={t("Instructores")}>
           {instructors.map((inst, i) => {
             const active = activeIdx === i
             return (

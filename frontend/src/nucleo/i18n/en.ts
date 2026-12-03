@@ -916,4 +916,17 @@ export const en: Record<string, string> = {
   "Usamos solo una cookie técnica para mantener tu sesión segura y contamos visitas de forma anónima, sin cookies. Nada de publicidad.": "We only use one technical cookie to keep your session secure, and we count visits anonymously without cookies. No advertising.",
   "Bello, Antioquia": "Bello, Antioquia",
   "Copacabana, Antioquia": "Copacabana, Antioquia",
+  // Pantallas apiladas: textos recortados
+  "Breaking, Popping, Locking, New Style y más: solo estilos de la cultura urbana.": "Breaking, Popping, Locking, New Style and more: only street dance styles.",
+  "Grupos por edad y nivel, desde niños hasta adultos.": "Groups by age and level, from kids to adults.",
+  "Eventos, batallas y una familia que se forma en la pista.": "Events, battles and a family built on the dance floor.",
+  "Disciplina, creatividad y memoria muscular en cada clase.": "Discipline, creativity and muscle memory in every class.",
+  "F&A Dance Company nació de la pasión por el Hip Hop auténtico: una academia enfocada en la cultura urbana, con metodología real y sin atajos.": "F&A Dance Company was born from a passion for authentic Hip Hop: an academy focused on street culture, with a real method and no shortcuts.",
+  "Moverte con música libera tensión y te despeja.": "Moving to music releases tension and clears your head.",
+  "Memorizar rutinas entrena la mente y la coordinación.": "Memorizing routines trains your mind and coordination.",
+  "Cada paso que logras suma autoestima.": "Every step you nail builds self-esteem.",
+  "En la pista encuentras tu tribu.": "On the dance floor you find your tribe.",
+  "Bailar mejora el ánimo, la coordinación y los vínculos con otros. Más allá de la técnica, la danza urbana te transforma desde adentro.": "Dancing lifts your mood, sharpens coordination and builds bonds with others. Beyond technique, street dance changes you from the inside.",
+  "Sigue bajando: los siete estilos pasan de lado.": "Keep scrolling: the seven styles slide by.",
+  "Desliza para ver los siete estilos.": "Swipe to see the seven styles.",
 }

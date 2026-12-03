@@ -520,13 +520,13 @@ textarea { cursor: text; }
 
 /* ---------- Landing por pantallas: cada sección ocupa al menos una pantalla en escritorio ---------- */
 @media (min-width: 1024px) and (min-height: 640px) {
-  .landing-secciones > section:not(#inicio) {
+  .landing-secciones .pantalla > section:not(#inicio) {
     min-height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
-  .landing-secciones > section:not(#inicio) > :not(.absolute) { width: 100%; }
+  .landing-secciones .pantalla > section:not(#inicio) > :not(.absolute) { width: 100%; }
 }
 /*
  * No se usa scroll-snap: en las pruebas con rueda del mouse retenía el desplazamiento en Chrome.
@@ -590,4 +590,32 @@ textarea { cursor: text; }
   .texto-mascara { animation: none; background-position: 0% 0; }
   .scramble.animando > .scramble-texto { color: inherit; }
   .scramble::after { content: none; }
+}
+
+/* ---------- Pantallas apiladas (src/compartido/ui/PantallasApiladas.tsx) ---------- */
+/* Todas posicionadas: así la sección siguiente siempre se pinta encima de la anterior */
+.pantalla { position: relative; }
+.pantallas-activas .pantalla-fija {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+/* La sección llena la pantalla y centra su contenido verticalmente */
+.pantallas-activas .pantalla-fija > section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform-origin: 50% 0%;
+  transform: scale(calc(1 - var(--cubierta, 0) * 0.06));
+  filter: brightness(calc(1 - var(--cubierta, 0) * 0.45));
+  border-radius: calc(var(--cubierta, 0) * 2rem);
+  will-change: transform;
+}
+/* Sombra en el borde superior de la que sube, para que se lea como una carta encima */
+.pantallas-activas .pantalla + .pantalla > section { box-shadow: 0 -24px 48px -24px rgb(20 10 35 / 0.45); }
+@media (prefers-reduced-motion: reduce) {
+  .pantallas-activas .pantalla-fija > section { transform: none; filter: none; border-radius: 0; }
 }

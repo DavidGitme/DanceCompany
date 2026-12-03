@@ -1,7 +1,6 @@
-import { useRef, type PointerEvent as EventoPuntero } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as EventoPuntero } from 'react';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
-import HorariosPorSede from './HorariosPorSede';
 
 /*
  * Estilos que enseña la academia. Los rasgos y el origen salen literalmente de cada descripción;
@@ -141,40 +140,128 @@ function TarjetaEstilo({
   );
 }
 
+/** Nombres de los estilos (los usa la pantalla de horarios por sede). */
+export const NOMBRES_ESTILOS = estilos.map((e) => e.nombre);
+
+const HORIZONTAL = '(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)';
+
+/**
+ * Carrusel horizontal anclado: en escritorio la sección se queda fija y, al bajar con la rueda,
+ * las tarjetas se deslizan de lado. El alto de la sección = lo que hay que recorrer de lado,
+ * así el scroll vertical "se convierte" en horizontal sin bloquear nada.
+ * En móvil, con reduced-motion o pantallas bajas: carrusel normal que se desliza con el dedo
+ * (o con las flechas, enfocándolo con Tab).
+ */
 export default function Estilos() {
   const { t } = useIdioma();
+  const recorrido = useRef<HTMLDivElement>(null);
+  const pista = useRef<HTMLUListElement>(null);
+  const [horizontal, setHorizontal] = useState(false);
+
+  useEffect(() => {
+    const consulta = window.matchMedia(HORIZONTAL);
+    const actualizar = () => setHorizontal(consulta.matches);
+    actualizar();
+    consulta.addEventListener('change', actualizar);
+    return () => consulta.removeEventListener('change', actualizar);
+  }, []);
+
+  useEffect(() => {
+    const caja = recorrido.current;
+    const fila = pista.current;
+    if (!caja || !fila) return;
+    if (!horizontal) {
+      caja.style.height = '';
+      fila.style.transform = '';
+      caja.style.removeProperty('--avance');
+      return;
+    }
+    let distancia = 0;
+    let raf = 0;
+    const medir = () => {
+      // Lo que sobra de la fila respecto a la ventana es lo que hay que recorrer de lado
+      distancia = Math.max(0, fila.scrollWidth - fila.clientWidth);
+      caja.style.height = `${window.innerHeight + distancia}px`;
+      mover();
+    };
+    const mover = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const arriba = -caja.getBoundingClientRect().top;
+        const avance = distancia ? Math.min(1, Math.max(0, arriba / distancia)) : 0;
+        fila.style.transform = `translate3d(${-avance * distancia}px, 0, 0)`;
+        caja.style.setProperty('--avance', avance.toFixed(3));
+      });
+    };
+    const observador = new ResizeObserver(medir);
+    observador.observe(fila);
+    window.addEventListener('scroll', mover, { passive: true });
+    window.addEventListener('resize', medir);
+    medir();
+    return () => {
+      cancelAnimationFrame(raf);
+      observador.disconnect();
+      window.removeEventListener('scroll', mover);
+      window.removeEventListener('resize', medir);
+    };
+  }, [horizontal]);
 
   return (
-    <section id="estilos" aria-labelledby="titulo-estilos" className="relative py-28 bg-page overflow-hidden">
-      <div className="max-w-[88rem] mx-auto px-6">
-        <div className="mb-12">
-          <Reveal>
-            <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">
-              (02) {t('Lo que enseñamos')}
-            </span>
-          </Reveal>
-          <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,9vw,8rem)] text-text mt-4">
-            <span id="titulo-estilos">
-              <MaskLine>{t('Nuestros')}</MaskLine>
-              <MaskLine delay={150}><span className="text-blush">{t('estilos')}</span></MaskLine>
-            </span>
-          </Reveal>
-        </div>
-
-        {/* Split image grid: 2 columnas en damero; la última tarjeta (impar) ocupa el ancho completo */}
-        <ul className="grid gap-4 md:grid-cols-2 xl:gap-5">
-          {estilos.map((estilo, i) => {
-            const fila = Math.floor(i / 2);
-            const ancha = i === estilos.length - 1 && estilos.length % 2 === 1;
-            return (
-              <Reveal as="li" key={estilo.nombre} delay={(i % 2) * 90} className={ancha ? 'md:col-span-2' : ''}>
-                <TarjetaEstilo estilo={estilo} indice={i} fotoDerecha={(i + fila) % 2 === 1} ancha={ancha} />
+    <section id="estilos" aria-labelledby="titulo-estilos" className="relative bg-page">
+      <div ref={recorrido} className="relative">
+        <div className={horizontal ? 'sticky top-0 flex h-dvh flex-col justify-center overflow-hidden pt-20' : 'py-20'}>
+          <div className="max-w-[88rem] mx-auto w-full px-6 mb-8 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <Reveal>
+                <span className="font-condensed text-sm uppercase tracking-[0.25em] text-accent font-semibold">
+                  (02) {t('Lo que enseñamos')}
+                </span>
               </Reveal>
-            );
-          })}
-        </ul>
+              <Reveal variant="mask" as="h2" className="display text-[clamp(3rem,min(9vw,11dvh),7rem)] text-text mt-4">
+                <span id="titulo-estilos">
+                  <MaskLine>{t('Nuestros')}</MaskLine>
+                  <MaskLine delay={150}><span className="text-blush">{t('estilos')}</span></MaskLine>
+                </span>
+              </Reveal>
+            </div>
+            <p className="max-w-sm font-body text-text-soft">
+              {horizontal ? t('Sigue bajando: los siete estilos pasan de lado.') : t('Desliza para ver los siete estilos.')}
+            </p>
+          </div>
 
-        <HorariosPorSede estilos={estilos.map((e) => e.nombre)} />
+          <ul
+            ref={pista}
+            tabIndex={horizontal ? undefined : 0}
+            aria-label={t('Estilos de baile')}
+            className={[
+              'flex gap-4 px-6 xl:gap-5',
+              horizontal
+                ? 'will-change-transform lg:px-[max(1.5rem,calc((100vw-88rem)/2+1.5rem))]'
+                : 'snap-x snap-mandatory overflow-x-auto pb-4 scroll-px-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent',
+            ].join(' ')}
+          >
+            {estilos.map((estilo, i) => (
+              <li
+                key={estilo.nombre}
+                className={[
+                  'shrink-0 snap-start',
+                  horizontal ? 'h-[min(25rem,50dvh)] w-[min(44rem,58vw)]' : 'w-[85vw] sm:w-[34rem]',
+                ].join(' ')}
+              >
+                <TarjetaEstilo estilo={estilo} indice={i} fotoDerecha={i % 2 === 1} ancha={false} />
+              </li>
+            ))}
+          </ul>
+
+          {/* Avance del recorrido horizontal */}
+          {horizontal && (
+            <div className="max-w-[88rem] mx-auto w-full px-6 mt-8" aria-hidden="true">
+              <div className="h-px w-full bg-border">
+                <div className="h-px origin-left bg-accent" style={{ transform: 'scaleX(var(--avance, 0))' }} />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

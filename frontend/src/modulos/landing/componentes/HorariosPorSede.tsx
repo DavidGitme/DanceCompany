@@ -233,7 +233,7 @@ export default function HorariosPorSede({ estilos }: { estilos: string[] }) {
   }, []);
 
   return (
-    <Reveal as="div" delay={100} className="mt-16">
+    <Reveal as="div" delay={100}>
       <section aria-labelledby="titulo-horarios-sede" className="grid gap-10 rounded-[2rem] border border-border bg-surface p-6 md:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:p-12">
         <div className="flex flex-col">
           <span className="inline-flex items-center gap-3 font-condensed text-sm font-semibold uppercase tracking-[0.25em] text-accent">
