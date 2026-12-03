@@ -6,6 +6,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, Query, status
 
 from app.aplicacion.dtos.sitio_publico_dto import (
+    ClasePublica,
     ConfirmarPreinscripcionSolicitud,
     DisponibilidadRespuesta,
     EstadoPreinscripcionPublico,
@@ -64,6 +65,12 @@ def disponibilidad_aulas(
     caso=Depends(disponibilidad),
 ):
     return caso.del_dia(sede, fecha)
+
+
+# Clases del día en todas las sedes: estilo, nivel, edades y cupos (sin datos de personas)
+@router.get("/clases", response_model=list[ClasePublica])
+def clases_del_dia(fecha: date = Query(), caso=Depends(disponibilidad)):
+    return caso.clases_de(fecha)
 
 
 @router.post(

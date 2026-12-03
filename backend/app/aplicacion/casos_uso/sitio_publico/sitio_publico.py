@@ -109,6 +109,31 @@ class ConsultarDisponibilidad:
             "aulas": resultado,
         }
 
+    def clases_de(self, fecha: date):
+        """Clases de ese día en todas las sedes, con lo que sirve para decidir: estilo, nivel,
+        edades, sede, aula y cupos libres. Ordenadas por hora."""
+        dia = dia_de(fecha)
+        if dia not in DIAS_ATENCION:
+            return []
+        clases = []
+        for c in self.repositorio.clases_publicas_del_dia(dia):
+            capacidad = c.get("capacidad")
+            libres = max(0, capacidad - (c.get("inscritos") or 0)) if capacidad else None
+            clases.append({
+                "idSede": c["idSede"],
+                "sede": c["sede"],
+                "aula": f"Aula {c['idAula']}",
+                "estilo": c["estilo"],
+                "nivel": c["nivel"],
+                "edadMin": c.get("edad_minima"),
+                "edadMax": c.get("edad_maxima"),
+                "horaInicio": _texto_hora(c["hora_inicio"]),
+                "horaFin": _texto_hora(c["hora_fin"]),
+                "cuposLibres": libres,
+            })
+        clases.sort(key=lambda c: (c["horaInicio"], c["idSede"]))
+        return clases
+
     def validar_franja(self, id_aula, fecha: date, inicio: time, fin: time, ahora: datetime, excluir=None):
         """Devuelve el aula si la franja cabe en el horario y no se cruza con nada."""
         aula = self.repositorio.aula_activa(id_aula)

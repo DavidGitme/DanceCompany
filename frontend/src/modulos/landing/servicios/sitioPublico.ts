@@ -16,6 +16,19 @@ export interface Disponibilidad {
   horaCierre: string | null
   aulas: AulaDisponible[]
 }
+/** Clase del día para el tablero de horarios (sin datos de personas) */
+export interface ClasePublica {
+  idSede: number
+  sede: string
+  aula: string
+  estilo: string
+  nivel: string
+  edadMin: number | null
+  edadMax: number | null
+  horaInicio: string
+  horaFin: string
+  cuposLibres: number | null
+}
 export interface ConvocatoriaPublica {
   idConvocatoria: number
   nombre: string
@@ -62,6 +75,7 @@ export const sitioPublico = {
   sedes: () => clienteHttp.get<SedePublica[]>("/publico/sedes"),
   estilos: () => clienteHttp.get<{ idEstilo: number; nombre: string }[]>("/publico/estilos"),
   tiposDocumento: () => clienteHttp.get<{ id: number; nombre: string }[]>("/publico/tipos-documento"),
+  clases: (fecha: string) => clienteHttp.get<ClasePublica[]>(`/publico/clases?fecha=${fecha}`),
   disponibilidad: (sede: number, fecha: string) =>
     clienteHttp.get<Disponibilidad>(`/publico/disponibilidad?sede=${sede}&fecha=${fecha}`),
   solicitarEspacio: (cuerpo: unknown) =>

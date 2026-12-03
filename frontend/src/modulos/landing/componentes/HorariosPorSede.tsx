@@ -2,16 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '@/compartido/ui/Button';
 import Reveal, { MaskLine } from '@/compartido/ui/Reveal';
 import { useIdioma } from '@/nucleo/i18n/useIdioma';
-import { aMinutos, sitioPublico, type SedePublica } from '../servicios/sitioPublico';
+import { aMinutos, sitioPublico, type ClasePublica, type SedePublica } from '../servicios/sitioPublico';
 
 /*
  * «La pista hoy»: tablero de paletas (split-flap) como los de las estaciones, con las clases de
- * hoy en las dos sedes. Pensado para leerse de un vistazo, también por personas mayores:
- * - Hora en formato de 12 horas (5:00 PM), letras grandes y columnas con título claro.
- * - Cada palabra ocupa solo sus paletas: no hay casillas vacías de relleno que confundan.
- * - El estado va en palabras y con una luz de color: AHORA (verde), EN 20 MIN (rosa),
- *   MÁS TARDE (blanco) y TERMINÓ (apagado). La fila que está en curso se ilumina.
- * - Debajo del tablero, la leyenda de colores en texto normal.
+ * hoy. Responde lo que alguien se pregunta al mirarlo, en este orden:
+ *   ¿Qué clase es? (estilo, en paletas) · ¿Es para mí? (nivel y edades) · ¿A qué hora? (12 h,
+ *   con la hora de salida) · ¿Dónde? (sede y aula) · ¿Puedo ir? (cupos libres y estado).
+ * - Solo se ven las clases que siguen: la que está en curso arriba e iluminada, luego las
+ *   próximas por hora. Las terminadas se resumen en una línea.
+ * - Filtro por sede y un resumen del día arriba del tablero.
+ * - Paletas solo donde suman (hora, clase y estado); el resto en texto normal, más fácil de leer.
+ * - El estado va en palabras y con luz de color, nunca solo con color.
  * Las paletas giran al aparecer y cuando cambia un dato; con prefers-reduced-motion se muestran
  * quietas. El tablero es decorativo para lectores de pantalla: la misma información va en una
  * tabla oculta visualmente.
@@ -19,7 +21,8 @@ import { aMinutos, sitioPublico, type SedePublica } from '../servicios/sitioPubl
 
 const irA = (selector: string) => document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
 const DIA = 24 * 60;
-const FILAS = 5;
+// Filas visibles según el alto de la pantalla, para que el tablero quepa entero
+const filasParaAlto = () => (typeof window === 'undefined' ? 4 : window.innerHeight >= 1000 ? 5 : window.innerHeight >= 780 ? 4 : 3);
 const SIMBOLOS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:';
 
 function ahoraEnColombia() {
@@ -99,40 +102,60 @@ function Paletas({ texto, activo, retraso = 0 }: { texto: string; activo: boolea
   );
 }
 
-type Clase = { sede: string; aula: string; inicio: number; fin: number };
+type Clase = { idSede: number; sede: string; aula: string; estilo: string; nivel: string; edadMin: number | null; edadMax: number | null; inicio: number; fin: number; cupos: number | null };
 type Tipo = 'curso' | 'pronto' | 'luego' | 'fin';
 
 const LEYENDA: { tipo: Tipo; texto: string }[] = [
-  { tipo: 'curso', texto: 'Ahora: la clase ya empezó' },
+  { tipo: 'curso', texto: 'En curso' },
   { tipo: 'pronto', texto: 'Empieza en menos de una hora' },
   { tipo: 'luego', texto: 'Más tarde hoy' },
-  { tipo: 'fin', texto: 'Ya terminó' },
 ];
+
+const aClase = (c: ClasePublica): Clase => ({
+  idSede: c.idSede, sede: c.sede, aula: c.aula, estilo: c.estilo, nivel: c.nivel, edadMin: c.edadMin, edadMax: c.edadMax,
+  inicio: aMinutos(c.horaInicio), fin: aMinutos(c.horaFin), cupos: c.cuposLibres,
+});
 
 export default function HorariosPorSede() {
   const { t } = useIdioma();
   const [sedes, setSedes] = useState<SedePublica[] | null>(null);
-  const [clases, setClases] = useState<Clase[]>([]);
+  const [clases, setClases] = useState<Clase[] | null>(null);
+  const [filtro, setFiltro] = useState<number | null>(null);
   const [visible, setVisible] = useState(false);
   const tablero = useRef<HTMLDivElement>(null);
   const { minutos, fecha } = useAhora();
+  const [FILAS, setFilas] = useState(filasParaAlto);
+  useEffect(() => {
+    const alCambiar = () => setFilas(filasParaAlto());
+    window.addEventListener('resize', alCambiar);
+    return () => window.removeEventListener('resize', alCambiar);
+  }, []);
 
   useEffect(() => {
     sitioPublico.sedes().then(setSedes).catch(() => setSedes([]));
   }, []);
 
-  // Clases de hoy en todas las sedes (una franja por aula)
+  // Clases de hoy con estilo, nivel y cupos. Si la API aún no tiene /clases, se usan las franjas ocupadas.
   useEffect(() => {
-    if (!sedes?.length) return;
+    if (!sedes) return;
     let vigente = true;
-    Promise.all(
-      sedes.map((s) =>
-        sitioPublico
-          .disponibilidad(s.idSede, fecha)
-          .then((d) => d.aulas.flatMap((a) => a.ocupado.filter((o) => o.motivo === 'Clase').map((o) => ({ sede: s.nombre, aula: a.nombre, inicio: aMinutos(o.horaInicio), fin: aMinutos(o.horaFin) }))))
-          .catch(() => [] as Clase[]),
-      ),
-    ).then((listas) => vigente && setClases(listas.flat()));
+    sitioPublico
+      .clases(fecha)
+      .then((lista) => lista.map(aClase))
+      .catch(() =>
+        Promise.all(
+          sedes.map((s) =>
+            sitioPublico
+              .disponibilidad(s.idSede, fecha)
+              .then((d) => d.aulas.flatMap((a) => a.ocupado.filter((o) => o.motivo === 'Clase').map((o) => ({
+                idSede: s.idSede, sede: s.nombre, aula: a.nombre, estilo: 'Clase', nivel: '', edadMin: null, edadMax: null,
+                inicio: aMinutos(o.horaInicio), fin: aMinutos(o.horaFin), cupos: null,
+              }))))
+              .catch(() => [] as Clase[]),
+          ),
+        ).then((l) => l.flat()),
+      )
+      .then((lista) => vigente && setClases(lista));
     return () => { vigente = false; };
   }, [sedes, fecha]);
 
@@ -152,15 +175,17 @@ export default function HorariosPorSede() {
     return falta <= 60 ? { texto: t('En {m} min', { m: falta }), tipo: 'pronto' } : { texto: t('Más tarde'), tipo: 'luego' };
   };
 
-  // En curso primero, luego las próximas por hora y al final las terminadas
-  const filas = useMemo(() => {
-    const orden = { curso: 0, pronto: 1, luego: 1, fin: 2 };
-    return [...clases]
-      .map((c) => ({ ...c, estado: estadoDe(c) }))
-      .sort((a, b) => orden[a.estado.tipo] - orden[b.estado.tipo] || a.inicio - b.inicio)
-      .slice(0, FILAS);
+  // Clases del día ya con estado; las de la sede elegida
+  const delDia = useMemo(
+    () => (clases ?? []).filter((c) => filtro === null || c.idSede === filtro).map((c) => ({ ...c, estado: estadoDe(c) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clases, minutos, t]);
+    [clases, filtro, minutos, t],
+  );
+  const pendientes = delDia.filter((c) => c.estado.tipo !== 'fin').sort((a, b) => (a.estado.tipo === 'curso' ? -1 : 0) - (b.estado.tipo === 'curso' ? -1 : 0) || a.inicio - b.inicio);
+  const filas = pendientes.slice(0, FILAS);
+  const terminadas = delDia.length - pendientes.length;
+  const enCurso = pendientes.filter((c) => c.estado.tipo === 'curso').length;
+  const proxima = pendientes.find((c) => c.estado.tipo !== 'curso');
 
   const estadoSede = (s: SedePublica) => {
     if (!s.horaApertura || !s.horaCierre) return null;
@@ -176,11 +201,19 @@ export default function HorariosPorSede() {
     };
   };
 
+  // "Nivel Básico · 8 a 12 años" / "Desde 18 años"
+  const paraQuien = (c: Clase) => {
+    const edades = c.edadMin && c.edadMax ? t('{a} a {b} años', { a: c.edadMin, b: c.edadMax }) : c.edadMin ? t('Desde {a} años', { a: c.edadMin }) : '';
+    return [c.nivel && t('Nivel {n}', { n: c.nivel }), edades].filter(Boolean).join(' · ');
+  };
+  const cuposTexto = (c: Clase) => (c.cupos === null ? '' : c.cupos === 0 ? t('Cupo lleno') : c.cupos === 1 ? t('Queda 1 cupo') : t('{n} cupos libres', { n: c.cupos }));
+
   const reloj = hora12(minutos);
+  const opciones = [{ id: null as number | null, nombre: t('Todas') }, ...(sedes ?? []).map((s) => ({ id: s.idSede as number | null, nombre: s.nombre }))];
 
   return (
     <Reveal as="div" delay={100}>
-      <div className="mb-[clamp(1.25rem,3dvh,2rem)] grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="mb-[clamp(1rem,2.5dvh,1.75rem)] grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <span className="etiqueta-seccion">(03) {t('Horarios')}</span>
           <h2 id="titulo-horarios-sede" className="titulo-seccion mt-3 text-text">
@@ -215,43 +248,67 @@ export default function HorariosPorSede() {
       </div>
 
       {/* Tablero */}
-      <div ref={tablero} className="tablero rounded-[1.75rem] p-[clamp(0.9rem,2.2dvh,1.75rem)] text-[clamp(1rem,min(2.4vw,2.5dvh),1.55rem)]">
-        {/* Barra superior: nombre del tablero y la leyenda de colores en texto normal */}
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
-          <span className="flex items-center gap-2 font-condensed text-[0.75rem] font-semibold uppercase tracking-[0.3em] text-white/60">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true" />
-            {t('Salidas a la pista')}
-          </span>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 font-body text-sm text-white/80" aria-hidden="true">
-            {LEYENDA.map((l) => (
-              <li key={l.tipo} className="flex items-center gap-2" data-estado={l.tipo}>
-                <span className="tablero-luz" />
-                {t(l.texto)}
-              </li>
+      <div ref={tablero} className="tablero rounded-[1.75rem] p-[clamp(0.9rem,2.2dvh,1.6rem)] text-[clamp(1rem,min(2.2vw,2.4dvh),1.45rem)]">
+        {/* Barra superior: filtro por sede y resumen del día */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-1">
+          <div role="group" aria-label={t('Filtrar por sede')} className="flex w-full gap-1 rounded-full bg-white/[0.06] p-1 sm:w-auto">
+            {opciones.map((o) => (
+              <button
+                key={o.nombre}
+                type="button"
+                onClick={() => setFiltro(o.id)}
+                aria-pressed={filtro === o.id}
+                className={`flex-1 cursor-pointer rounded-full px-2 py-1.5 font-condensed text-xs sm:flex-none sm:px-4 sm:text-sm font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${filtro === o.id ? 'bg-white text-purple-900' : 'text-white/75 hover:text-white'}`}
+              >
+                {o.nombre}
+              </button>
             ))}
-          </ul>
+          </div>
+          <p className="font-body text-sm text-white/80" aria-live="polite">
+            {clases === null ? t('Cargando clases…') : delDia.length === 0 ? t('Hoy no hay clases programadas.') : (
+              <>
+                <strong className="font-semibold text-white">{delDia.length === 1 ? t('1 clase hoy') : t('{n} clases hoy', { n: delDia.length })}</strong>
+                {enCurso > 0 && <> · {t('{n} en curso', { n: enCurso })}</>}
+                {proxima && <> · {t('Próxima: {estilo} a las {h}', { estilo: proxima.estilo, h: horaTexto(proxima.inicio) })}</>}
+              </>
+            )}
+          </p>
         </div>
+
         <div className="tablero-cuerpo">
           <div className="tablero-fila tablero-cabeza" aria-hidden="true">
-            <span>{t('Hora')}</span><span>{t('Sede')}</span><span className="max-md:hidden">{t('Aula')}</span><span>{t('Estado')}</span>
+            <span>{t('Hora')}</span><span>{t('Clase')}</span><span className="tf-cab-sede">{t('Sede')}</span><span className="tf-cab-cupos">{t('Cupos')}</span><span>{t('Estado')}</span>
           </div>
-          {sedes === null ? (
+          {clases === null ? (
             <div className="col-span-full flex flex-col gap-2">{[0, 1, 2].map((i) => <div key={i} className="h-12 animate-pulse rounded-lg bg-white/5" />)}</div>
           ) : filas.length === 0 ? (
             <div className="tablero-fila" aria-hidden="true">
-              <span className="col-span-full"><Paletas texto={t('Hoy no hay clases')} activo={visible} /></span>
+              <span className="col-span-full py-2"><Paletas texto={delDia.length ? t('Clases terminadas') : t('Hoy no hay clases')} activo={visible} /></span>
             </div>
           ) : (
             filas.map((c, i) => {
               const inicio = hora12(c.inicio);
+              const fin = hora12(c.fin);
               return (
-                <div key={`${c.sede}-${c.aula}-${c.inicio}`} className="tablero-fila" data-estado={c.estado.tipo} aria-hidden="true">
-                  <span className="tf-hora flex items-baseline gap-1.5">
-                    <Paletas texto={inicio.hora} activo={visible} retraso={i * 140} />
-                    <span className="font-condensed text-[0.6em] font-bold tracking-wider text-white/75">{inicio.sufijo}</span>
+                <div key={`${c.idSede}-${c.aula}-${c.inicio}`} className="tablero-fila" data-estado={c.estado.tipo} aria-hidden="true">
+                  <span className="tf-hora">
+                    <span className="flex items-baseline gap-1.5">
+                      <Paletas texto={inicio.hora} activo={visible} retraso={i * 140} />
+                      <span className="font-condensed text-[0.6em] font-bold tracking-wider text-white/75">{inicio.sufijo}</span>
+                    </span>
+                    <span className="tf-detalle">{t('hasta las {h}', { h: `${fin.hora} ${fin.sufijo}` })}</span>
                   </span>
-                  <span className="tf-sede"><Paletas texto={c.sede} activo={visible} retraso={i * 140 + 60} /></span>
-                  <span className="tf-aula"><Paletas texto={c.aula} activo={visible} retraso={i * 140 + 120} /></span>
+                  <span className="tf-clase">
+                    <Paletas texto={c.estilo} activo={visible} retraso={i * 140 + 60} />
+                    {paraQuien(c) && <span className="tf-detalle">{paraQuien(c)}</span>}
+                  </span>
+                  <span className="tf-sede">
+                    <span className="block font-condensed text-[0.85em] font-bold uppercase tracking-[0.12em] text-white">{c.sede}</span>
+                    <span className="tf-detalle">{c.aula}</span>
+                  </span>
+                  <span className="tf-cupos">
+                    {c.cupos !== null && <span className={`tf-cupo ${c.cupos === 0 ? 'tf-cupo-lleno' : ''}`}>{cuposTexto(c)}</span>}
+                  </span>
                   <span className="tablero-estado tf-estado">
                     <span className="tablero-luz" />
                     <Paletas texto={c.estado.texto} activo={visible} retraso={i * 140 + 180} />
@@ -262,23 +319,43 @@ export default function HorariosPorSede() {
           )}
         </div>
 
+        {/* Pie: leyenda de colores y cuántas faltan o ya terminaron */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/10 px-1 pt-3 font-body text-sm text-white/75">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1.5" aria-hidden="true">
+            {LEYENDA.map((l) => (
+              <li key={l.tipo} className="flex items-center gap-2" data-estado={l.tipo}>
+                <span className="tablero-luz" />
+                {t(l.texto)}
+              </li>
+            ))}
+          </ul>
+          <span>
+            {pendientes.length > FILAS && (pendientes.length - FILAS === 1 ? t('+1 clase más hoy') : t('+{n} clases más hoy', { n: pendientes.length - FILAS }))}
+            {pendientes.length > FILAS && terminadas > 0 && ' · '}
+            {terminadas > 0 && (terminadas === 1 ? t('1 ya terminó') : t('{n} ya terminaron', { n: terminadas }))}
+          </span>
+        </div>
+
         {/* Misma información para lectores de pantalla */}
         <table className="sr-only">
           <caption>{t('Clases de hoy en las sedes')}</caption>
-          <thead><tr><th>{t('Hora')}</th><th>{t('Sede')}</th><th>{t('Aula')}</th><th>{t('Estado')}</th></tr></thead>
+          <thead><tr><th>{t('Hora')}</th><th>{t('Clase')}</th><th>{t('Para quién')}</th><th>{t('Sede')}</th><th>{t('Cupos')}</th><th>{t('Estado')}</th></tr></thead>
           <tbody>
-            {filas.length === 0 ? (
-              <tr><td colSpan={4}>{t('Hoy no hay clases programadas.')}</td></tr>
+            {pendientes.length === 0 ? (
+              <tr><td colSpan={6}>{t('Hoy no hay más clases programadas.')}</td></tr>
             ) : (
-              filas.map((c) => (
-                <tr key={`sr-${c.sede}-${c.aula}-${c.inicio}`}><td>{horaTexto(c.inicio)} – {horaTexto(c.fin)}</td><td>{c.sede}</td><td>{c.aula}</td><td>{c.estado.texto}</td></tr>
+              pendientes.map((c) => (
+                <tr key={`sr-${c.idSede}-${c.aula}-${c.inicio}`}>
+                  <td>{horaTexto(c.inicio)} – {horaTexto(c.fin)}</td><td>{c.estilo}</td><td>{paraQuien(c)}</td>
+                  <td>{c.sede}, {c.aula}</td><td>{cuposTexto(c)}</td><td>{c.estado.texto}</td>
+                </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
 
-      <div className="mt-[clamp(0.75rem,2.5dvh,1.75rem)] flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-[clamp(0.75rem,2.5dvh,1.5rem)] flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl font-body text-base text-text-soft">{t('Llega 10 minutos antes. Las clases nuevas aparecen aquí apenas la academia las programa.')}</p>
         <div className="flex flex-wrap gap-3">
           <Button size="md" onClick={() => irA('#sedes')}>{t('Ver sedes')}</Button>
