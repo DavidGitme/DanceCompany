@@ -722,113 +722,21 @@ textarea { cursor: text; }
   .scramble::after { content: none; }
 }
 
-/* ---------- Login (src/modulos/autenticacion/paginas/Login.tsx): sin animaciones ---------- */
-@keyframes login-subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-/* ---------- Póster animado del login (PosterLogin.tsx) ----------
-   Igual en claro y oscuro: es un afiche. Solo transform y opacity en las animaciones. */
-.poster {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 2.25rem;
-  background: radial-gradient(120% 90% at 20% 0%, #6e5791, #5a4577 45%, #3b2c52);
+/* ---------- Login (Login.tsx + PosterLogin.tsx) ----------
+   El póster es un afiche: mismos colores en claro y oscuro. Entrada suave, una sola vez. */
+.login-poster {
+  background:
+    radial-gradient(55% 45% at 78% 40%, rgb(166 146 196 / 0.42), transparent 70%),
+    linear-gradient(150deg, #3a2b52, #1f1630);
 }
-.poster > * { position: absolute; }
-.poster-muesca { z-index: 6; left: 50%; width: 34%; height: 1.4rem; translate: -50% 0; background: var(--color-page); }
-.poster-muesca-arriba { top: 0; border-radius: 0 0 1.25rem 1.25rem; }
-.poster-muesca-abajo { bottom: 0; border-radius: 1.25rem 1.25rem 0 0; }
-.poster-recuadro {
-  z-index: 0;
-  inset: 13% 13% 11%;
-  overflow: hidden;
-  border-radius: 0.75rem;
-  background: linear-gradient(165deg, #f3c9de 0%, #e9b4d0 45%, #d6c3ef 100%);
-}
-.poster-texto-fondo {
-  position: absolute;
-  left: 50%;
-  bottom: -0.08em;
-  translate: -50% 0;
-  white-space: nowrap;
-  font-size: clamp(5rem, 11vw, 11rem);
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 2px rgb(90 69 119 / 0.35);
-}
-.poster-vinilo { z-index: 1; top: 9%; right: 2%; width: 58%; aspect-ratio: 1; animation: girar 14s linear infinite; }
-.poster-vinilo .v-disco { fill: #17111f; }
-.poster-vinilo .v-surco { fill: none; stroke: rgb(255 255 255 / 0.08); stroke-width: 1; }
-.poster-vinilo .v-brillo { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 3; stroke-linecap: round; }
-.poster-vinilo .v-etiqueta { fill: #a692c4; }
-.poster .v-tinta { fill: #2e2240; }
-.poster .s-fondo { fill: #f5f1f9; }
-.poster-bailarina {
-  z-index: 2;
-  left: 50%;
-  bottom: 0;
-  height: 86%;
-  width: auto;
-  max-width: none;
-  translate: -46% 0;
-  filter: drop-shadow(0 30px 40px rgb(20 10 35 / 0.45));
-  animation: poster-ritmo 1.6s ease-in-out infinite;
-  user-select: none;
-}
-@keyframes poster-ritmo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2%); } }
-.poster-ecualizador { z-index: 3; left: 8%; bottom: 8%; display: flex; align-items: flex-end; gap: 5px; height: 3.75rem; }
-.poster-ecualizador span {
-  width: 0.55rem;
-  height: 100%;
-  border-radius: 999px;
-  background: #f5f1f9;
-  transform-origin: bottom;
-  animation: poster-barra 0.9s ease-in-out infinite alternate;
-}
-@keyframes poster-barra { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-.poster-nota { z-index: 3; width: 2rem; color: #f5f1f9; opacity: 0; animation: poster-flota 6s linear infinite; }
-.poster-nota-1 { left: 14%; top: 52%; }
-.poster-nota-2 { left: 80%; top: 58%; width: 1.6rem; animation-delay: -2s; }
-.poster-nota-3 { left: 24%; top: 30%; width: 1.4rem; color: #f3c9de; animation-delay: -4s; }
-@keyframes poster-flota {
-  0% { transform: translateY(0) rotate(-8deg); opacity: 0; }
-  15% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateY(-9rem) rotate(14deg); opacity: 0; }
-}
-.poster-destello { z-index: 3; width: 1.6rem; color: #fff; animation: poster-brilla 2.6s ease-in-out infinite; }
-.poster-destello-1 { left: 72%; top: 12%; }
-.poster-destello-2 { left: 9%; top: 40%; width: 1.1rem; color: #f3c9de; animation-delay: -0.8s; }
-.poster-destello-3 { left: 88%; top: 44%; width: 1rem; animation-delay: -1.6s; }
-.poster-destello-4 { left: 40%; top: 7%; width: 1.25rem; color: #d6c3ef; animation-delay: -2.1s; }
-@keyframes poster-brilla { 0%, 100% { transform: scale(0.35) rotate(0deg); opacity: 0.3; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
-.poster-sello { z-index: 4; top: 6%; left: 6%; width: clamp(6rem, 9vw, 8rem); aspect-ratio: 1; animation: girar 22s linear infinite; }
-.poster-sello-centro {
-  z-index: 4;
-  top: calc(6% + clamp(6rem, 9vw, 8rem) / 2);
-  left: calc(6% + clamp(6rem, 9vw, 8rem) / 2);
-  translate: -50% -50%;
-  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
-  color: #2e2240;
-}
-.poster-lema {
-  z-index: 3;
-  right: 7%;
-  bottom: 7%;
-  margin: 0;
-  text-align: right;
-  text-transform: uppercase;
-  font-size: clamp(2.25rem, 3.8vw, 4rem);
-  line-height: 0.9;
-  color: #fff;
-  text-shadow: 0 10px 30px rgb(20 10 35 / 0.35);
-}
-.poster-lema span { color: transparent; -webkit-text-stroke: 1.5px #fff; text-shadow: none; }
-@keyframes girar { to { transform: rotate(360deg); } }
+.login-marca-agua { color: transparent; -webkit-text-stroke: 2px rgb(166 146 196 / 0.28); }
+.login-poster-sombra { background: linear-gradient(to bottom, transparent 38%, rgb(26 18 38 / 0.9)); }
+.login-bailarina { filter: drop-shadow(0 24px 40px rgb(20 12 32 / 0.45)); animation: login-bailarina 1s cubic-bezier(.2,.7,.2,1) both; }
+.login-entrada { animation: login-subir 0.7s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
+@keyframes login-subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes login-bailarina { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .poster-vinilo, .poster-bailarina, .poster-ecualizador span, .poster-nota, .poster-destello, .poster-sello { animation: none; }
-  .poster-nota { opacity: 1; }
+  .login-entrada, .login-bailarina { animation: none; }
 }
 
 /* ---------- Estilos en abanico (Estilos.tsx) ---------- */
