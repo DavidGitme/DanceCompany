@@ -1060,4 +1060,15 @@ export const en: Record<string, string> = {
   "+1 clase más hoy": "+1 more class today",
   "1 ya terminó": "1 already finished",
   "1 clase hoy": "1 class today",
+  // Login (rediseño)
+  "Portal de la academia": "Academy portal",
+  "Escribe tu documento y te enviaremos un enlace al correo registrado.": "Enter your ID number and we'll email a link to the address on file.",
+  "Entra con tu número de documento y tu contraseña.": "Sign in with your ID number and password.",
+  "Ej. 1036 123 456": "e.g. 1036 123 456",
+  "¿La olvidaste?": "Forgot it?",
+  "¿Ya no usas ese correo? Pide a la administración de tu sede que lo actualice.": "No longer use that email? Ask your location's front desk to update it.",
+  "¿Aún no tienes cuenta? La crea la administración de tu sede cuando te matriculas.": "No account yet? Your location's front desk creates it when you enroll.",
+  "Volver al sitio": "Back to site",
+  "Clases, horarios, asistencia y pagos de la academia en un solo lugar.": "Classes, schedules, attendance and payments, all in one place.",
+  "Danza urbana": "Street dance",
 }
