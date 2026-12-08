@@ -4,6 +4,7 @@ import type { Opcion } from "@/compartido/ui/PantallaRecurso"
 import { claseBotonPrincipal, claseBotonSecundario, claseEntrada } from "@/compartido/ui/PantallaRecurso"
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
 import { clienteHttp } from "@/nucleo/http/clienteHttp"
+import { useDocumentoOcupado } from "@/compartido/api/validacionRemota"
 import type { InscripcionRespuestaDto, InscripcionSolicitudDto } from "../dtos/inscripcionDto"
 import { inscripcionServicio } from "../servicios/inscripcionServicio"
 import CamposAcudiente, {
@@ -187,11 +188,14 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
   const tipoNombre = tipos.find((t) => t.valor === datos.idTipoDocumento)?.etiqueta ?? ""
   const avisoTipo = useMemo(() => errorTipoParaEdad(tipoNombre, edad), [tipoNombre, edad])
 
-  // Validación en vivo: el formato de cada campo se revisa al escribir y, después del
-  // primer intento de guardar, el formulario completo se revisa en cada cambio
+  // Validación en tiempo real: cada campo se revisa mientras se escribe (formato, reglas y
+  // documento repetido). Los errores aparecen en los campos ya tocados y, al guardar, en todos.
   const [intento, setIntento] = useState(false)
+  const [tocados, setTocados] = useState<Set<string>>(new Set())
+  const documentoOcupado = useDocumentoOcupado(datos.documento)
   const cambiar = (campo: keyof typeof datosVacios, valor: string) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }))
+    setTocados((prev) => (prev.has(campo) ? prev : new Set(prev).add(campo)))
     const formato =
       campo === "nombre" ? (valor.trim() ? errorNombre(valor) : undefined)
       : campo === "documento" ? errorDocumento(tipoNombre, valor)
@@ -214,6 +218,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
     if (!datos.idTipoDocumento) e.idTipoDocumento = "Elige el tipo de documento."
     const errorDoc = errorDocumento(tipoNombre, datos.documento)
     if (errorDoc) e.documento = errorDoc
+    else if (documentoOcupado) e.documento = "Ya hay una persona registrada con este documento."
     const errorTel = errorTelefono(datos.telefono)
     if (errorTel) e.telefono = errorTel
     if (datos.email && !correoValido(datos.email)) e.email = "Escribe un correo válido."
@@ -261,9 +266,10 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       e.responsables = tr("El acudiente no paga: agrega al responsable de pago.")
     }
 
-    setErrores(e)
-    setErroresAcudientes(porAcudiente)
-    setErroresResponsables(porResponsable)
+    // Antes del primer intento solo se marcan los campos que la persona ya tocó
+    setErrores(intento ? e : Object.fromEntries(Object.entries(e).filter(([campo]) => tocados.has(campo))))
+    setErroresAcudientes(intento ? porAcudiente : {})
+    setErroresResponsables(intento ? porResponsable : {})
     return {
       valido: !Object.keys(e).length && !Object.keys(porAcudiente).length && !Object.keys(porResponsable).length,
       conDatos,
@@ -271,9 +277,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
   }
 
   useEffect(() => {
-    if (intento) validar()
+    validar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intento, datos, acudientes, cuenta, matricular, responsables, acudientePaga, aceptaTerminos])
+  }, [intento, tocados, documentoOcupado, datos, acudientes, cuenta, matricular, responsables, acudientePaga, aceptaTerminos])
 
   const enviar = async () => {
     setErrorGeneral(null)

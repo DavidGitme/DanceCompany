@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from app.dominio.reglas import CATEGORIA_NOTICIA, NOTICIA_DISPONIBLE, NOTICIA_EXPIRADA
 from app.dominio.repositorios.repositorio_noticias import RepositorioNoticias
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 from app.infraestructura.repositorios.comun_sql import EstadoCategoriaSql
 
 COLUMNAS = """
@@ -26,7 +26,7 @@ class RepositorioNoticiasSql(EstadoCategoriaSql, RepositorioBaseSql, Repositorio
             condiciones.append("n.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            condiciones.append(f"{sin_tildes('n.titulo')} LIKE {sin_tildes(':buscar')}")
+            condiciones.append(buscar_en("n.titulo", "tn.nombre", "es.nombre", "n.fecha_publicacion"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         if (filtros or {}).get("tipo") is not None:
             condiciones.append("n.idtiponoticia = :tipo")

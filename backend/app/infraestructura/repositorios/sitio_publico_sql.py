@@ -18,7 +18,7 @@ from app.dominio.reglas import (
     SOLICITUD_PENDIENTE,
     ahora_colombia,
 )
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado, sin_tildes
 
 
 def _filas(resultado):
@@ -239,8 +239,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             parametros["fecha"] = fecha
         if buscar:
             filtros.append(
-                f"({sin_tildes('s.nombre')} LIKE {sin_tildes(':buscar')} OR lower(s.email) LIKE lower(:buscar) "
-                "OR s.telefono LIKE :buscar)"
+                buscar_en("s.nombre", "s.email", "s.telefono", "se.nombre", "s.idAula", "s.fecha", "es.nombre")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
@@ -281,7 +280,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             filtros.append("pm.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(f"{sin_tildes('pm.nombre')} LIKE {sin_tildes(':buscar')}")
+            filtros.append(buscar_en("pm.nombre", "es.nombre", "pm.fecha_inicio"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
             self.sesion, self.COLUMNAS_PERIODO, self.ORIGEN_PERIODO, filtros, parametros,
@@ -464,8 +463,8 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             parametros[clave] = valor
         if buscar:
             condiciones.append(
-                f"({sin_tildes('pr.nombre')} LIKE {sin_tildes(':buscar')} OR pr.documento LIKE :buscar "
-                "OR lower(pr.email) LIKE lower(:buscar) OR pr.telefono LIKE :buscar)"
+                buscar_en("pr.nombre", "pr.documento", "pr.email", "pr.telefono", "c.nombre", "se.nombre",
+                          "est.nombre", "pl.nombre", "(SELECT nombre FROM estados WHERE idEstado = pr.idEstado)")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(

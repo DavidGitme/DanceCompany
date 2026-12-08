@@ -8,7 +8,7 @@ from app.dominio.reglas import (
     MENSUALIDAD_VENCIDA,
 )
 from app.dominio.repositorios.repositorio_mensualidades import RepositorioMensualidades
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 from app.infraestructura.repositorios.comun_sql import (
     NUMERO_COBRO,
     PAGADO_MENSUALIDAD,
@@ -53,8 +53,8 @@ class RepositorioMensualidadesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
             parametros["estado"] = estado
         if buscar:
             condiciones.append(
-                f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} OR p.documento LIKE :buscar "
-                f"OR {NUMERO_COBRO} LIKE upper(:buscar))"
+                buscar_en("p.nombre", "p.documento", NUMERO_COBRO, "g.nombre", "es.nombre", "me.fecha_limite",
+                          "me.fecha_pago")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.dominio.reglas import ESTADO_ACTIVO, ESTADO_INACTIVO
 from app.dominio.repositorios.repositorio_seguridad import RepositorioSeguridad
-from app.infraestructura.bd.consultas import sin_tildes
+from app.infraestructura.bd.consultas import buscar_en, sin_tildes
 from app.infraestructura.repositorios.persona_sql import condicion_persona_en_sede
 from app.infraestructura.repositorios.autenticacion_sql import RepositorioAutenticacionSql
 
@@ -84,7 +84,7 @@ class RepositorioSeguridadSql(RepositorioSeguridad):
             parametros["sede"] = sede
         if buscar and recurso == "personas":
             condiciones.append(
-                f"({sin_tildes('nombre')} LIKE {sin_tildes(':buscar')} OR documento LIKE :buscar)"
+                buscar_en("nombre", "documento", "email", "telefono")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         donde = f"WHERE {' AND '.join(condiciones)}" if condiciones else ""

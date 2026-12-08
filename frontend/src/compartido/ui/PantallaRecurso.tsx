@@ -4,6 +4,7 @@ import ConfirmDialog from "@/compartido/ui/ConfirmDialog"
 import Paginacion, { REGISTROS_POR_PAGINA } from "@/compartido/ui/Paginacion"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
+import { ESPERA_VALIDACION_MS } from "@/compartido/api/validacionRemota"
 import type { ErrorApi } from "@/nucleo/http/clienteHttp"
 
 /* ─── Tipos que describe cada módulo ─── */
@@ -84,6 +85,9 @@ export interface DefinicionRecurso<T> {
   aFormulario: (fila: T) => Valores
   aSolicitud: (valores: Valores, modo: "crear" | "editar") => Record<string, unknown>
   validar?: (valores: Valores, opciones: Record<string, Opcion[]>) => Record<string, string>
+  // Reglas que necesitan al servidor (cruces de horario, documento repetido). Se consulta
+  // mientras se escribe, con una espera corta; el backend vuelve a validar al guardar.
+  validarRemoto?: (valores: Valores, modo: "crear" | "editar") => Promise<Record<string, string>>
   // Advertencia (no bloquea) antes de inactivar
   avisoInactivar?: (fila: T) => string | undefined
   // Bloquea el borrado con un motivo
@@ -361,10 +365,24 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
   }
   const tocar = (clave: string) => setTocados((prev) => (prev.has(clave) ? prev : new Set(prev).add(clave)))
 
+  // Validación contra el servidor mientras se escribe (cruces, duplicados)
+  const [erroresRemotos, setErroresRemotos] = useState<Record<string, string>>({})
+  const consultaRemota = useRef(0)
+  useEffect(() => {
+    if (!definicion.validarRemoto) return
+    const numero = ++consultaRemota.current
+    const espera = window.setTimeout(() => {
+      definicion.validarRemoto!(valores, modo)
+        .then((encontrados) => numero === consultaRemota.current && setErroresRemotos(encontrados))
+        .catch(() => numero === consultaRemota.current && setErroresRemotos({}))
+    }, ESPERA_VALIDACION_MS)
+    return () => window.clearTimeout(espera)
+  }, [definicion, valores, modo])
+
   // Se recalcula en cada cambio; se muestra solo en los campos tocados (o todos al guardar)
   const erroresActuales = useMemo(
-    () => validarCampos(definicion.campos, valores, definicion.validar?.(valores, opciones)),
-    [definicion, valores, opciones],
+    () => validarCampos(definicion.campos, valores, { ...erroresRemotos, ...(definicion.validar?.(valores, opciones) ?? {}) }),
+    [definicion, valores, opciones, erroresRemotos],
   )
   const errores: Record<string, string> = {}
   definicion.campos.forEach(({ clave }) => {

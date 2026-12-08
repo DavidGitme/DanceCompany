@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_niveles import RepositorioNiveles
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado, sin_tildes
 
 COLUMNAS = """
     n.idNivel AS "idNivel", n.nombre, n.orden,
@@ -21,7 +21,7 @@ class RepositorioNivelesSql(RepositorioBaseSql, RepositorioNiveles):
             filtros.append("n.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(f"{sin_tildes('n.nombre')} LIKE {sin_tildes(':buscar')}")
+            filtros.append(buscar_en("n.nombre", "n.orden", "n.edad_minima", "n.edad_maxima", "es.nombre"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
             self.sesion, COLUMNAS, ORIGEN, filtros, parametros, "n.orden", pagina, tamano

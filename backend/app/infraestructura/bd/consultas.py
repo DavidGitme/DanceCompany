@@ -13,6 +13,16 @@ def sin_tildes(expresion: str) -> str:
     return f"translate(lower(trim({expresion})), '{CON_TILDE}', '{SIN_TILDE}')"
 
 
+def buscar_en(*expresiones: str) -> str:
+    """Busca el texto en varias columnas del listado a la vez, sin tildes ni mayúsculas.
+
+    concat_ws une las columnas (ignora los NULL y convierte fechas y números a texto).
+    Usa el parámetro :buscar, que el repositorio llena con %texto%.
+    """
+    columnas = "concat_ws(' ', " + ", ".join(expresiones) + ")"
+    return f"({sin_tildes(columnas)} LIKE {sin_tildes(':buscar')})"
+
+
 def listar_paginado(
     sesion: Session,
     columnas: str,

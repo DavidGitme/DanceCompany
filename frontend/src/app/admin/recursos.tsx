@@ -1,4 +1,5 @@
 import { recursoApi } from "@/compartido/api/recursos"
+import { clienteHttp } from "@/nucleo/http/clienteHttp"
 import type { DefinicionRecurso, Opcion, Valores } from "@/compartido/ui/PantallaRecurso"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 
@@ -123,6 +124,14 @@ const personaASolicitud = (v: Valores) => ({
   email: opcional(v, "email"),
   fecha_nacimiento: opcional(v, "fecha_nacimiento"),
 })
+
+// Documento repetido (en tiempo real, solo al crear): el backend vuelve a validarlo al guardar
+const documentoRepetido = async (v: Valores, modo: "crear" | "editar"): Promise<Record<string, string>> => {
+  const documento = texto(v, "documento").replace(/[\s.-]/g, "")
+  if (modo !== "crear" || documento.length < 5) return {}
+  const r = await clienteHttp.get<{ disponible: boolean }>(`/catalogos/documento-disponible?documento=${encodeURIComponent(documento)}`)
+  return r.disponible ? {} : { documento: "Ya hay una persona registrada con este documento." }
+}
 
 const validarFecha = (v: Valores): Record<string, string> =>
   texto(v, "fecha_nacimiento") && new Date(texto(v, "fecha_nacimiento")) > new Date()
@@ -298,6 +307,7 @@ export const instructores: DefinicionRecurso<Instructor> = {
     sedes: (v.sedes as string[]).map(Number),
   }),
   validar: validarNacimiento,
+  validarRemoto: documentoRepetido,
   avisoInactivar: (i) => avisoGrupos(i.gruposActivos),
 }
 

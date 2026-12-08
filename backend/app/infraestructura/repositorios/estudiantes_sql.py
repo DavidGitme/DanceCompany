@@ -2,11 +2,10 @@ from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_estudiantes import RepositorioEstudiantes
-from app.infraestructura.bd.consultas import listar_paginado
+from app.infraestructura.bd.consultas import buscar_en, listar_paginado
 from app.infraestructura.repositorios.persona_sql import (
     COLUMNAS_PERSONA,
     PersonaSql,
-    filtro_buscar_persona,
 )
 
 COLUMNAS = f"""
@@ -32,7 +31,13 @@ class RepositorioEstudiantesSql(PersonaSql, RepositorioEstudiantes):
             filtros.append("e.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(filtro_buscar_persona())
+            # Columnas del listado + grupos y niveles de sus matrículas
+            filtros.append(
+                buscar_en("p.nombre", "p.documento", "p.email", "p.telefono", "td.nombre", "es.nombre", "s.nombre")[:-1]
+                + " OR EXISTS (SELECT 1 FROM matricula mb JOIN grupo gb ON gb.idGrupo = mb.idGrupo "
+                "JOIN nivel nb ON nb.idNivel = gb.idNivel WHERE mb.idEstudiante = e.idEstudiante AND "
+                + buscar_en("gb.nombre", "nb.nombre") + "))"
+            )
             parametros["buscar"] = f"%{buscar.strip()}%"
         if sede is not None:
             filtros.append("e.idSede = :sede")

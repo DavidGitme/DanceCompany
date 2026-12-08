@@ -11,7 +11,7 @@ from app.dominio.repositorios.repositorio_convocatorias import (
     RepositorioConvocatorias,
     RepositorioPostulaciones,
 )
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado, sin_tildes
 from app.infraestructura.repositorios.comun_sql import EstadoCategoriaSql
 
 # La convocatoria no tiene estado: su vigencia sale de las fechas
@@ -60,7 +60,7 @@ class RepositorioConvocatoriasSql(RepositorioBaseSql, RepositorioConvocatorias):
         condiciones, parametros = [], dict(PARAMETROS_CONTEO)
         filtros = filtros or {}
         if buscar:
-            condiciones.append(f"{sin_tildes('c.nombre')} LIKE {sin_tildes(':buscar')}")
+            condiciones.append(buscar_en("c.nombre", "tc.nombre", "pm.nombre", "s.nombre", "tp.nombre", "c.fecha_inicio"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         if filtros.get("tipo") is not None:
             condiciones.append("c.idTipoconvo = :tipo")
@@ -187,7 +187,7 @@ class RepositorioPostulacionesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
             parametros["estado"] = estado
         if buscar:
             condiciones.append(
-                f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} OR p.documento LIKE :buscar)"
+                buscar_en("p.nombre", "p.documento", "c.nombre", "es.nombre", "ce.beneficio", "s.nombre")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():
