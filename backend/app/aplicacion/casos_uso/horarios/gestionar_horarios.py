@@ -1,3 +1,5 @@
+from datetime import date
+
 from app.aplicacion.casos_uso.gestionar_registro import GestionarRegistro
 from app.dominio.excepciones.errores import Conflicto, DatoInvalido
 from app.dominio.reglas import DIAS_SEMANA, ESTADO_ACTIVO, normalizar_dia
@@ -12,12 +14,19 @@ def dia_valido(dia: str) -> str:
 
 
 class GestionarHorarios(GestionarRegistro):
-    """Bloques semanales de cada grupo. No tienen estado: se eliminan físicamente."""
+    """Bloques semanales de cada grupo (Agenda de programas de formación). No tienen
+    estado: se eliminan físicamente. Con agenda, tampoco chocan con otro grupo del mismo
+    instructor ni con castings o talleres ya programados ese día de la semana."""
 
     recurso = "horario"
     mensaje_no_encontrado = "Horario no encontrado"
     campos = ("idGrupo", "dia_semana", "hora_inicio", "hora_fin")
     repositorio: RepositorioHorarios
+
+    def __init__(self, repositorio: RepositorioHorarios, agenda=None, hoy=None):
+        super().__init__(repositorio)
+        self.agenda = agenda
+        self.hoy = hoy or date.today
 
     def listar(self, buscar, pagina, tamano, filtros=None):
         filtros = dict(filtros or {})
@@ -49,3 +58,9 @@ class GestionarHorarios(GestionarRegistro):
                 f"El aula ya está ocupada el {dia} de {cruce['hora_inicio']:%H:%M} a "
                 f"{cruce['hora_fin']:%H:%M} por el grupo '{cruce['grupo']}'."
             )
+        if self.agenda:
+            mensaje = self.agenda.cruce_semanal(
+                dia, inicio, fin, grupo["idAula"], grupo.get("idInstructor"), datos["idGrupo"], self.hoy()
+            )
+            if mensaje:
+                raise Conflicto(mensaje)

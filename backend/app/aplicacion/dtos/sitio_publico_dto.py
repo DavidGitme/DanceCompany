@@ -273,6 +273,9 @@ class PreinscripcionRespuesta(BaseModel):
     idEstudiante: int | None = None
     idEstado: int
     estado: str
+    # Nivel asignado en el último casting (sugerencia al inscribir)
+    idNivelSugerido: int | None = None
+    nivelSugerido: str | None = None
 
 
 class EstadoOpcion(BaseModel):

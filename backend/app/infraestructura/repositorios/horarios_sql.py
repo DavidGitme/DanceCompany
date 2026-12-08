@@ -59,8 +59,8 @@ class RepositorioHorariosSql(RepositorioBaseSql, RepositorioHorarios):
     def obtener_grupo(self, id_grupo):
         fila = self.sesion.execute(
             text(
-                'SELECT idGrupo AS "idGrupo", nombre, idAula AS "idAula", idEstado AS "idEstado" '
-                "FROM grupo WHERE idGrupo = :id"
+                'SELECT idGrupo AS "idGrupo", nombre, idAula AS "idAula", idInstructor AS "idInstructor", '
+                'idEstado AS "idEstado" FROM grupo WHERE idGrupo = :id'
             ),
             {"id": id_grupo},
         ).mappings().first()

@@ -423,7 +423,13 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         pr.telefono_acudiente AS "telefonoAcudiente", pr.email_acudiente AS "emailAcudiente",
         pr.autoriza_datos AS "autorizaDatos",
         pr.fecha_confirmacion AS "fechaConfirmacion", pr.creado, pr.fecha_estado AS "fechaEstado",
-        pr.idEstudiante AS "idEstudiante", pr.idEstado AS "idEstado", es.nombre AS estado
+        pr.idEstudiante AS "idEstudiante", pr.idEstado AS "idEstado", es.nombre AS estado,
+        (SELECT cp.idNivelAsignado FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+          WHERE cp.idPreinscripcion = pr.idPreinscripcion AND cp.idNivelAsignado IS NOT NULL
+          ORDER BY ca.fecha DESC LIMIT 1) AS "idNivelSugerido",
+        (SELECT n.nombre FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+          JOIN nivel n ON n.idNivel = cp.idNivelAsignado
+          WHERE cp.idPreinscripcion = pr.idPreinscripcion ORDER BY ca.fecha DESC LIMIT 1) AS "nivelSugerido"
     """
     ORIGEN_PREINSCRIPCION = """
         FROM preinscripcion pr

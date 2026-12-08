@@ -13,7 +13,11 @@ COLUMNAS = f"""
     e.idSede AS "idSede", s.nombre AS sede, e.idEstado AS "idEstado", es.nombre AS estado,
     COALESCE((SELECT json_agg(json_build_object('idGrupo', g.idGrupo, 'nombre', g.nombre) ORDER BY g.nombre)
                 FROM matricula m JOIN grupo g ON g.idGrupo = m.idGrupo
-               WHERE m.idEstudiante = e.idEstudiante AND g.idEstado = :activo), '[]') AS grupos
+               WHERE m.idEstudiante = e.idEstudiante AND g.idEstado = :activo), '[]') AS grupos,
+    -- Nivel que asignó el último casting (solo se sugiere al matricular)
+    (SELECT n.nombre FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+      JOIN nivel n ON n.idNivel = cp.idNivelAsignado
+      WHERE cp.idEstudiante = e.idEstudiante ORDER BY ca.fecha DESC LIMIT 1) AS "nivelSugerido"
 """
 ORIGEN = """
     FROM estudiante e

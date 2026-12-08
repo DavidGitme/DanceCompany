@@ -241,3 +241,22 @@ def ahora_colombia():
     from datetime import datetime, timedelta, timezone
 
     return datetime.now(timezone(timedelta(hours=-5))).replace(tzinfo=None)
+
+
+# ---------- Castings y agenda (bd/09) ----------
+CATEGORIA_CASTING = "casting"
+CASTING_PROGRAMADO = "Programado"
+CASTING_REALIZADO = "Realizado"
+CASTING_CANCELADO = "Cancelado"
+
+CATEGORIA_PARTICIPANTE = "casting_participante"
+PARTICIPANTE_CITADO = "Citado"
+PARTICIPANTE_EVALUADO = "Evaluado"
+# Se guarda sin tilde, igual que los días ("Miercoles"); la pantalla lo muestra con tilde
+PARTICIPANTE_NO_ASISTIO = "No asistio"
+
+TIPOS_CASTING = ("Individual", "Grupal")
+CALIFICACION_MINIMA = 0
+CALIFICACION_MAXIMA = 5
+# Una agenda se consulta por semanas; el máximo evita consultas enormes
+DIAS_MAXIMOS_AGENDA = 31
