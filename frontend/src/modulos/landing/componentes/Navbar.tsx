@@ -24,7 +24,7 @@ const principales = [
 // Secundarios: en el menú "Más" (escritorio) y en el menú completo (pantallas angostas)
 const secundarios = [
   { label: 'Horarios', href: '#horarios' },
-  { label: 'Preinscripción', href: '#preinscripcion' },
+  { label: 'Pre-matrícula', href: '#preinscripcion' },
   { label: 'Alquila un aula', href: '#alquiler' },
 ];
 const todos = [{ label: 'Inicio', href: '#inicio' }, ...principales, ...secundarios];

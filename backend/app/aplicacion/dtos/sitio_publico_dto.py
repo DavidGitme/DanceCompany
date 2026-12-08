@@ -169,7 +169,7 @@ class ConvocatoriaPublica(BaseModel):
     edadMin: int | None = None
     edadMax: int | None = None
     cupos: int | None = None
-    # Preinscripciones que se reciben antes de pasar a la lista de espera (el doble de los cupos)
+    # Pre-matrículas que se reciben antes de pasar a la lista de espera (el doble de los cupos)
     limitePreinscripcion: int | None = None
     disponibles: int | None = None
     listaEspera: bool = False

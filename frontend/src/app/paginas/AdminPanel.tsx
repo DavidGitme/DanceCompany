@@ -19,7 +19,7 @@ import { AdministrationProvider } from "@/modulos/pagos"
 import EstadoCuenta from "@/modulos/matriculas/componentes/EstadoCuenta"
 import CambiarEstadoCobro from "@/modulos/pagos/componentes/CambiarEstadoCobro"
 import PrecioMatricula from "@/modulos/pagos/componentes/PrecioMatricula"
-import ResumenCartera, { ALTO_RESUMEN } from "@/modulos/pagos/componentes/ResumenCartera"
+import ResumenCartera from "@/modulos/pagos/componentes/ResumenCartera"
 import TarjetaMetodo from "@/modulos/pagos/componentes/TarjetaMetodo"
 import type { PreinscripcionOrigen } from "@/modulos/estudiantes/componentes/InscripcionEstudiante"
 import RolesPrivilegiosScreen from "@/modulos/seguridad/paginas/RolesPrivilegiosScreen"
@@ -87,7 +87,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   })
   const [recargarLista, setRecargarLista] = useState(0)
   const [inscribiendo, setInscribiendo] = useState(false)
-  // Inscripción que sale de una preinscripción del sitio (datos llenos)
+  // Inscripción que sale de una pre-matrícula del sitio (datos llenos)
   const [desdePreinscripcion, setDesdePreinscripcion] = useState<PreinscripcionOrigen | null>(null)
   const [estadoCuenta, setEstadoCuenta] = useState<number | null>(null)
   const [cambiandoCobro, setCambiandoCobro] = useState<recursos.Cobro | null>(null)
@@ -102,7 +102,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const [invitando, setInvitando] = useState<recursos.Instructor | null>(null)
   const [procesandoInvitacion, setProcesandoInvitacion] = useState(false)
   const [errorInvitacion, setErrorInvitacion] = useState<string | undefined>()
-  // Ids de estados de preinscripción y de solicitud de espacio (se buscan por nombre)
+  // Ids de estados de pre-matrícula y de solicitud de espacio (se buscan por nombre)
   const [estadosSitio, setEstadosSitio] = useState<{ pre: EstadosPorNombre; sol: EstadosPorNombre }>({ pre: {}, sol: {} })
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [menuMovil, setMenuMovil] = useState(false)
@@ -238,7 +238,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
             )}
             {fila.estado === "En lista de espera" && Confirmada &&
               botonFila("Se liberó un cupo: confirmar", fila.nombre, "check", exito, () => decidir("/preinscripciones", fila.idPreinscripcion, Confirmada, tr("{nombre} salió de la lista de espera. Le avisamos por correo.", { nombre: fila.nombre })))}
-            {Descartada && botonFila("Descartar", fila.nombre, "cerrar", peligro, () => decidir("/preinscripciones", fila.idPreinscripcion, Descartada, tr("La preinscripción de {nombre} quedó descartada. Le avisamos por correo.", { nombre: fila.nombre })))}
+            {Descartada && botonFila("Descartar", fila.nombre, "cerrar", peligro, () => decidir("/preinscripciones", fila.idPreinscripcion, Descartada, tr("La pre-matrícula de {nombre} quedó descartada. Le avisamos por correo.", { nombre: fila.nombre })))}
           </>
         ) : null
     }
@@ -345,21 +345,12 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
             ? (fila: any) => ((fila as recursos.Grupo).idGrupoCompetencia ? recursos.definicionGrupoCompetencia(nivelAvanzado) : undefined) // eslint-disable-line @typescript-eslint/no-explicit-any
             : undefined
         }
-        alCreado={
-          activeModule === "grupos"
-            ? (r: unknown) => {
-                const avisos = (r as recursos.Grupo | undefined)?.avisos ?? []
-                if (avisos.length) setAviso(`${tr("El grupo se creó, pero no se pudo matricular a:")} ${avisos.join(" · ")}`)
-              }
-            : undefined
-        }
         antesDeLista={
           activeModule === "adm-planes" ? <PrecioMatricula editable={!sedeFija && puede(usuario, "matriculas", "editar")} />
             : activeModule === "adm-mensualidades" ? <ResumenCartera tipo="mensualidades" />
               : activeModule === "adm-pagos" ? <ResumenCartera tipo="pagos" />
                 : undefined
         }
-        alturaExtra={activeModule === "adm-mensualidades" || activeModule === "adm-pagos" ? ALTO_RESUMEN : 0}
         vistaTarjeta={activeModule === "adm-metodos-pago" ? (fila: any, acciones) => <TarjetaMetodo metodo={fila as recursos.MetodoPago} acciones={acciones} /> : undefined} // eslint-disable-line @typescript-eslint/no-explicit-any
       />
     )

@@ -347,7 +347,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         return self.periodo(identificador)
 
     # ---------- Convocatorias de matrícula (públicas) ----------
-    # Ocupan cupo de preinscripción las confirmadas, las atendidas y las que esperan
+    # Ocupan cupo de pre-matrícula las confirmadas, las atendidas y las que esperan
     # confirmar el correo con el enlace todavía vigente.
     OCUPADOS = """(SELECT COUNT(*) FROM preinscripcion pr JOIN estados ep ON ep.idEstado = pr.idEstado
                     WHERE pr.idConvocatoria = c.idConvocatoria AND ep.categoria = :cat_pre
@@ -410,7 +410,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
              "id": id_preinscripcion},
         ).scalar_one()
 
-    # ---------- Preinscripciones ----------
+    # ---------- Pre-matrículas ----------
     COLUMNAS_PREINSCRIPCION = """
         pr.idPreinscripcion AS "idPreinscripcion", pr.idConvocatoria AS "idConvocatoria", c.nombre AS convocatoria,
         c.idPeriodo AS "idPeriodo", pm.nombre AS periodo,
@@ -494,7 +494,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         return self.preinscripcion(nuevo)
 
     def confirmar_preinscripcion(self, token_hash, ahora, id_por_confirmar, id_confirmada):
-        """Marca Confirmada la preinscripción del enlace si está vigente. Devuelve su id o None."""
+        """Marca Confirmada la pre-matrícula del enlace si está vigente. Devuelve su id o None."""
         return self._guardar(
             "UPDATE preinscripcion SET idEstado = :confirmada, fecha_confirmacion = :ahora, fecha_estado = :ahora, "
             "token_hash = NULL WHERE token_hash = :token AND token_expira >= :ahora AND idEstado = :por_confirmar "

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 export function usePaginacion<T>(
   items: T[],
@@ -6,7 +6,7 @@ export function usePaginacion<T>(
   reiniciarCon: unknown[] = [],
 ) {
   const [pagina, setPagina] = useState(1)
-  const [tamano, setTamano] = useState(tamanoInicial)
+  const tamano = tamanoInicial
 
   // Al cambiar búsqueda o filtros, vuelve a la primera página
   const clave = JSON.stringify(reiniciarCon)
@@ -21,11 +21,6 @@ export function usePaginacion<T>(
     [items, paginaSegura, tamano],
   )
 
-  const cambiarTamano = useCallback((n: number) => {
-    setTamano(n)
-    setPagina(1)
-  }, [])
-
   return {
     visibles,
     pagina: paginaSegura,
@@ -37,7 +32,6 @@ export function usePaginacion<T>(
       tamano,
       totalPaginas,
       onPagina: setPagina,
-      onTamano: cambiarTamano,
     },
   }
 }

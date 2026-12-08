@@ -62,7 +62,7 @@ export const navegacion: NodoNavegacion[] = [
     hijos: [
       { id: 'adm-periodos', etiqueta: 'Periodos de matrícula', permiso: 'matriculas' },
       { id: 'estudiantes', etiqueta: 'Estudiantes', permiso: 'estudiantes' },
-      { id: 'adm-preinscripciones', etiqueta: 'Preinscripciones', permiso: 'matriculas' },
+      { id: 'adm-preinscripciones', etiqueta: 'Pre-matrículas', permiso: 'matriculas' },
       { id: 'adm-matriculas', etiqueta: 'Matrículas', permiso: 'matriculas' },
       { id: 'adm-mensualidades', etiqueta: 'Mensualidades', permiso: 'pagos' },
       { id: 'adm-pagos', etiqueta: 'Pagos y abonos', permiso: 'pagos' },

@@ -57,7 +57,7 @@ class InscripcionSolicitud(BaseModel):
     cuotas: int = Field(default=1, gt=0, le=12)
     aceptaTerminos: bool = False
     terminosVersion: str | None = Field(default=None, max_length=10)
-    # Preinscripción del sitio de la que sale esta inscripción
+    # Pre-matrícula del sitio de la que sale esta inscripción
     idPreinscripcion: int | None = Field(default=None, gt=0)
     # Cuenta para el portal del estudiante: su usuario es el número de documento.
     # Con clave, la sede se la entrega en persona; sin clave, le llega un enlace al correo

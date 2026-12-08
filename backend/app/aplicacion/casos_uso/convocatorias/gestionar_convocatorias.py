@@ -44,7 +44,7 @@ class GestionarConvocatorias(GestionarRegistro):
 
     def validar_eliminacion(self, registro):
         if registro.get("preinscritos"):
-            raise Conflicto("No se puede eliminar: la convocatoria ya tiene preinscripciones.")
+            raise Conflicto("No se puede eliminar: la convocatoria ya tiene pre-matrículas.")
         if registro["postulados"]:
             raise Conflicto("No se puede eliminar: la convocatoria ya tiene estudiantes postulados.")
         if self.repositorio.tiene_grupo_competencia(registro["idConvocatoria"]):

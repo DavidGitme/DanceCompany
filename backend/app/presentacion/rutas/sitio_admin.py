@@ -2,7 +2,7 @@
 
 - Planes (permiso pagos) y periodos de matrícula (permiso matriculas): son de toda la
   academia, como los demás catálogos compartidos.
-- Preinscripciones (matriculas) y solicitudes de espacio (aulas): cada administrador de
+- Pre-matrículas (matriculas) y solicitudes de espacio (aulas): cada administrador de
   sede solo ve y responde las de su sede.
 """
 
@@ -106,8 +106,8 @@ def estado_periodo(identificador: int, solicitud: CambioEstadoSolicitud, gestor=
     return gestor.cambiar_estado(identificador, solicitud.idEstado)
 
 
-# ---------- Preinscripciones ----------
-preinscripciones = APIRouter(prefix="/preinscripciones", tags=["Preinscripciones"])
+# ---------- Pre-matrículas ----------
+preinscripciones = APIRouter(prefix="/preinscripciones", tags=["Pre-matrículas"])
 permiso_pre = [Depends(requiere_permiso("matriculas")), Depends(alcance_sede("preinscripciones"))]
 
 

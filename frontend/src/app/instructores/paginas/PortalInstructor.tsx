@@ -9,7 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react"
-import Paginacion from "@/compartido/ui/Paginacion"
+import Paginacion, { REGISTROS_POR_PAGINA } from "@/compartido/ui/Paginacion"
 import Button from "@/compartido/ui/Button"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 import logoFna from "@/recursos/logo-fna.webp"
@@ -91,7 +91,7 @@ export default function PortalInstructor({ onSalir }: PortalInstructorProps) {
   )
 }
 
-function usePaginacion<T>(elementos: T[], tamanoInicial = 6) {
+function usePaginacion<T>(elementos: T[], tamanoInicial = REGISTROS_POR_PAGINA) {
   const [pagina, setPagina] = useState(1)
   const [tamano, setTamano] = useState(tamanoInicial)
 
@@ -407,7 +407,7 @@ function GruposInstructor({
       (!nivel || grupo.nivel === nivel) &&
       (!sede || grupo.sede === sede),
   )
-  const paginacionGrupos = usePaginacion(grupos, 6)
+  const paginacionGrupos = usePaginacion(grupos)
 
   return (
     <div className="space-y-6">
@@ -528,7 +528,6 @@ function GruposInstructor({
             total={paginacionGrupos.total}
             tamano={paginacionGrupos.tamano}
             onPagina={paginacionGrupos.setPagina}
-            onTamano={paginacionGrupos.setTamano}
           />
         </div>
       )}
@@ -686,7 +685,6 @@ function EstudiantesInstructor() {
       total={paginacionEstudiantes.total}
       tamano={paginacionEstudiantes.tamano}
       onPagina={paginacionEstudiantes.setPagina}
-      onTamano={paginacionEstudiantes.setTamano}
       />
       </div>
 
@@ -711,7 +709,7 @@ function DetalleGrupo({
   const estudiantes = estudiantesInstructor.filter(
     (estudiante) => estudiante.idGrupo === grupo.idGrupo,
   )
-  const paginacionEstudiantes = usePaginacion(estudiantes, 8)
+  const paginacionEstudiantes = usePaginacion(estudiantes)
   const paginacion = usePaginacion(estudiantes)
 
   return (
@@ -774,7 +772,6 @@ function DetalleGrupo({
   total={paginacion.total}
   tamano={paginacion.tamano}
   onPagina={paginacion.setPagina}
-  onTamano={paginacion.setTamano}
 />
       </section>
     </div>

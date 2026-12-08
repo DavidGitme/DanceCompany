@@ -1,7 +1,7 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import ConfirmDialog from "@/compartido/ui/ConfirmDialog"
-import Paginacion from "@/compartido/ui/Paginacion"
+import Paginacion, { REGISTROS_POR_PAGINA } from "@/compartido/ui/Paginacion"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
 import type { ErrorApi } from "@/nucleo/http/clienteHttp"
@@ -153,10 +153,7 @@ interface ContextoLista {
 }
 
 const contextos = new Map<string, ContextoLista>()
-// Filas que caben en la pantalla sin hacer scroll (encabezado, filtros y paginador ocupan ~440px; cada fila ~64px)
-const filasQueCaben = (extra = 0) =>
-  typeof window === "undefined" ? 10 : Math.max(3, Math.min(25, Math.floor((window.innerHeight - 440 - extra) / 64)))
-const contextoInicial = (extra = 0): ContextoLista => ({ pagina: 1, tamano: filasQueCaben(extra), buscar: "", estado: "", filtros: {} })
+const contextoInicial = (): ContextoLista => ({ pagina: 1, tamano: REGISTROS_POR_PAGINA, buscar: "", estado: "", filtros: {} })
 
 const ESTADO_ACTIVO = 1
 const ESTADO_INACTIVO = 2
@@ -779,8 +776,6 @@ interface PantallaRecursoProps<T> {
   alCreado?: (respuesta: unknown) => void
   // Muestra cada registro como tarjeta en lugar de la tabla (métodos de pago)
   vistaTarjeta?: (fila: T, acciones: ReactNode) => ReactNode
-  // Alto en px que ocupa `antesDeLista`, para calcular cuántas filas caben sin scroll
-  alturaExtra?: number
 }
 
 type Accion<T> = { tipo: "estado" | "eliminar"; fila: T } | null
@@ -802,13 +797,15 @@ export default function PantallaRecurso<T extends FilaBase>({
   definicionEdicion,
   alCreado,
   vistaTarjeta,
-  alturaExtra = 0,
 }: PantallaRecursoProps<T>) {
   // Lo que el rol puede hacer en el módulo; el backend vuelve a validar cada acción
   const permitido = (accion: string) => !privilegios || privilegios.includes(accion)
   const permiteCrear = permiteCrearProp && permitido("crear")
   const definicion = useMemo(() => conSedeFija(definicionBase, sedeFija), [definicionBase, sedeFija])
-  const [contexto, setContexto] = useState<ContextoLista>(() => contextos.get(definicion.id) ?? (vistaTarjeta ? { ...contextoInicial(), tamano: 8 } : contextoInicial(alturaExtra)))
+  const [contexto, setContexto] = useState<ContextoLista>(() => {
+    const guardado = contextos.get(definicion.id)
+    return guardado ? { ...guardado, tamano: REGISTROS_POR_PAGINA } : contextoInicial()
+  })
   const [busqueda, setBusqueda] = useState(contexto.buscar)
   const [filas, setFilas] = useState<T[]>([])
   const [total, setTotal] = useState(0)
@@ -1262,15 +1259,15 @@ export default function PantallaRecurso<T extends FilaBase>({
             </>
             )}
 
-            <Paginacion
-              total={total}
-              pagina={contexto.pagina}
-              tamano={contexto.tamano}
-              totalPaginas={totalPaginas}
-              onPagina={(pagina) => setContexto((prev) => ({ ...prev, pagina }))}
-              onTamano={(tamano) => actualizar({ tamano })}
-              opciones={vistaTarjeta ? [8, 16, 32] : [...new Set([filasQueCaben(alturaExtra), 10, 20, 50, 100])].sort((a, b) => a - b)}
-            />
+            {total > REGISTROS_POR_PAGINA && (
+              <Paginacion
+                total={total}
+                pagina={contexto.pagina}
+                tamano={contexto.tamano}
+                totalPaginas={totalPaginas}
+                onPagina={(pagina) => setContexto((prev) => ({ ...prev, pagina }))}
+              />
+            )}
           </div>
         )}
       </div>

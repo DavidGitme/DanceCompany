@@ -60,7 +60,6 @@ export interface Grupo extends ConEstado {
   idConvocatoria: number | null
   convocatoria: string | null
   integrantes: { idEstudiante: number; nombre: string; documento: string }[]
-  avisos?: string[]
 }
 export interface Aula extends ConEstado { idAula: number; capacidad: number; idSede: number; sede: string; gruposActivos: number }
 export interface MetodoPago { idMetodo: number; nombre: string; registrosAsociados: number }
@@ -389,16 +388,13 @@ export const grupos: DefinicionRecurso<Grupo> = {
       (await recursoApi.listar<{ idConvocatoria: number; nombre: string; aceptados: number }>("/convocatorias", { tamano: 100 })).datos
         .filter((c) => c.aceptados > 0)
         .map((c) => ({ valor: String(c.idConvocatoria), etiqueta: `${c.nombre} · ${plural(c.aceptados, "aceptado", "aceptados")}` })),
-    // Regular: con nivel (edad del nivel). Competencia: sin nivel
     aceptadosGrupo: async (v) =>
       (
         await recursoApi.opciones<{ idEstudiante: number; nombre: string; edad: number | null }>("/grupos/candidatos", {
-          convocatoria: texto(v, "aceptadosConvocatoria") || texto(v, "idConvocatoria"),
+          convocatoria: texto(v, "idConvocatoria"),
           sede: texto(v, "idSede"),
-          nivel: texto(v, "aceptadosConvocatoria") ? texto(v, "idNivel") : undefined,
         })
       ).map((e) => ({ valor: String(e.idEstudiante), etiqueta: e.edad !== null ? `${e.nombre} · ${e.edad} años` : e.nombre })),
-    planes: () => opcionesDe<{ idPlan: number; nombre: string; valor: string }>("/publico/planes", "idPlan", (p) => `${p.nombre} · ${formatoPesos(p.valor)}`),
   },
   columnas: [
     { clave: "nombre", etiqueta: "Grupo" },
@@ -420,17 +416,6 @@ export const grupos: DefinicionRecurso<Grupo> = {
     { clave: "idAula", etiqueta: "Aula", tipo: "seleccion", fuente: "aulasSede", dependeDe: "idSede", requerido: true, ancho: "mitad" },
     { clave: "idInstructor", etiqueta: "Instructor", tipo: "seleccion", fuente: "instructoresSede", dependeDe: "idSede", requerido: true, ancho: "mitad", ayuda: "Solo aparecen instructores asignados a la sede." },
     { clave: "capacidad", etiqueta: "Capacidad", tipo: "numero", requerido: true, min: 1, max: 200, ancho: "mitad", ayuda: "No puede superar la capacidad del aula." },
-    // Opcional: matricular de una vez a los aceptados de una convocatoria
-    {
-      clave: "aceptadosConvocatoria", etiqueta: "Convocatoria", tipo: "seleccion", fuente: "convocatoriasConAceptados", soloCrear: true,
-      seccion: "Estudiantes aceptados (opcional)", ayuda: "Matricula en este grupo a estudiantes aceptados en una convocatoria.",
-    },
-    {
-      clave: "aceptados", etiqueta: "Estudiantes aceptados", tipo: "multiple", fuente: "aceptadosGrupo", dependeDe: "aceptadosConvocatoria,idSede,idNivel", soloCrear: true,
-      ayuda: "Aparecen los aceptados de la sede con la edad del nivel.",
-    },
-    { clave: "aceptadosPlan", etiqueta: "Plan de pago", tipo: "seleccion", fuente: "planes", soloCrear: true, ancho: "mitad", ayuda: "Para quien no eligió plan en la preinscripción." },
-    { clave: "aceptadosTerminos", etiqueta: "Términos", tipo: "casilla", soloCrear: true, textoCasilla: "Los estudiantes (o sus acudientes) aceptaron en la sede los términos y condiciones vigentes." },
   ],
   aFormulario: (g) => ({
     nombre: g.nombre,
@@ -442,41 +427,21 @@ export const grupos: DefinicionRecurso<Grupo> = {
     idInstructor: String(g.idInstructor),
     capacidad: String(g.capacidad),
   }),
-  aSolicitud: (v, modo) => {
-    const seleccion = ((v.aceptados as string[]) ?? []).map(Number)
-    return {
-      nombre: texto(v, "nombre"),
-      idNivel: numero(v, "idNivel"),
-      idEstilo: numero(v, "idEstilo"),
-      idTipoGrupo: numero(v, "idTipoGrupo"),
-      idSede: numero(v, "idSede"),
-      idAula: numero(v, "idAula"),
-      idInstructor: numero(v, "idInstructor"),
-      capacidad: numero(v, "capacidad"),
-      ...(modo === "crear" && seleccion.length
-        ? {
-            aceptados: {
-              idConvocatoria: numero(v, "aceptadosConvocatoria"),
-              estudiantes: seleccion,
-              idPlan: numero(v, "aceptadosPlan"),
-              aceptaTerminos: texto(v, "aceptadosTerminos") === "si",
-              terminosVersion: TERMINOS_VERSION,
-            },
-          }
-        : {}),
-    }
-  },
+  aSolicitud: (v) => ({
+    nombre: texto(v, "nombre"),
+    idNivel: numero(v, "idNivel"),
+    idEstilo: numero(v, "idEstilo"),
+    idTipoGrupo: numero(v, "idTipoGrupo"),
+    idSede: numero(v, "idSede"),
+    idAula: numero(v, "idAula"),
+    idInstructor: numero(v, "idInstructor"),
+    capacidad: numero(v, "capacidad"),
+  }),
   validar: (v, opciones): Record<string, string> => {
     const errores: Record<string, string> = {}
     const aula = opciones.aulasSede?.find((a) => a.valor === texto(v, "idAula"))
     const maximo = Number(aula?.extra?.capacidad)
     if (maximo && numero(v, "capacidad") > maximo) errores.capacidad = `El aula tiene ${maximo} cupos.`
-    const elegidos = ((v.aceptados as string[]) ?? []).length
-    if (elegidos) {
-      if (elegidos > numero(v, "capacidad")) errores.aceptados = `Elegiste ${elegidos} y el grupo tiene ${numero(v, "capacidad")} cupos.`
-      if (!texto(v, "aceptadosPlan")) errores.aceptadosPlan = "Elige el plan de pago."
-      if (texto(v, "aceptadosTerminos") !== "si") errores.aceptadosTerminos = "Confirma que aceptaron los términos."
-    }
     return errores
   },
 }
@@ -486,7 +451,7 @@ export const grupos: DefinicionRecurso<Grupo> = {
  * Nivel Avanzado por defecto; integrantes = aceptados de la convocatoria en la sede.
  */
 export function definicionGrupoCompetencia(idNivelAvanzado: string | undefined): DefinicionRecurso<Grupo> {
-  const campos = grupos.campos.filter((c) => !["idTipoGrupo", "aceptadosConvocatoria", "aceptados", "aceptadosPlan", "aceptadosTerminos"].includes(c.clave))
+  const campos = grupos.campos.filter((c) => c.clave !== "idTipoGrupo")
   return {
     ...grupos,
     id: "grupos-competencia",
@@ -797,7 +762,7 @@ export const convocatorias: DefinicionRecurso<Convocatoria> = {
   singular: "convocatoria",
   genero: "f",
   grupo: "Comunicación",
-  descripcion: "Las de matrícula pertenecen a un periodo y reciben preinscripciones del sitio; las demás son becas, audiciones o competencias. Con cupos, se reciben hasta el doble y luego hay lista de espera.",
+  descripcion: "Las de matrícula pertenecen a un periodo y reciben pre-matrículas del sitio; las demás son becas, audiciones o competencias. Con cupos, se reciben hasta el doble y luego hay lista de espera.",
   ruta: "/convocatorias",
   idClave: "idConvocatoria",
   nombreFila: (c) => c.nombre,
@@ -837,12 +802,12 @@ export const convocatorias: DefinicionRecurso<Convocatoria> = {
   campos: [
     { clave: "nombre", etiqueta: "Nombre", requerido: true, min: 3, max: 50, placeholder: "Ej. Hip Hop Kids 2027-1" },
     { clave: "idTipoConvocatoria", etiqueta: "Tipo", tipo: "seleccion", fuente: "tiposConvocatoria", requerido: true, ancho: "mitad" },
-    { clave: "idPeriodo", etiqueta: "Periodo de matrícula", tipo: "seleccion", fuente: "periodosOpciones", ancho: "mitad", ayuda: "Vacío = no recibe preinscripciones (competencia, beca)." },
+    { clave: "idPeriodo", etiqueta: "Periodo de matrícula", tipo: "seleccion", fuente: "periodosOpciones", ancho: "mitad", ayuda: "Vacío = no recibe pre-matrículas (competencia, beca)." },
     { clave: "fecha_inicio", etiqueta: "Fecha de inicio", tipo: "fecha", requerido: true, ancho: "mitad" },
     { clave: "fecha_fin", etiqueta: "Fecha de cierre", tipo: "fecha", ancho: "mitad", ayuda: "Vacía = hasta que cierre el periodo." },
     { clave: "idSede", etiqueta: "Se ofrece en", tipo: "seleccion", fuente: "sedesConTodas", ancho: "mitad", seccion: "Para quién es" },
     { clave: "idTipoPublico", etiqueta: "Público", tipo: "seleccion", fuente: "tiposPublico", ancho: "mitad", ayuda: "Vacío = todas las edades." },
-    { clave: "cupos", etiqueta: "Cupos", tipo: "numero", min: 1, max: 1000, ancho: "mitad", ayuda: "Vacío = sin límite. Se reciben hasta el doble de preinscripciones." },
+    { clave: "cupos", etiqueta: "Cupos", tipo: "numero", min: 1, max: 1000, ancho: "mitad", ayuda: "Vacío = sin límite. Se reciben hasta el doble de pre-matrículas." },
     { clave: "descripcion", etiqueta: "Descripción", tipo: "area", max: 300 },
   ],
   aFormulario: (c) => ({
@@ -873,7 +838,7 @@ export const convocatorias: DefinicionRecurso<Convocatoria> = {
       : {},
   bloqueoEliminar: (c) =>
     c.preinscritos > 0
-      ? `Tiene ${plural(c.preinscritos, "preinscripción", "preinscripciones")}: no se puede eliminar.`
+      ? `Tiene ${plural(c.preinscritos, "pre-matrícula", "pre-matrículas")}: no se puede eliminar.`
       : c.postulados > 0 ? `Tiene ${plural(c.postulados, "postulado", "postulados")}: no se puede eliminar.` : undefined,
 }
 
@@ -1081,7 +1046,7 @@ export function definicionUsuarios(roles: RolApi[], sedeFija: number | null): De
   }
 }
 
-/* ─── Sitio público: planes, periodos, preinscripciones y solicitudes de espacio ─── */
+/* ─── Sitio público: planes, periodos, pre-matrículas y solicitudes de espacio ─── */
 
 export interface Plan extends ConEstado { idPlan: number; nombre: string; meses: number; valor: string; cuotas: number; descripcion: string | null }
 
@@ -1165,7 +1130,7 @@ export const periodos: DefinicionRecurso<Periodo> = {
     { clave: "fecha_fin", etiqueta: "Cierra", render: (p) => fechaHoraLarga(p.fecha_fin) },
     { clave: "sedes", etiqueta: "Sedes", render: (p) => (p.sedes.length ? p.sedes.join(", ") : "Sin convocatorias") },
     { clave: "inscripcionAbierta", etiqueta: "Inscripción", render: (p) => <StatusBadge status={p.inscripcionAbierta ? "Abierta" : p.vigencia === "Próximo" ? "Próxima" : "Cerrada"} /> },
-    { clave: "preinscripciones", etiqueta: "Preinscripciones", alinear: "derecha" },
+    { clave: "preinscripciones", etiqueta: "Pre-matrículas", alinear: "derecha" },
   ],
   detalle: [{ clave: "convocatorias", etiqueta: "Convocatorias", render: (p) => String(p.convocatorias) }],
   campos: [
@@ -1228,8 +1193,8 @@ const fechaHora = (valor: string | null) =>
 
 export const preinscripciones: DefinicionRecurso<Preinscripcion> = {
   id: "preinscripciones",
-  titulo: "Preinscripciones",
-  singular: "preinscripción",
+  titulo: "Pre-matrículas",
+  singular: "pre-matrícula",
   genero: "f",
   grupo: "Matrícula y pagos",
   descripcion: "Solicitudes del sitio a cada convocatoria. «Inscribir» abre la inscripción presencial con los datos llenos; cada cambio de estado avisa por correo.",

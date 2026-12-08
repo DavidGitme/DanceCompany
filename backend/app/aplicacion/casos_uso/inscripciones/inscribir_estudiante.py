@@ -21,9 +21,9 @@ CAMPOS_ESTUDIANTE = ("nombre", "idTipoDocumento", "documento", "telefono", "emai
 MAX_ACUDIENTES = 1
 MAX_RESPONSABLES_PAGO = 2
 ERRORES_PREINSCRIPCION = {
-    "no_existe": "La preinscripción no existe.",
-    "ya_inscrita": "Esa preinscripción ya se convirtió en una inscripción.",
-    "descartada": "La preinscripción está descartada: cámbiala de estado antes de inscribir.",
+    "no_existe": "La pre-matrícula no existe.",
+    "ya_inscrita": "Esa pre-matrícula ya se convirtió en una inscripción.",
+    "descartada": "La pre-matrícula está descartada: cámbiala de estado antes de inscribir.",
 }
 CAMPOS_PERSONA = ("nombre", "idTipoDocumento", "documento", "telefono", "email", "fecha_nacimiento")
 
@@ -88,7 +88,9 @@ class InscribirEstudiante:
         responsables = solicitud.get("responsablesPago") or []
         if len(responsables) > MAX_RESPONSABLES_PAGO:
             raise DatoInvalido(f"Se pueden agregar hasta {MAX_RESPONSABLES_PAGO} responsables de pago más.")
-        # Regla de negocio: un menor de edad no se registra sin acudiente
+        # Regla de negocio: el acudiente es solo para menores, y un menor no se registra sin él
+        if acudientes and not es_menor(datos["fecha_nacimiento"]):
+            raise DatoInvalido("El estudiante es mayor de edad: no se le registra acudiente.")
         if es_menor(datos["fecha_nacimiento"]) and not acudientes:
             raise DatoInvalido(
                 "El estudiante es menor de edad: agrega un acudiente para poder registrarlo."
@@ -185,6 +187,8 @@ class InscribirEstudiante:
         estudiante = self.estudiantes.obtener(id_estudiante)
         vinculados = self.inscripciones.acudientes_de(id_estudiante)
         es_acudiente = acudiente.get("esAcudiente", True)
+        if es_acudiente and not es_menor(estudiante.get("fecha_nacimiento")):
+            raise DatoInvalido("El estudiante es mayor de edad: no se le registra acudiente.")
         if es_acudiente and sum(1 for a in vinculados if a.get("esAcudiente", True)) >= MAX_ACUDIENTES:
             raise Conflicto("El estudiante ya tiene un acudiente. Quítalo antes de agregar otro.")
         if not es_acudiente and sum(1 for a in vinculados if not a.get("esAcudiente", True)) >= MAX_RESPONSABLES_PAGO:

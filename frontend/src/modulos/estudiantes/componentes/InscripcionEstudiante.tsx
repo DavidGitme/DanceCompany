@@ -38,7 +38,7 @@ const MAX_RESPONSABLES = 2
 const MAX_CARACTERES_TELEFONO = 15
 const TERMINOS_VERSION = "2026-11"
 
-// Datos de una preinscripción del sitio para llenar el formulario
+// Datos de una pre-matrícula del sitio para llenar el formulario
 export interface PreinscripcionOrigen {
   idPreinscripcion: number
   nombre: string
@@ -75,7 +75,7 @@ interface Props {
   cargarCatalogo: (ruta: string) => Promise<Opcion[]>
   onCerrar: () => void
   onInscrito: (respuesta: InscripcionRespuestaDto) => void
-  // Inscribir a partir de una preinscripción del sitio (datos llenos)
+  // Inscribir a partir de una pre-matrícula del sitio (datos llenos)
   preinscripcion?: PreinscripcionOrigen | null
 }
 
@@ -102,7 +102,7 @@ const datosVacios = {
   confirmarClave: "",
 }
 
-// Acudiente prellenado con lo que escribió la familia en la preinscripción
+// Acudiente prellenado con lo que escribió la familia en la pre-matrícula
 const acudienteDePreinscripcion = (p: PreinscripcionOrigen): AcudienteFormulario[] =>
   p.nombreAcudiente
     ? [{
@@ -203,7 +203,8 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
 
   // Si es menor de edad, el bloque del acudiente aparece de una vez (es obligatorio)
   useEffect(() => {
-    if (menor) setAcudientes((prev) => (prev.length ? prev : [acudienteVacio()]))
+    // Solo los menores de edad registran acudiente
+    setAcudientes((prev) => (menor ? (prev.length ? prev : [acudienteVacio()]) : []))
   }, [menor])
 
   const validar = () => {
@@ -339,7 +340,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       <MensajeError mensaje={errorGeneral} />
       {preinscripcion && (
         <p className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 font-body text-sm text-text">
-          {tr("Viene de la preinscripción a «{convocatoria}». Verifica el documento en persona antes de guardar.", { convocatoria: preinscripcion.convocatoria })}
+          {tr("Viene de la pre-matrícula a «{convocatoria}». Verifica el documento en persona antes de guardar.", { convocatoria: preinscripcion.convocatoria })}
         </p>
       )}
       <p className="mb-4 font-body text-xs text-text-muted">
@@ -394,10 +395,13 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
           </Campo>
         )}
 
-        <Seccion>{menor ? tr("Acudiente (obligatorio: es menor de edad)") : tr("Acudiente (opcional)")}</Seccion>
+        {/* El acudiente solo aparece cuando el estudiante es menor de edad */}
+        {menor && (
+          <>
+        <Seccion>{tr("Acudiente (obligatorio: es menor de edad)")}</Seccion>
         {acudientes.length === 0 && (
           <p className="font-body text-xs text-text-muted sm:col-span-2">
-            {menor ? tr("Es menor de edad: el acudiente es obligatorio para registrarlo.") : tr("Puedes registrar un acudiente si el estudiante lo necesita.")}
+            {tr("Es menor de edad: el acudiente es obligatorio para registrarlo.")}
           </p>
         )}
         {errores.acudientes && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 sm:col-span-2">{errores.acudientes}</p>}
@@ -416,7 +420,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
               setErroresAcudientes((prev) => ({ ...prev, [a.clave]: {} }))
             }}
             // Un menor no puede quedarse sin acudiente
-            onQuitar={menor && acudientes.length <= 1 ? undefined : () => setAcudientes((prev) => prev.filter((x) => x.clave !== a.clave))}
+            onQuitar={acudientes.length <= 1 ? undefined : () => setAcudientes((prev) => prev.filter((x) => x.clave !== a.clave))}
           />
         ))}
         {acudientes.length < MAX_ACUDIENTES && (
@@ -424,6 +428,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
             className={`${claseBotonSecundario} sm:col-span-2`}>
             {tr("Agregar acudiente")}
           </button>
+        )}
+
+          </>
         )}
 
         <Seccion>{tr("Quién paga")}</Seccion>

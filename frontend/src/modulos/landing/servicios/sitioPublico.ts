@@ -40,7 +40,7 @@ export interface ConvocatoriaPublica {
   edadMin: number | null
   edadMax: number | null
   cupos: number | null
-  // Preinscripciones que se reciben antes de la lista de espera (el doble de los cupos)
+  // Pre-matrículas que se reciben antes de la lista de espera (el doble de los cupos)
   limitePreinscripcion: number | null
   disponibles: number | null
   listaEspera: boolean

@@ -2,8 +2,7 @@
 
 - Grupo de competencia: se crea desde Grupos (ya no es un módulo aparte). Nivel Avanzado
   por defecto en el formulario; sus integrantes son los aceptados de la sede.
-- Grupo regular: al crearlo se pueden matricular aceptados de una convocatoria (misma
-  sede y edad del nivel). Cada matrícula genera sus cuentas de cobro.
+- Grupo regular: solo datos del grupo; las matrículas se hacen desde Matrículas.
 """
 
 from datetime import date
@@ -11,7 +10,7 @@ from datetime import date
 from app.aplicacion.casos_uso.grupos.gestionar_grupos import GestionarGrupos
 from app.aplicacion.casos_uso.grupos_competencia.gestionar_grupos_competencia import GestionarGruposCompetencia
 from app.aplicacion.casos_uso.matriculas.gestionar_matriculas import GestionarMatriculas
-from app.dominio.excepciones.errores import DatoInvalido, ErrorDominio, NoEncontrado
+from app.dominio.excepciones.errores import DatoInvalido, NoEncontrado
 from app.dominio.reglas import TIPO_GRUPO_COMPETENCIA, edad_en
 
 CAMPOS_GRUPO = ("nombre", "idNivel", "idEstilo", "idInstructor", "idSede", "idAula", "capacidad")
@@ -60,36 +59,9 @@ class GruposConIntegrantes:
         self.competencia.repositorio.actualizar(actual["idGrupoCompetencia"], datos["idConvocatoria"], integrantes)
         return self.grupos.obtener(id_grupo)
 
-    # ---------- Regular con aceptados ----------
+    # ---------- Regular ----------
     def crear_regular(self, datos: dict):
-        aceptados = datos.pop("aceptados", None)
+        """Grupo regular. Los aceptados de una convocatoria se matriculan después desde Matrículas."""
         if datos["idTipoGrupo"] == self._tipo_competencia():
             raise DatoInvalido("Usa «Nuevo grupo de competencia» para crear un grupo de competencia.")
-        if not aceptados:
-            return self.grupos.crear(datos)
-
-        if aceptados.get("aceptaTerminos") is not True:
-            raise DatoInvalido("Confirma que los estudiantes aceptaron los términos y condiciones en la sede.")
-        estudiantes = list(dict.fromkeys(aceptados["estudiantes"]))
-        if len(estudiantes) > datos["capacidad"]:
-            raise DatoInvalido(f"Elegiste {len(estudiantes)} estudiantes y el grupo tiene {datos['capacidad']} cupos.")
-        candidatos = {c["idEstudiante"]: c for c in self.candidatos(aceptados["idConvocatoria"], datos["idSede"])}
-        if any(e not in candidatos for e in estudiantes):
-            raise DatoInvalido("Solo se matriculan estudiantes de la sede aceptados en la convocatoria.")
-
-        grupo = self.grupos.crear(datos)
-        avisos = []
-        for id_estudiante in estudiantes:
-            try:
-                self.matriculas.crear({
-                    "idEstudiante": id_estudiante,
-                    "idGrupo": grupo["idGrupo"],
-                    "idPlan": candidatos[id_estudiante].get("idPlan") or aceptados["idPlan"],
-                    "cuotas": 1,
-                    "aceptaTerminos": True,
-                    "terminosVersion": aceptados["terminosVersion"],
-                })
-            except ErrorDominio as error:
-                avisos.append(f"{candidatos[id_estudiante]['nombre']}: {error.mensaje}")
-        return {**self.grupos.obtener(grupo["idGrupo"]), "avisos": avisos}
-
+        return self.grupos.crear(datos)

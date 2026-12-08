@@ -371,11 +371,14 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
               }}
               onQuitar={menor ? undefined : () => setNuevo(null)}
             />
-          ) : (
+          ) : menor ? (
             <button type="button" onClick={() => setNuevo(acudienteVacio())} disabled={ocupado}
               className={`${claseBotonSecundario} sm:col-span-2`}>
               {tr("Agregar acudiente")}
             </button>
+          ) : (
+            // Mayor de edad: no se le agrega acudiente
+            <p className="font-body text-sm text-text-muted sm:col-span-2">{tr("Es mayor de edad: no necesita acudiente.")}</p>
           )}
         </div>
       </Dialogo>
