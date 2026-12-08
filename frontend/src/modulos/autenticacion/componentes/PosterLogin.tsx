@@ -1,87 +1,113 @@
 import bailarina from "@/recursos/hero-bailarina.webp"
+import logoFna from "@/recursos/logo-fna.webp"
 import { tr } from "@/nucleo/i18n/IdiomaContext"
 
 /*
- * Póster animado del inicio de sesión (columna derecha en escritorio).
- * Un marco tipo boleto con muescas arriba y abajo; adentro, la bailarina de la marca sale del
- * recuadro como en un afiche. Alrededor, piezas que se mueven a ritmo lento: un vinilo que gira,
- * un ecualizador, notas que suben, destellos y el sello de la academia girando.
- * Todo es decorativo (aria-hidden) y se queda quieto con prefers-reduced-motion.
- * Solo transform y opacity: no repinta nada mientras se escribe en el formulario.
+ * Póster de marca del inicio de sesión.
+ * Escritorio: columna izquierda a toda la altura. Móvil: cabecera compacta sobre el formulario.
+ * Es un afiche: mismos colores en claro y oscuro (estilos .login-* en index.css).
+ * Diseño: Figma "DanceFlow — Login rediseño".
  */
 
-function Destello({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`poster-destello ${className}`} aria-hidden="true">
-      <path d="M12 0c.7 6.2 5.8 11.3 12 12-6.2.7-11.3 5.8-12 12-.7-6.2-5.8-11.3-12-12C6.2 11.3 11.3 6.2 12 0Z" fill="currentColor" />
-    </svg>
-  )
+interface PosterLoginProps {
+  onBack: () => void
+  isDark: boolean
+  onAlternarTema: () => void
 }
 
-function Nota({ className = "" }: { className?: string }) {
+const DATOS = [
+  { valor: "2", etiqueta: "Sedes" },
+  { valor: "2016", etiqueta: "Desde" },
+  { valor: "Hip Hop", etiqueta: "Danza urbana" },
+]
+
+export default function PosterLogin({ onBack, isDark, onAlternarTema }: PosterLoginProps) {
   return (
-    <svg viewBox="0 0 24 24" className={`poster-nota ${className}`} aria-hidden="true">
-      <path d="M9 17.5a3 3 0 1 1-2-2.83V4.5l12-2.5v12.5a3 3 0 1 1-2-2.83V6.6L9 8.25Z" fill="currentColor" />
-    </svg>
-  )
-}
+    <section
+      aria-label={tr("F&A Dance Company")}
+      className="login-poster relative isolate h-60 overflow-hidden rounded-3xl text-purple-50 sm:h-72 lg:h-full lg:rounded-[1.75rem]"
+    >
+      {/* Iniciales en contorno, cortadas por el borde del afiche */}
+      <span
+        aria-hidden="true"
+        className="login-marca-agua pointer-events-none absolute -left-3 -top-8 select-none font-display text-[12.5rem] leading-[0.8] lg:-left-8 lg:-top-14 lg:text-[clamp(22rem,36vw,35rem)]"
+      >
+        F&amp;A
+      </span>
 
-export default function PosterLogin() {
-  return (
-    <div className="poster" aria-hidden="true">
-      {/* Muescas del boleto */}
-      <span className="poster-muesca poster-muesca-arriba" />
-      <span className="poster-muesca poster-muesca-abajo" />
+      {/* La bailarina de la marca, anclada abajo a la derecha */}
+      <img
+        src={bailarina}
+        alt=""
+        width={632}
+        height={980}
+        draggable={false}
+        className="login-bailarina absolute bottom-0 -right-2 h-[94%] w-auto max-w-none select-none object-contain object-bottom sm:right-4 lg:-right-[2%] lg:h-[86%]"
+      />
 
-      {/* Recuadro interior de color */}
-      <div className="poster-recuadro">
-        <span className="poster-texto-fondo font-display">HIP HOP</span>
+      {/* Sombra para que el lema se lea sobre la foto */}
+      <div aria-hidden="true" className="login-poster-sombra absolute inset-0" />
+
+      {/* Cabecera: logo (vuelve a la landing) y, en móvil, el cambio de tema */}
+      <div className="absolute inset-x-4 top-4 flex items-start justify-between sm:inset-x-6 sm:top-6 lg:inset-x-10 lg:top-9">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={tr("Ir al inicio de F&A Dance Company")}
+          className="group flex items-center gap-3 rounded-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-50"
+        >
+          <img src={logoFna} alt="" width={44} height={44} className="h-10 w-10 object-contain opacity-90 transition-opacity group-hover:opacity-100 lg:h-11 lg:w-11" />
+          <span className="flex flex-col text-left leading-none">
+            <span className="font-display text-lg uppercase lg:text-xl">F&amp;A Dance</span>
+            <span className="mt-1 font-condensed text-[10px] font-semibold uppercase tracking-[0.3em] text-purple-50/70">Company</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onAlternarTema}
+          aria-label={isDark ? tr("Cambiar a modo claro") : tr("Cambiar a modo oscuro")}
+          className="grid h-11 w-11 place-items-center rounded-full border border-purple-50/30 bg-purple-50/10 text-purple-50 backdrop-blur-sm transition-colors hover:bg-purple-50/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-50 lg:hidden"
+        >
+          <IconoTema isDark={isDark} />
+        </button>
       </div>
-
-      {/* Vinilo que gira detrás de la bailarina */}
-      <svg viewBox="0 0 200 200" className="poster-vinilo">
-        <circle cx="100" cy="100" r="98" className="v-disco" />
-        {[86, 76, 66, 56].map((r) => <circle key={r} cx="100" cy="100" r={r} className="v-surco" strokeWidth="1" />)}
-        <path d="M100 8a92 92 0 0 1 80 46" className="v-brillo" />
-        <circle cx="100" cy="100" r="34" className="v-etiqueta" />
-        <circle cx="100" cy="100" r="4" className="v-disco" />
-        <text x="100" y="96" textAnchor="middle" fontSize="13" className="font-display v-tinta">F&amp;A</text>
-        <text x="100" y="112" textAnchor="middle" fontSize="7" letterSpacing="2" className="font-condensed v-tinta">DANCE CO.</text>
-      </svg>
-
-      {/* La bailarina sale del recuadro */}
-      <img src={bailarina} alt="" className="poster-bailarina" draggable={false} />
-
-      {/* Ecualizador */}
-      <div className="poster-ecualizador">
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => <span key={i} style={{ animationDelay: `${i * -0.17}s` }} />)}
-      </div>
-
-      {/* Notas y destellos */}
-      <Nota className="poster-nota-1" />
-      <Nota className="poster-nota-2" />
-      <Nota className="poster-nota-3" />
-      <Destello className="poster-destello-1" />
-      <Destello className="poster-destello-2" />
-      <Destello className="poster-destello-3" />
-      <Destello className="poster-destello-4" />
-
-      {/* Sello de la academia */}
-      <svg viewBox="0 0 200 200" className="poster-sello">
-        <defs><path id="poster-circulo" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" /></defs>
-        <circle cx="100" cy="100" r="96" className="s-fondo" />
-        <text fontSize="17" fontWeight="700" letterSpacing="4" className="font-condensed v-tinta">
-          <textPath href="#poster-circulo" textLength="458" lengthAdjust="spacing">BELLO · COPACABANA · DESDE 2016 ·</textPath>
-        </text>
-      </svg>
-      <span className="poster-sello-centro font-display">F&amp;A</span>
 
       {/* Lema */}
-      <p className="poster-lema font-display">
-        {tr("Tu pista")}
-        <br />
-        <span>{tr("te espera")}</span>
-      </p>
-    </div>
+      <div className="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-7 lg:bottom-11 lg:left-11 lg:right-11">
+        <p className="flex items-center gap-2.5 font-condensed text-[11px] font-bold uppercase tracking-[0.22em] text-purple-100 lg:text-sm">
+          <span aria-hidden="true" className="h-0.5 w-6 bg-purple-400" />
+          Bello · Copacabana
+        </p>
+        <p className="mt-2 font-display text-[2.6rem] uppercase leading-[0.88] sm:text-5xl lg:mt-4 lg:text-[clamp(4.5rem,6.6vw,6.5rem)]">
+          {tr("Tu pista")}
+          <br />
+          {tr("te espera")}
+        </p>
+        <p className="mt-5 hidden max-w-sm font-body text-[1.0625rem] leading-relaxed text-purple-50/75 lg:block">
+          {tr("Clases, horarios, asistencia y pagos de la academia en un solo lugar.")}
+        </p>
+        <dl className="mt-8 hidden gap-8 lg:flex">
+          {DATOS.map((d) => (
+            <div key={d.etiqueta} className="flex flex-col-reverse">
+              <dt className="mt-1 font-condensed text-xs font-semibold uppercase tracking-[0.18em] text-purple-50/65">{tr(d.etiqueta)}</dt>
+              <dd className="font-display text-[1.75rem] leading-none">{d.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+export function IconoTema({ isDark }: { isDark: boolean }) {
+  return (
+    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+      {isDark ? (
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+      ) : (
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+      )}
+    </svg>
   )
 }
