@@ -40,6 +40,8 @@ export interface Estudiante extends PersonaApi, ConEstado {
   idSede: number
   sede: string
   grupos: { idGrupo: number; nombre: string }[]
+  // Nivel que asignó su último casting (solo sugerencia)
+  nivelSugerido?: string | null
 }
 export interface Grupo extends ConEstado {
   idGrupo: number
@@ -335,6 +337,7 @@ export const estudiantes: DefinicionRecurso<Estudiante> = {
     { clave: "sede", etiqueta: "Sede" },
     { clave: "grupos", etiqueta: "Grupos", render: (e) => e.grupos.map((g) => g.nombre).join(", ") || "Sin matrícula" },
   ],
+  detalle: [{ clave: "nivelSugerido", etiqueta: "Nivel sugerido por casting", render: (e) => e.nivelSugerido ?? "Sin casting" }],
   // Teléfono y fecha de nacimiento son obligatorios para el estudiante (el backend también lo exige).
   // Orden: tipo y número de documento, fecha de nacimiento, nombre completo y luego contacto
   campos: [
@@ -1194,6 +1197,9 @@ export interface Preinscripcion {
   idEstudiante: number | null
   idEstado: number
   estado: string
+  // Nivel que asignó el último casting (sugerencia al inscribir)
+  idNivelSugerido: number | null
+  nivelSugerido: string | null
 }
 
 const estadosDe = (ruta: string) => async () =>
@@ -1238,6 +1244,7 @@ export const preinscripciones: DefinicionRecurso<Preinscripcion> = {
     { clave: "convocatoria", etiqueta: "Convocatoria", render: (p) => <span>{p.convocatoria}<span className="block font-body text-xs text-text-muted">{p.sede}</span></span> },
     { clave: "creado", etiqueta: "Inscrita", render: (p) => fechaHora(p.creado) },
     { clave: "fechaEstado", etiqueta: "Cambio de estado", render: (p) => fechaHora(p.fechaEstado) },
+    { clave: "nivelSugerido", etiqueta: "Nivel (casting)", render: (p) => p.nivelSugerido ?? "Sin casting" },
     { clave: "estado", etiqueta: "Estado", render: (p) => <StatusBadge status={p.estado} /> },
   ],
   detalle: [
@@ -1248,11 +1255,12 @@ export const preinscripciones: DefinicionRecurso<Preinscripcion> = {
     { clave: "estilo", etiqueta: "Estilo de interés", render: (p) => p.estilo ?? "—" },
     { clave: "plan", etiqueta: "Plan de interés", render: (p) => p.plan ?? "—" },
     { clave: "experiencia", etiqueta: "Experiencia", render: (p) => p.experiencia ?? "Sin experiencia registrada" },
+    // Desde el plan de mejora el acudiente se registra en la sede; las pre-matrículas viejas pueden traerlo
     {
       clave: "nombreAcudiente", etiqueta: "Acudiente",
-      render: (p) => (p.nombreAcudiente ? `${p.nombreAcudiente} · ${p.tipoDocAcudiente ?? ""} ${p.documentoAcudiente ?? ""} · ${p.telefonoAcudiente ?? ""} · ${p.emailAcudiente ?? ""}` : "No aplica (mayor de edad)"),
+      render: (p) => (p.nombreAcudiente ? `${p.nombreAcudiente} · ${p.tipoDocAcudiente ?? ""} ${p.documentoAcudiente ?? ""} · ${p.telefonoAcudiente ?? ""} · ${p.emailAcudiente ?? ""}` : p.edad < 18 ? "Se registra en la sede al inscribir" : "No aplica (mayor de edad)"),
     },
-    { clave: "autorizaDatos", etiqueta: "Autorización de datos del menor", render: (p) => (p.nombreAcudiente ? (p.autorizaDatos ? "Sí, la dio el acudiente" : "No") : "No aplica") },
+    { clave: "autorizaDatos", etiqueta: "Autorización de datos del menor", render: (p) => (p.edad < 18 ? (p.autorizaDatos ? "Sí, la dio su acudiente" : "No") : "No aplica") },
     { clave: "fechaConfirmacion", etiqueta: "Correo confirmado", render: (p) => fechaHora(p.fechaConfirmacion) },
   ],
   campos: [],
@@ -1481,4 +1489,231 @@ export const solicitudesEspacio: DefinicionRecurso<SolicitudEspacio> = {
   campos: [],
   aFormulario: () => ({}),
   aSolicitud: () => ({}),
+}
+
+/* ─── Castings (examen de nivelación) ─── */
+
+export interface Casting {
+  idCasting: number
+  tipo: "Individual" | "Grupal"
+  fecha: string
+  hora_inicio: string
+  hora_fin: string
+  idSede: number
+  sede: string
+  idAula: number
+  idInstructor: number
+  instructor: string
+  idEstilo: number
+  estilo: string
+  cupos: number
+  observacion: string | null
+  idEstado: number
+  estado: string
+  citados: number
+  evaluados: number
+}
+
+export interface ParticipanteCasting {
+  idParticipante: number
+  idCasting: number
+  idPreinscripcion: number | null
+  idEstudiante: number | null
+  nombre: string
+  documento: string
+  origen: string
+  edad: number | null
+  calificacion: string | null
+  idNivelAsignado: number | null
+  nivelAsignado: string | null
+  observacion: string | null
+  idEstado: number
+  estado: string
+}
+
+const hora = (valor: string) => valor.slice(0, 5)
+export const fechaCorta = (valor: string) =>
+  new Intl.DateTimeFormat("es-CO", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${valor}T00:00:00Z`))
+// Fecha de hoy en Colombia (YYYY-MM-DD), igual que el backend
+export const hoyColombia = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10)
+
+// Cruce de horario mientras se escribe (aula o instructor ocupados ese día)
+export const cruceEnAgenda = async (
+  v: Valores,
+  campos: { fecha: string; inicio: string; fin: string },
+  excluir?: { tipo: "Casting" | "Taller"; id: string },
+): Promise<Record<string, string>> => {
+  const fecha = texto(v, campos.fecha), inicio = texto(v, campos.inicio), fin = texto(v, campos.fin)
+  if (!fecha || !inicio || !fin || fin <= inicio || (!texto(v, "idAula") && !texto(v, "idInstructor"))) return {}
+  const r = await clienteHttp.get<{ cruce: string | null }>(
+    `/agenda/cruces?fecha=${fecha}&inicio=${inicio}&fin=${fin}` +
+      (texto(v, "idAula") ? `&aula=${texto(v, "idAula")}` : "") +
+      (texto(v, "idInstructor") ? `&instructor=${texto(v, "idInstructor")}` : "") +
+      (excluir?.id ? `&excluir_tipo=${excluir.tipo}&excluir_id=${excluir.id}` : ""),
+  )
+  return r.cruce ? { [campos.inicio]: r.cruce } : {}
+}
+
+export const castings: DefinicionRecurso<Casting> = {
+  id: "castings",
+  titulo: "Castings",
+  singular: "casting",
+  genero: "m",
+  grupo: "Clases",
+  descripcion: "Examen de nivelación. Se programa con sede, aula e instructor; el instructor registra la calificación y el nivel desde su portal.",
+  ruta: "/castings",
+  idClave: "idCasting",
+  nombreFila: (c) => `Casting ${c.tipo.toLowerCase()} · ${fechaCorta(c.fecha)} ${hora(c.hora_inicio)}`,
+  buscarPlaceholder: "Buscar por fecha, sede, instructor, estilo o persona citada…",
+  filtros: [
+    { clave: "sede", etiqueta: "Sede", fuente: "sedes" },
+    { clave: "estado", etiqueta: "Estado", fuente: "estadosCasting" },
+    { clave: "instructor", etiqueta: "Instructor", fuente: "instructores" },
+  ],
+  fuentes: {
+    ...fuentesComunes,
+    aulasSede: grupos.fuentes!.aulasSede,
+    instructoresSede: grupos.fuentes!.instructoresSede,
+    instructores: grupos.fuentes!.instructores,
+    tiposCasting: async () => [
+      { valor: "Grupal", etiqueta: "Grupal" },
+      { valor: "Individual", etiqueta: "Individual (1 cupo)" },
+    ],
+    estadosCasting: async () =>
+      (await recursoApi.opciones<{ idEstado: number; nombre: string; categoria: string }>("/castings/estados"))
+        .filter((e) => e.categoria === "casting")
+        .map((e) => ({ valor: String(e.idEstado), etiqueta: e.nombre })),
+  },
+  columnas: [
+    { clave: "fecha", etiqueta: "Fecha y hora", render: (c) => `${fechaCorta(c.fecha)} · ${hora(c.hora_inicio)}–${hora(c.hora_fin)}` },
+    { clave: "tipo", etiqueta: "Tipo" },
+    { clave: "sede", etiqueta: "Sede y aula", render: (c) => `${c.sede} · Aula ${c.idAula}` },
+    { clave: "instructor", etiqueta: "Instructor" },
+    { clave: "estilo", etiqueta: "Estilo" },
+    { clave: "citados", etiqueta: "Citados", alinear: "derecha", render: (c) => `${c.citados} / ${c.cupos}` },
+    { clave: "estado", etiqueta: "Estado", render: (c) => <StatusBadge status={c.estado} /> },
+  ],
+  detalle: [
+    { clave: "evaluados", etiqueta: "Evaluados", render: (c) => `${c.evaluados} de ${c.citados}` },
+    { clave: "observacion", etiqueta: "Observación", render: (c) => c.observacion || "—" },
+  ],
+  valoresIniciales: { tipo: "Grupal", cupos: "10", fecha: hoyColombia() },
+  campos: [
+    { clave: "tipo", etiqueta: "Tipo", tipo: "seleccion", fuente: "tiposCasting", requerido: true, ancho: "mitad", ayuda: "Individual: una sola persona." },
+    { clave: "idEstilo", etiqueta: "Estilo", tipo: "seleccion", fuente: "estilos", requerido: true, ancho: "mitad" },
+    { clave: "fecha", etiqueta: "Fecha", tipo: "fecha", requerido: true, ancho: "mitad", seccion: "Cuándo" },
+    { clave: "hora_inicio", etiqueta: "Hora de inicio", tipo: "hora", requerido: true, ancho: "mitad" },
+    { clave: "hora_fin", etiqueta: "Hora de fin", tipo: "hora", requerido: true, ancho: "mitad" },
+    { clave: "cupos", etiqueta: "Cupos", tipo: "numero", requerido: true, min: 1, max: 60, ancho: "mitad" },
+    { clave: "idSede", etiqueta: "Sede", tipo: "seleccion", fuente: "sedes", requerido: true, ancho: "mitad", seccion: "Dónde y con quién" },
+    { clave: "idAula", etiqueta: "Aula", tipo: "seleccion", fuente: "aulasSede", dependeDe: "idSede", requerido: true, ancho: "mitad" },
+    { clave: "idInstructor", etiqueta: "Instructor que evalúa", tipo: "seleccion", fuente: "instructoresSede", dependeDe: "idSede", requerido: true, ancho: "mitad", ayuda: "Solo aparecen instructores asignados a la sede." },
+    { clave: "observacion", etiqueta: "Observación", tipo: "area", max: 300 },
+  ],
+  aFormulario: (c) => ({
+    idCasting: String(c.idCasting),
+    tipo: c.tipo,
+    fecha: c.fecha,
+    hora_inicio: hora(c.hora_inicio),
+    hora_fin: hora(c.hora_fin),
+    idSede: String(c.idSede),
+    idAula: String(c.idAula),
+    idInstructor: String(c.idInstructor),
+    idEstilo: String(c.idEstilo),
+    cupos: String(c.cupos),
+    observacion: c.observacion ?? "",
+  }),
+  aSolicitud: (v) => ({
+    tipo: texto(v, "tipo"),
+    fecha: texto(v, "fecha"),
+    hora_inicio: texto(v, "hora_inicio"),
+    hora_fin: texto(v, "hora_fin"),
+    idSede: numero(v, "idSede"),
+    idAula: numero(v, "idAula"),
+    idInstructor: numero(v, "idInstructor"),
+    idEstilo: numero(v, "idEstilo"),
+    cupos: numero(v, "cupos"),
+    observacion: texto(v, "observacion") || null,
+  }),
+  validar: (v, opciones) => {
+    const errores: Record<string, string> = {}
+    if (texto(v, "tipo") === "Individual" && texto(v, "cupos") && numero(v, "cupos") !== 1) errores.cupos = "Un casting individual tiene un solo cupo."
+    if (texto(v, "hora_inicio") && texto(v, "hora_fin") && texto(v, "hora_fin") <= texto(v, "hora_inicio")) errores.hora_fin = "Debe ser posterior a la hora de inicio."
+    if (!texto(v, "idCasting") && texto(v, "fecha") && texto(v, "fecha") < hoyColombia()) errores.fecha = "La fecha no puede ser anterior a hoy."
+    const aula = opciones.aulasSede?.find((a) => a.valor === texto(v, "idAula"))
+    const capacidad = Number(aula?.extra?.capacidad)
+    if (capacidad && numero(v, "cupos") > capacidad) errores.cupos = `El aula tiene ${capacidad} cupos.`
+    return errores
+  },
+  validarRemoto: (v) => cruceEnAgenda(v, { fecha: "fecha", inicio: "hora_inicio", fin: "hora_fin" }, { tipo: "Casting", id: texto(v, "idCasting") }),
+}
+
+// Estados del casting (se buscan por nombre)
+export const ESTADO_CASTING = { programado: "Programado", realizado: "Realizado", cancelado: "Cancelado" } as const
+
+/* ─── Agenda de programas de formación: bloques semanales de cada grupo (tabla horario) ─── */
+
+export interface Horario {
+  idEstado?: number
+  estado?: string
+  idHorario: number
+  idGrupo: number
+  grupo: string
+  idSede: number
+  sede: string
+  idAula: number
+  idInstructor: number
+  instructor: string
+  dia_semana: string
+  hora_inicio: string
+  hora_fin: string
+}
+
+// Así se guardan en la base (sin tilde); la pantalla los muestra con tilde
+const DIAS_HORARIO = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo"]
+const DIA_VISIBLE: Record<string, string> = { Miercoles: "Miércoles", Sabado: "Sábado" }
+export const diaVisible = (dia: string) => DIA_VISIBLE[dia] ?? dia
+
+export const horarios: DefinicionRecurso<Horario> = {
+  id: "horarios",
+  titulo: "Bloques semanales",
+  singular: "bloque",
+  genero: "m",
+  grupo: "Agenda de programas de formación",
+  descripcion: "Cada bloque se repite todas las semanas mientras el grupo esté activo. No se cruza con otro grupo del aula o del instructor, ni con castings o talleres.",
+  ruta: "/horarios",
+  idClave: "idHorario",
+  nombreFila: (h) => `${h.grupo} · ${diaVisible(h.dia_semana)} ${hora(h.hora_inicio)}`,
+  eliminable: true,
+  buscarPlaceholder: "Buscar por grupo, día, instructor o sede…",
+  filtros: [
+    { clave: "sede", etiqueta: "Sede", fuente: "sedes" },
+    { clave: "instructor", etiqueta: "Instructor", fuente: "instructores" },
+  ],
+  fuentes: {
+    ...fuentesComunes,
+    instructores: grupos.fuentes!.instructores,
+    gruposActivos: () =>
+      opcionesDe<{ idGrupo: number; nombre: string; sede: string }>("/grupos/disponibles", "idGrupo", (g) => `${g.nombre} · ${g.sede}`),
+    dias: async () => DIAS_HORARIO.map((d) => ({ valor: d, etiqueta: diaVisible(d) })),
+  },
+  columnas: [
+    { clave: "grupo", etiqueta: "Grupo" },
+    { clave: "dia_semana", etiqueta: "Día", render: (h) => diaVisible(h.dia_semana) },
+    { clave: "hora_inicio", etiqueta: "Horario", render: (h) => `${hora(h.hora_inicio)}–${hora(h.hora_fin)}` },
+    { clave: "sede", etiqueta: "Sede y aula", render: (h) => `${h.sede} · Aula ${h.idAula}` },
+    { clave: "instructor", etiqueta: "Instructor" },
+  ],
+  campos: [
+    { clave: "idGrupo", etiqueta: "Grupo", tipo: "seleccion", fuente: "gruposActivos", requerido: true },
+    { clave: "dia_semana", etiqueta: "Día", tipo: "seleccion", fuente: "dias", requerido: true, ancho: "mitad" },
+    { clave: "hora_inicio", etiqueta: "Hora de inicio", tipo: "hora", requerido: true, ancho: "mitad" },
+    { clave: "hora_fin", etiqueta: "Hora de fin", tipo: "hora", requerido: true, ancho: "mitad" },
+  ],
+  aFormulario: (h) => ({ idGrupo: String(h.idGrupo), dia_semana: h.dia_semana, hora_inicio: hora(h.hora_inicio), hora_fin: hora(h.hora_fin) }),
+  aSolicitud: (v) => ({ idGrupo: numero(v, "idGrupo"), dia_semana: texto(v, "dia_semana"), hora_inicio: texto(v, "hora_inicio"), hora_fin: texto(v, "hora_fin") }),
+  validar: (v): Record<string, string> =>
+    texto(v, "hora_inicio") && texto(v, "hora_fin") && texto(v, "hora_fin") <= texto(v, "hora_inicio")
+      ? { hora_fin: "Debe ser posterior a la hora de inicio." }
+      : {},
 }

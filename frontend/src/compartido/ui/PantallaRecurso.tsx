@@ -21,7 +21,7 @@ export interface Opcion {
 export interface CampoFormulario {
   clave: string
   etiqueta: string
-  tipo?: "texto" | "numero" | "fecha" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen"
+  tipo?: "texto" | "numero" | "fecha" | "hora" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen"
   requerido?: boolean
   ayuda?: string
   min?: number
@@ -569,7 +569,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                   />
                 )
               } else {
-                const tipos = { texto: "text", numero: "number", fecha: "date", fechaHora: "datetime-local", email: "email", tel: "tel", clave: "password" } as const
+                const tipos = { texto: "text", numero: "number", fecha: "date", hora: "time", fechaHora: "datetime-local", email: "email", tel: "tel", clave: "password" } as const
                 control = (
                   <input
                     {...comunes}

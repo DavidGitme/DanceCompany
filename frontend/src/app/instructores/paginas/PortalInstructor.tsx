@@ -14,6 +14,7 @@ import Button from "@/compartido/ui/Button"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 import logoFna from "@/recursos/logo-fna.webp"
 import IconoInstructor from "../componentes/IconoInstructor"
+import CastingsInstructor, { AgendaInstructor } from "./CastingsInstructor"
 import {
   portalInstructorServicio,
   type DatosPortalInstructor,
@@ -25,6 +26,8 @@ type VistaInstructor =
   | "inicio"
   | "grupos"
   | "estudiantes"
+  | "agenda"
+  | "castings"
   | "perfil"
 
 interface PortalInstructorProps {
@@ -34,11 +37,13 @@ interface PortalInstructorProps {
 const navegacion: {
   id: VistaInstructor
   etiqueta: string
-  icono: "inicio" | "grupos" | "estudiantes" | "perfil"
+  icono: "inicio" | "grupos" | "estudiantes" | "perfil" | "calendario" | "seguridad"
 }[] = [
   { id: "inicio", etiqueta: "Inicio", icono: "inicio" },
   { id: "grupos", etiqueta: "Mis grupos", icono: "grupos" },
   { id: "estudiantes", etiqueta: "Mis estudiantes", icono: "estudiantes" },
+  { id: "agenda", etiqueta: "Mi agenda", icono: "calendario" },
+  { id: "castings", etiqueta: "Castings", icono: "seguridad" },
   { id: "perfil", etiqueta: "Mi perfil", icono: "perfil" },
 ]
 
@@ -290,6 +295,8 @@ function ContenidoPortal({ onSalir }: PortalInstructorProps) {
                 <GruposInstructor onSeleccionar={setGrupoSeleccionado} />
               ))}
             {vista === "estudiantes" && <EstudiantesInstructor />}
+            {vista === "agenda" && <AgendaInstructor />}
+            {vista === "castings" && <CastingsInstructor />}
             {vista === "perfil" && <PerfilInstructor />}
           </div>
         </main>

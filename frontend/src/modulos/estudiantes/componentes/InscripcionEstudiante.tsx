@@ -56,6 +56,8 @@ export interface PreinscripcionOrigen {
   documentoAcudiente: string | null
   telefonoAcudiente: string | null
   emailAcudiente: string | null
+  // Nivel asignado en su casting (solo sugerencia)
+  nivelSugerido?: string | null
 }
 
 interface PlanOpcion {
@@ -486,7 +488,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
         {matricular && (
           <>
             <Campo id="insc-grupo" etiqueta="Grupo" requerido error={errores.idGrupo}
-              ayuda="Se validan el cupo y la edad del nivel al guardar.">
+              ayuda={preinscripcion?.nivelSugerido
+                ? `${tr("Nivel sugerido por su casting")}: ${preinscripcion.nivelSugerido}. ${tr("Se validan el cupo y la edad del nivel al guardar.")}`
+                : "Se validan el cupo y la edad del nivel al guardar."}>
               {(p) => (
                 <select {...p} value={datos.idGrupo} disabled={guardando || !datos.idSede} onChange={(e) => cambiar("idGrupo", e.target.value)} className={claseEntrada}>
                   <option value="">{datos.idSede ? tr("Selecciona…") : tr("Primero elige la sede")}</option>

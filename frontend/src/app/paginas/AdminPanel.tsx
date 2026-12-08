@@ -13,7 +13,8 @@ import { useAuth } from "@/nucleo/auth/useAuth"
 import { puede } from "@/nucleo/auth/requierePermiso"
 import { recursoApi, mensajeError } from "@/compartido/api/recursos"
 import { EdicionEstudiante, FichaEstudiante, InscripcionEstudiante, type EstudianteFicha } from "@/modulos/estudiantes"
-import HorariosGrupoScreen from "@/modulos/grupos/paginas/HorariosGrupoScreen"
+import AgendaProgramasScreen from "@/modulos/agenda/AgendaProgramasScreen"
+import AgendaInstructoresScreen from "@/modulos/agenda/AgendaInstructoresScreen"
 import NoticiasScreen from "@/modulos/landing/paginas/NoticiasScreen"
 import { AdministrationProvider } from "@/modulos/pagos"
 import EstadoCuenta from "@/modulos/matriculas/componentes/EstadoCuenta"
@@ -25,6 +26,7 @@ import type { PreinscripcionOrigen } from "@/modulos/estudiantes/componentes/Ins
 import RolesPrivilegiosScreen from "@/modulos/seguridad/paginas/RolesPrivilegiosScreen"
 import UsuariosScreen from "@/modulos/seguridad/paginas/UsuariosScreen"
 import InscripcionesTallerScreen from "@/modulos/talleres/paginas/InscripcionesTallerScreen"
+import CitadosCasting from "@/modulos/castings/CitadosCasting"
 
 // Pantallas conectadas a la API con el componente común
 const PANTALLAS_API: Record<string, DefinicionRecurso<any>> = {
@@ -48,14 +50,17 @@ const PANTALLAS_API: Record<string, DefinicionRecurso<any>> = {
   "adm-periodos": recursos.periodos,
   "adm-preinscripciones": recursos.preinscripciones,
   "adm-solicitudes-espacio": recursos.solicitudesEspacio,
+  "adm-castings": recursos.castings,
 }
 
 // Módulos que solo reciben registros (del sitio público o de otros módulos): no se crean aquí
 const SIN_CREAR = ["seg-personas", "seg-estados", "adm-preinscripciones", "adm-solicitudes-espacio"]
 
 // Pantallas con API propia
-const PANTALLAS_PROPIAS: Record<string, (privilegios?: string[]) => ReactElement> = {
+const PANTALLAS_PROPIAS: Record<string, (privilegios?: string[], sedeFija?: number | null) => ReactElement> = {
   "seg-usuarios": (privilegios) => <UsuariosScreen privilegios={privilegios} />,
+  "adm-agenda-programas": (privilegios, sedeFija) => <AgendaProgramasScreen sedeFija={sedeFija ?? null} privilegios={privilegios} />,
+  "adm-agenda-instructores": (_privilegios, sedeFija) => <AgendaInstructoresScreen sedeFija={sedeFija ?? null} />,
   "seg-roles-permisos": () => <RolesPrivilegiosScreen />,
 }
 
@@ -63,7 +68,6 @@ type EstadosPorNombre = Record<string, number>
 
 // Pantallas que todavía usan datos simulados: se muestran con aviso
 const PANTALLAS_DEMO: Record<string, ReactElement> = {
-  "adm-agendamientos-instructores": <HorariosGrupoScreen />,
   "adm-inscripciones-taller": <InscripcionesTallerScreen />,
   "adm-contenidos": <NoticiasScreen />,
 }
@@ -104,6 +108,9 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const [errorInvitacion, setErrorInvitacion] = useState<string | undefined>()
   // Ids de estados de pre-matrícula y de solicitud de espacio (se buscan por nombre)
   const [estadosSitio, setEstadosSitio] = useState<{ pre: EstadosPorNombre; sol: EstadosPorNombre }>({ pre: {}, sol: {} })
+  // Castings: personas citadas del casting abierto y estados (Programado, Cancelado…) por nombre
+  const [citados, setCitados] = useState<recursos.Casting | null>(null)
+  const [estadosCasting, setEstadosCasting] = useState<EstadosPorNombre>({})
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [menuMovil, setMenuMovil] = useState(false)
   const contenidoRef = useRef<HTMLElement>(null)
@@ -146,8 +153,16 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
     const ruta =
       activeModule === "adm-preinscripciones" ? "/preinscripciones/estados"
       : activeModule === "adm-solicitudes-espacio" ? "/solicitudes-espacio/estados"
+      : activeModule === "adm-castings" ? "/castings/estados"
       : null
     if (!ruta) return
+    if (activeModule === "adm-castings") {
+      recursoApi
+        .opciones<{ idEstado: number; nombre: string; categoria: string }>(ruta)
+        .then((lista) => setEstadosCasting(Object.fromEntries(lista.filter((e) => e.categoria === "casting").map((e) => [e.nombre, e.idEstado]))))
+        .catch(() => undefined)
+      return
+    }
     recursoApi
       .opciones<{ idEstado: number; nombre: string }>(ruta)
       .then((lista) => {
@@ -208,6 +223,24 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
             {botonFila("Rechazar", fila.estudiante, "cerrar", peligro, () => decidirPostulacion(fila, recursos.POSTULACION.rechazado))}
           </>
         ) : null
+    }
+    if (modulo === "adm-castings") {
+      const { Cancelado } = estadosCasting
+      return (fila: recursos.Casting) => (
+        <>
+          <button
+            type="button"
+            onClick={() => setCitados(fila)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 font-condensed text-xs font-bold uppercase tracking-wider text-text-soft transition-colors hover:border-accent hover:text-text"
+            aria-label={`${tr("Citados")}: ${recursos.castings.nombreFila(fila)}`}
+          >
+            {tr("Citados")} {fila.citados}/{fila.cupos}
+          </button>
+          {editar && fila.estado === recursos.ESTADO_CASTING.programado && Cancelado &&
+            botonFila("Cancelar casting", recursos.castings.nombreFila(fila), "cerrar", peligro, () =>
+              decidir("/castings", fila.idCasting, Cancelado, tr("El casting quedó cancelado.")))}
+        </>
+      )
     }
     if (modulo === "adm-solicitudes-espacio" && editar) {
       const { Aprobada, Rechazada } = estadosSitio.sol
@@ -355,7 +388,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
       />
     )
   } else if (PANTALLAS_PROPIAS[activeModule]) {
-    contenido = PANTALLAS_PROPIAS[activeModule](privilegiosModulo)
+    contenido = PANTALLAS_PROPIAS[activeModule](privilegiosModulo, sedeFija)
   } else if (PANTALLAS_DEMO[activeModule]) {
     contenido = (
       <div className="flex flex-col gap-6">
@@ -495,6 +528,14 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
             setRecargarEstudiantes((n) => n + 1)
             setAviso(tr("Los datos de {nombre} se actualizaron.", { nombre }))
           }}
+        />
+      )}
+      {citados && (
+        <CitadosCasting
+          casting={citados}
+          editable={!privilegiosModulo || privilegiosModulo.includes("editar")}
+          onCerrar={() => setCitados(null)}
+          onCambio={() => setRecargarLista((n) => n + 1)}
         />
       )}
     </AdministrationProvider>
