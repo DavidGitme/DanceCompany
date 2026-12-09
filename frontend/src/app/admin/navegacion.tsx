@@ -68,7 +68,7 @@ export const navegacion: NodoNavegacion[] = [
       { id: 'adm-matriculas', etiqueta: 'Matrículas', permiso: 'matriculas' },
       { id: 'adm-mensualidades', etiqueta: 'Mensualidades', permiso: 'pagos' },
       { id: 'adm-pagos', etiqueta: 'Pagos y abonos', permiso: 'pagos' },
-      { id: 'adm-inscripciones-taller', etiqueta: 'Inscripciones', permiso: 'talleres', demo: true },
+      { id: 'adm-inscripciones-taller', etiqueta: 'Inscripciones a talleres', permiso: 'talleres' },
     ],
   },
   {

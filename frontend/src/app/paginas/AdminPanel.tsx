@@ -25,7 +25,6 @@ import TarjetaMetodo from "@/modulos/pagos/componentes/TarjetaMetodo"
 import type { PreinscripcionOrigen } from "@/modulos/estudiantes/componentes/InscripcionEstudiante"
 import RolesPrivilegiosScreen from "@/modulos/seguridad/paginas/RolesPrivilegiosScreen"
 import UsuariosScreen from "@/modulos/seguridad/paginas/UsuariosScreen"
-import InscripcionesTallerScreen from "@/modulos/talleres/paginas/InscripcionesTallerScreen"
 import CitadosCasting from "@/modulos/castings/CitadosCasting"
 
 // Pantallas conectadas a la API con el componente común
@@ -51,6 +50,7 @@ const PANTALLAS_API: Record<string, DefinicionRecurso<any>> = {
   "adm-preinscripciones": recursos.preinscripciones,
   "adm-solicitudes-espacio": recursos.solicitudesEspacio,
   "adm-castings": recursos.castings,
+  "adm-inscripciones-taller": recursos.inscripcionesTaller,
 }
 
 // Módulos que solo reciben registros (del sitio público o de otros módulos): no se crean aquí
@@ -68,7 +68,6 @@ type EstadosPorNombre = Record<string, number>
 
 // Pantallas que todavía usan datos simulados: se muestran con aviso
 const PANTALLAS_DEMO: Record<string, ReactElement> = {
-  "adm-inscripciones-taller": <InscripcionesTallerScreen />,
   "adm-contenidos": <NoticiasScreen />,
 }
 

@@ -21,7 +21,8 @@ export interface Opcion {
 export interface CampoFormulario {
   clave: string
   etiqueta: string
-  tipo?: "texto" | "numero" | "fecha" | "hora" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen"
+  // sesiones: lista de "YYYY-MM-DD|HH:MM|HH:MM" (fecha, inicio y fin), p. ej. las sesiones de un taller
+  tipo?: "texto" | "numero" | "fecha" | "hora" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen" | "sesiones"
   requerido?: boolean
   ayuda?: string
   min?: number
@@ -227,7 +228,7 @@ export function validarCampos(
     const vacio = Array.isArray(valor) ? valor.length === 0 : !String(valor ?? "").trim()
     if (campo.requerido && vacio) {
       encontrados[campo.clave] =
-        campo.tipo === "multiple" ? "Selecciona al menos una opción." : campo.tipo === "casilla" ? "Debes marcar esta casilla." : "Este campo es obligatorio."
+        campo.tipo === "multiple" ? "Selecciona al menos una opción." : campo.tipo === "sesiones" ? "Agrega al menos una sesión." : campo.tipo === "casilla" ? "Debes marcar esta casilla." : "Este campo es obligatorio."
       return
     }
     if (vacio || Array.isArray(valor)) return
@@ -287,8 +288,8 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
   const amplio = definicion.campos.length >= 7
   // En cuatro columnas: textos largos ocupan la fila, listas y casillas tres columnas (al lado de su campo previo)
   const anchoCampo = (campo: { ancho?: string; tipo?: string }) => {
-    if (!amplio) return campo.tipo === "area" || campo.tipo === "multiple" || campo.ancho !== "mitad" ? "sm:col-span-2" : ""
-    if (campo.tipo === "area") return "sm:col-span-2 lg:col-span-4"
+    if (!amplio) return campo.tipo === "area" || campo.tipo === "multiple" || campo.tipo === "sesiones" || campo.ancho !== "mitad" ? "sm:col-span-2" : ""
+    if (campo.tipo === "area" || campo.tipo === "sesiones") return "sm:col-span-2 lg:col-span-4"
     if (campo.tipo === "multiple" || campo.tipo === "casilla") return "sm:col-span-2 lg:col-span-3"
     return ""
   }
@@ -356,7 +357,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
       definicion.campos
         .filter((c) => dependeDeCampo(c, clave))
         .forEach((c) => {
-          siguiente[c.clave] = c.tipo === "multiple" ? [] : ""
+          siguiente[c.clave] = c.tipo === "multiple" || c.tipo === "sesiones" ? [] : ""
         })
       return siguiente
     })
@@ -546,6 +547,41 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     <span>{tr(campo.textoCasilla ?? campo.etiqueta)}</span>
                   </label>
                 )
+              } else if (campo.tipo === "sesiones") {
+                const filas = (Array.isArray(valor) ? valor : []).map((v) => v.split("|"))
+                const poner = (nuevas: string[][]) => cambiar(campo.clave, nuevas.map((f) => f.join("|")))
+                const claseMini = "w-full rounded-xl border border-border bg-surface-alt px-3 py-2 font-body text-sm text-text outline-none transition-colors focus:border-accent disabled:opacity-60"
+                control = (
+                  <fieldset aria-describedby={describe} aria-invalid={error ? true : undefined} className="flex flex-col gap-2">
+                    <legend className="sr-only">{tr(campo.etiqueta)}</legend>
+                    {filas.map(([fecha, inicio, fin], i) => (
+                      <div key={i} className="grid grid-cols-[1fr_auto] gap-2 rounded-xl border border-border p-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
+                        <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Sesión")} {i + 1}: {tr("fecha")}</span>
+                          <input type="date" value={fecha ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [e.target.value, f[1] ?? "", f[2] ?? ""] : f)))} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Inicio")}</span>
+                          <input type="time" value={inicio ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [f[0] ?? "", e.target.value, f[2] ?? ""] : f)))} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Fin")}</span>
+                          <input type="time" value={fin ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [f[0] ?? "", f[1] ?? "", e.target.value] : f)))} />
+                        </label>
+                        <button type="button" disabled={guardando} onClick={() => { tocar(campo.clave); poner(filas.filter((_, j) => j !== i)) }}
+                          className={`${claseBotonIcono} ${hoverPeligro} self-end`} aria-label={tr("Quitar la sesión {n}", { n: i + 1 })} title={tr("Quitar")}>
+                          <Icono nombre="eliminar" />
+                        </button>
+                      </div>
+                    ))}
+                    <button type="button" disabled={guardando} onClick={() => poner([...filas, ["", "", ""]])} className={`${claseBotonSecundario} self-start`}>
+                      <Icono nombre="mas" /> {tr("Agregar sesión")}
+                    </button>
+                  </fieldset>
+                )
               } else if (campo.tipo === "imagen") {
                 control = (
                   <CampoImagen
@@ -595,7 +631,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     </p>
                   )}
                 <div className={anchoCampo(campo)}>
-                  <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
+                  <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" || campo.tipo === "sesiones" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                     {tr(campo.etiqueta)}
                     {campo.requerido && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
                   </label>
