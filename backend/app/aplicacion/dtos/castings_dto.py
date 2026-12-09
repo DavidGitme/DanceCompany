@@ -34,6 +34,7 @@ class CastingUpdateDto(BaseModel):
     idEstilo: int | None = Field(default=None, gt=0)
     cupos: int | None = Field(default=None, gt=0, le=60)
     observacion: Texto(300) | None = None
+    idEstado: int | None = Field(default=None, gt=0)
 
 
 class CastingRespuesta(BaseModel):

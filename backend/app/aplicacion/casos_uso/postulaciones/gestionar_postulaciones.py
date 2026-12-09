@@ -8,13 +8,14 @@ from app.dominio.repositorios.repositorio_convocatorias import RepositorioPostul
 class GestionarPostulaciones(GestionarConEstadoPorCategoria):
     """Estudiantes postulados a una convocatoria (tabla convocatoria_estudiante).
 
-    Nace Postulado; luego pasa a Aceptado o Rechazado con PATCH /estado.
-    Solo una postulación sin decidir (Postulado) se puede eliminar.
+    Nace Postulado; luego cambia de estado (Postulado, Aceptado o Rechazado) con
+    PATCH /estado o al editar. Al editar se puede cambiar todo: convocatoria,
+    estudiante, beneficio y estado. Solo una postulación sin decidir se puede eliminar.
     """
 
     recurso = "postulación"
     mensaje_no_encontrado = "Postulación no encontrada"
-    campos = ("beneficio",)
+    campos = ("idConvocatoria", "idEstudiante", "beneficio", "idEstado")
     estado_inicial = POSTULACION_POSTULADO
     mensaje_estado_invalido = "El estado indicado no es un estado de postulación."
     repositorio: RepositorioPostulaciones
@@ -24,21 +25,27 @@ class GestionarPostulaciones(GestionarConEstadoPorCategoria):
         return {"datos": datos, "total": total, "pagina": pagina, "tamano": tamano}
 
     def validar(self, datos, identificador=None):
-        if identificador:
-            return  # al editar solo cambia el beneficio
+        actual = self.obtener(identificador) if identificador else None
+        if actual and not self.repositorio.estado_existe(datos["idEstado"]):
+            raise DatoInvalido(self.mensaje_estado_invalido)
+        cambia_convocatoria = not actual or datos["idConvocatoria"] != actual["idConvocatoria"]
+        cambia_estudiante = not actual or datos["idEstudiante"] != actual["idEstudiante"]
+        if not (cambia_convocatoria or cambia_estudiante):
+            return  # solo cambian el beneficio o el estado
         convocatoria = self.repositorio.obtener_convocatoria(datos["idConvocatoria"])
         if not convocatoria:
             raise DatoInvalido("La convocatoria no existe.")
-        if convocatoria["vigencia"] != VIGENCIAS["abierta"]:
+        # Solo se puede pasar a una convocatoria abierta (la que ya tenía puede estar cerrada)
+        if cambia_convocatoria and convocatoria["vigencia"] != VIGENCIAS["abierta"]:
             raise DatoInvalido("La convocatoria no está abierta para postulaciones.")
-        if not self.repositorio.estudiante_activo(datos["idEstudiante"]):
+        if cambia_estudiante and not self.repositorio.estudiante_activo(datos["idEstudiante"]):
             raise DatoInvalido("El estudiante no existe o está inactivo.")
         # Convocatoria de una sola sede: solo se postulan estudiantes de esa sede
         sede = convocatoria.get("idSede")
         if sede is not None and hasattr(self.repositorio, "sede_de_estudiante"):
             if self.repositorio.sede_de_estudiante(datos["idEstudiante"]) != sede:
                 raise DatoInvalido(f"La convocatoria es solo para la sede {convocatoria['sede']}.")
-        if self.repositorio.postulacion_existe(datos["idConvocatoria"], datos["idEstudiante"]):
+        if self.repositorio.postulacion_existe(datos["idConvocatoria"], datos["idEstudiante"], identificador):
             raise Conflicto("El estudiante ya está postulado a esa convocatoria.")
 
     def eliminar(self, identificador: int) -> None:

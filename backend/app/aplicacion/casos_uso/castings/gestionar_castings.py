@@ -63,21 +63,31 @@ class GestionarCastings:
         return self.repositorio.crear(datos)
 
     def actualizar(self, identificador: int, cambios: dict[str, Any]) -> dict[str, Any]:
+        """Se edita todo, en cualquier estado (también el estado mismo)."""
         actual = self.obtener(identificador)
-        self._exigir_programado(actual, "editar")
         datos = {campo: cambios.get(campo, actual.get(campo)) for campo in CAMPOS}
         if "observacion" in cambios:
             datos["observacion"] = cambios["observacion"]
-        if datos["fecha"] != actual["fecha"] and datos["fecha"] < self.hoy():
+        nuevo_estado = None
+        if cambios.get("idEstado") and cambios["idEstado"] != actual.get("idEstado"):
+            nuevo_estado = self._estado_de_casting(cambios["idEstado"])
+        estado_final = nuevo_estado["nombre"] if nuevo_estado else actual["estado"]
+        if datos["fecha"] != actual["fecha"] and datos["fecha"] < self.hoy() and estado_final == CASTING_PROGRAMADO:
             raise DatoInvalido("La fecha del casting no puede ser anterior a hoy.")
         if datos["cupos"] < actual["citados"]:
             raise DatoInvalido(f"Ya hay {actual['citados']} personas citadas: los cupos no pueden ser menos.")
         if datos["idSede"] != actual["idSede"] and actual["citados"]:
             raise DatoInvalido("No se puede cambiar la sede de un casting con personas citadas.")
-        self.validar(datos, identificador)
-        return self.repositorio.actualizar(identificador, datos)
+        # Un casting cancelado ya no ocupa el aula ni al instructor
+        self.validar(datos, identificador, revisar_agenda=estado_final != CASTING_CANCELADO)
+        if nuevo_estado:
+            self._validar_paso_a(nuevo_estado["nombre"], {**actual, **datos}, identificador)
+        editado = self.repositorio.actualizar(identificador, datos)
+        if nuevo_estado:
+            editado = self.repositorio.cambiar_estado(identificador, cambios["idEstado"])
+        return editado
 
-    def validar(self, datos: dict[str, Any], identificador: int | None = None) -> None:
+    def validar(self, datos: dict[str, Any], identificador: int | None = None, revisar_agenda: bool = True) -> None:
         if datos["tipo"] == "Individual" and datos["cupos"] != 1:
             raise DatoInvalido("Un casting individual tiene un solo cupo.")
         if datos["hora_fin"] <= datos["hora_inicio"]:
@@ -99,7 +109,7 @@ class GestionarCastings:
             raise DatoInvalido("El instructor no existe, está inactivo o no trabaja en esa sede.")
         if not self.repositorio.estilo_activo(datos["idEstilo"]):
             raise DatoInvalido("El estilo no existe o está inactivo.")
-        if self.agenda:
+        if self.agenda and revisar_agenda:
             excluir = ("Casting", identificador) if identificador else None
             self.agenda.exigir_libre_en_fecha(
                 datos["fecha"], datos["hora_inicio"], datos["hora_fin"], datos["idAula"], datos["idInstructor"], excluir
@@ -107,17 +117,30 @@ class GestionarCastings:
 
     # ---------- Estado del casting ----------
     def cambiar_estado(self, identificador: int, id_estado: int) -> dict[str, Any]:
+        """Cualquier estado de casting; un cancelado se puede volver a programar."""
         casting = self.obtener(identificador)
+        estado = self._estado_de_casting(id_estado)
+        self._validar_paso_a(estado["nombre"], casting, identificador)
+        return self.repositorio.cambiar_estado(identificador, id_estado)
+
+    def _estado_de_casting(self, id_estado: int) -> dict[str, Any]:
         estado = self.repositorio.estado(id_estado)
         if not estado or estado["categoria"] != CATEGORIA_CASTING:
             raise DatoInvalido("El estado indicado no es un estado de casting.")
-        self._exigir_programado(casting, "cambiar de estado")
-        if estado["nombre"] == CASTING_REALIZADO:
+        return estado
+
+    def _validar_paso_a(self, nombre: str, casting: dict[str, Any], identificador: int) -> None:
+        if nombre == CASTING_REALIZADO:
             if casting["fecha"] > self.hoy():
                 raise DatoInvalido("Un casting solo se marca Realizado desde el día en que se hace.")
             if any(p["estado"] == PARTICIPANTE_CITADO for p in self.repositorio.participantes(identificador)):
                 raise DatoInvalido("Aún hay personas sin evaluar: el instructor debe registrar su resultado.")
-        return self.repositorio.cambiar_estado(identificador, id_estado)
+        # Volver a programar ocupa otra vez el aula y al instructor
+        if nombre == CASTING_PROGRAMADO and casting.get("estado") == CASTING_CANCELADO and self.agenda:
+            self.agenda.exigir_libre_en_fecha(
+                casting["fecha"], casting["hora_inicio"], casting["hora_fin"], casting["idAula"],
+                casting["idInstructor"], ("Casting", identificador),
+            )
 
     def _exigir_programado(self, casting: dict[str, Any], accion: str) -> None:
         if casting["estado"] != CASTING_PROGRAMADO:

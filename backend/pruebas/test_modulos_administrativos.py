@@ -541,9 +541,12 @@ class PostulacionesMemoria(EstadosPorNombre, Memoria):
     def estudiante_activo(self, id_estudiante):
         return id_estudiante != 99
 
-    def postulacion_existe(self, id_convocatoria, id_estudiante):
+    def postulacion_existe(self, id_convocatoria, id_estudiante, excluir_id=None):
         return any(p["idConvocatoria"] == id_convocatoria and p["idEstudiante"] == id_estudiante
-                   for p in self.registros.values())
+                   and clave != excluir_id for clave, p in self.registros.items())
+
+    def actualizar(self, identificador, datos):
+        return super().actualizar(identificador, {**datos, "estado": self.estados[datos["idEstado"]]})
 
 
 def test_postulacion_solo_en_convocatoria_abierta_y_sin_repetir():
@@ -567,6 +570,25 @@ def test_postulacion_decidida_no_se_retira():
     gestor.cambiar_estado(postulacion["idPostulacion"], 8)
     with pytest.raises(Conflicto):
         gestor.eliminar(postulacion["idPostulacion"])
+
+
+def test_postulacion_se_edita_completa():
+    gestor = GestionarPostulaciones(PostulacionesMemoria())
+    postulacion = gestor.crear({"idConvocatoria": 1, "idEstudiante": 1, "beneficio": None})
+    otra = gestor.crear({"idConvocatoria": 1, "idEstudiante": 2, "beneficio": None})
+    identificador = postulacion["idPostulacion"]
+    # Cambia estudiante, beneficio y estado a la vez; guardar sin cambios no choca consigo misma
+    editada = gestor.actualizar(identificador, {"idEstudiante": 3, "beneficio": "Beca 50 %", "idEstado": 8})
+    assert (editada["idEstudiante"], editada["beneficio"], editada["estado"]) == (3, "Beca 50 %", "Aceptado")
+    assert gestor.actualizar(identificador, {"beneficio": None})["beneficio"] is None
+    # El estado se puede devolver a Postulado
+    assert gestor.actualizar(identificador, {"idEstado": 7})["estado"] == "Postulado"
+    with pytest.raises(Conflicto):
+        gestor.actualizar(identificador, {"idEstudiante": otra["idEstudiante"]})
+    with pytest.raises(DatoInvalido):
+        gestor.actualizar(identificador, {"idConvocatoria": 2})  # cerrada
+    with pytest.raises(DatoInvalido):
+        gestor.actualizar(identificador, {"idEstado": 3})
 
 
 # ---------- Noticias ----------

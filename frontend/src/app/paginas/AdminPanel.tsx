@@ -19,6 +19,7 @@ import NoticiasScreen from "@/modulos/landing/paginas/NoticiasScreen"
 import { AdministrationProvider } from "@/modulos/pagos"
 import EstadoCuenta from "@/modulos/matriculas/componentes/EstadoCuenta"
 import CambiarEstadoCobro from "@/modulos/pagos/componentes/CambiarEstadoCobro"
+import CambiarEstadoPostulacion from "@/modulos/convocatorias/CambiarEstadoPostulacion"
 import PrecioMatricula from "@/modulos/pagos/componentes/PrecioMatricula"
 import ResumenCartera from "@/modulos/pagos/componentes/ResumenCartera"
 import TarjetaMetodo from "@/modulos/pagos/componentes/TarjetaMetodo"
@@ -94,6 +95,7 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const [desdePreinscripcion, setDesdePreinscripcion] = useState<PreinscripcionOrigen | null>(null)
   const [estadoCuenta, setEstadoCuenta] = useState<number | null>(null)
   const [cambiandoCobro, setCambiandoCobro] = useState<recursos.Cobro | null>(null)
+  const [cambiandoPostulacion, setCambiandoPostulacion] = useState<recursos.Postulacion | null>(null)
   // Id del nivel Avanzado: valor por defecto del grupo de competencia
   const [nivelAvanzado, setNivelAvanzado] = useState<string | undefined>()
   const [ficha, setFicha] = useState<EstudianteFicha | null>(null)
@@ -215,13 +217,25 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
   const accionesPropias = (modulo: string): ((fila: any) => ReactElement | null) | undefined => { // eslint-disable-line @typescript-eslint/no-explicit-any
     const editar = !privilegiosModulo || privilegiosModulo.includes("editar")
     if (modulo === "adm-postulaciones" && editar) {
-      return (fila: recursos.Postulacion) =>
-        fila.idEstado === recursos.POSTULACION.postulado ? (
-          <>
-            {botonFila("Aceptar", fila.estudiante, "check", exito, () => decidirPostulacion(fila, recursos.POSTULACION.aceptado))}
-            {botonFila("Rechazar", fila.estudiante, "cerrar", peligro, () => decidirPostulacion(fila, recursos.POSTULACION.rechazado))}
-          </>
-        ) : null
+      // Aceptar y rechazar en un clic mientras está sin decidir; "Estado" cambia a cualquiera
+      return (fila: recursos.Postulacion) => (
+        <>
+          {fila.idEstado === recursos.POSTULACION.postulado && (
+            <>
+              {botonFila("Aceptar", fila.estudiante, "check", exito, () => decidirPostulacion(fila, recursos.POSTULACION.aceptado))}
+              {botonFila("Rechazar", fila.estudiante, "cerrar", peligro, () => decidirPostulacion(fila, recursos.POSTULACION.rechazado))}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setCambiandoPostulacion(fila)}
+            className="inline-flex h-9 items-center rounded-full border border-border px-3.5 font-condensed text-xs font-bold uppercase tracking-wider text-text-soft transition-colors hover:border-accent hover:text-text"
+            aria-label={`${tr("Cambiar estado")}: ${fila.estudiante}`}
+          >
+            {tr("Estado")}
+          </button>
+        </>
+      )
     }
     if (modulo === "adm-castings") {
       const { Cancelado } = estadosCasting
@@ -488,6 +502,13 @@ export default function AdminPanel({ onExit }: AdminPanelProps) {
         />
       )}
       {estadoCuenta !== null && <EstadoCuenta idMatricula={estadoCuenta} onCerrar={() => setEstadoCuenta(null)} />}
+      {cambiandoPostulacion && (
+        <CambiarEstadoPostulacion
+          postulacion={cambiandoPostulacion}
+          onCerrar={() => setCambiandoPostulacion(null)}
+          onCambiado={(mensaje) => { setCambiandoPostulacion(null); setAviso(mensaje); setRecargarLista((n) => n + 1) }}
+        />
+      )}
       {cambiandoCobro && (
         <CambiarEstadoCobro
           cobro={cambiandoCobro}

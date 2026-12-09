@@ -94,7 +94,12 @@ class PostulacionCreateDto(BaseModel):
 
 
 class PostulacionUpdateDto(BaseModel):
+    """Al editar se puede cambiar todo; lo que no llega conserva su valor."""
+
+    idConvocatoria: int | None = Field(default=None, gt=0)
+    idEstudiante: int | None = Field(default=None, gt=0)
     beneficio: Texto(50) | None = None
+    idEstado: int | None = Field(default=None, gt=0)
 
 
 class PostulacionRespuesta(BaseModel):
