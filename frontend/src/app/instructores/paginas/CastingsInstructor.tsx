@@ -288,7 +288,7 @@ export function AgendaInstructor() {
   return (
     <div className="flex flex-col gap-6">
       <Cabecera titulo="Mi agenda" descripcion="Tus clases, castings y talleres de la semana." />
-      <AgendaSemanal cargar={castingsInstructorServicio.agenda} />
+      <AgendaSemanal cargar={castingsInstructorServicio.agenda} ocultarInstructor textoVacio="No tienes actividades esta semana." />
     </div>
   )
 }
