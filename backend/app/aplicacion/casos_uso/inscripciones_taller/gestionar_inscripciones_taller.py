@@ -44,6 +44,11 @@ class GestionarInscripcionesTaller(GestionarRegistro):
         taller = self.repositorio.obtener_taller(datos["idTaller"])
         if not taller or taller["idEstado"] != ESTADO_ACTIVO:
             raise DatoInvalido("El taller no existe o está inactivo.")
+        # Talleres con cupos y sesiones (bd/09): no se pasa el cupo ni se inscribe a uno ya terminado
+        if taller.get("cupos") is not None and taller.get("inscritos", 0) >= taller["cupos"]:
+            raise Conflicto(f"El taller ya tiene sus {taller['cupos']} cupos ocupados.")
+        if taller.get("ultimaSesion") is not None and taller["ultimaSesion"] < date.today():
+            raise DatoInvalido("El taller ya terminó: no recibe más inscripciones.")
         if self.repositorio.inscripcion_existe(datos["idEstudiante"], datos["idTaller"]):
             raise Conflicto("El estudiante ya está inscrito en ese taller.")
         datos["idPagador"] = validar_pagador(

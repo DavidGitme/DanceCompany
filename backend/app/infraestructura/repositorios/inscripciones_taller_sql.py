@@ -51,7 +51,12 @@ class RepositorioInscripcionesTallerSql(PagadorSql, RepositorioBaseSql, Reposito
 
     def obtener_taller(self, id_taller):
         fila = self.sesion.execute(
-            text('SELECT idTaller AS "idTaller", valor, idEstado AS "idEstado" FROM taller WHERE idTaller = :id'),
+            text(
+                'SELECT t.idTaller AS "idTaller", t.valor, t.idEstado AS "idEstado", t.idSede AS "idSede", t.cupos, '
+                "(SELECT COUNT(*) FROM inscripcion_talle it WHERE it.idTaller = t.idTaller) AS inscritos, "
+                '(SELECT MAX(ts.fecha) FROM taller_sesion ts WHERE ts.idTaller = t.idTaller) AS "ultimaSesion" '
+                "FROM taller t WHERE t.idTaller = :id"
+            ),
             {"id": id_taller},
         ).mappings().first()
         return dict(fila) if fila else None

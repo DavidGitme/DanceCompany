@@ -9,20 +9,22 @@ from app.aplicacion.dtos.catalogos_dto import (
 from app.aplicacion.dtos.comun_dto import CambioEstadoSolicitud, ListaRespuesta
 from app.presentacion.dependencias.academicos import gestor_talleres
 from app.presentacion.dependencias.auth import get_usuario_actual, requiere_permiso
+from app.presentacion.dependencias.sede import alcance_sede, filtro_sede
 
 router = APIRouter(prefix="/talleres", tags=["Talleres"])
-permiso = [Depends(requiere_permiso("talleres"))]
+permiso = [Depends(requiere_permiso("talleres")), Depends(alcance_sede("talleres"))]
 
 
 @router.get("", response_model=ListaRespuesta[TallerRespuesta], dependencies=permiso)
 def listar_talleres(
     estado: int | None = Query(None, gt=0, description="Filtra por idEstado"),
-    buscar: str | None = Query(None, max_length=60, description="Busca por descripción"),
+    sede: int | None = Depends(filtro_sede),
+    buscar: str | None = Query(None, max_length=60, description="Busca en todas las columnas y fechas de sesión"),
     pagina: int = Query(1, ge=1),
     tamano: int = Query(20, ge=1, le=100),
     gestor=Depends(gestor_talleres),
 ):
-    return gestor.listar(estado, buscar, pagina, tamano)
+    return gestor.listar(estado, buscar, pagina, tamano, sede)
 
 
 # Solo activos, para la Oferta académica.
@@ -54,7 +56,7 @@ def crear_taller(solicitud: TallerCreateDto, gestor=Depends(gestor_talleres)):
 def actualizar_taller(
     identificador: int, solicitud: TallerUpdateDto, gestor=Depends(gestor_talleres)
 ):
-    return gestor.actualizar(identificador, solicitud.model_dump(exclude_none=True))
+    return gestor.actualizar(identificador, solicitud.model_dump(exclude_none=True, mode="python"))
 
 
 @router.patch("/{identificador}/estado", response_model=TallerRespuesta, dependencies=permiso)
