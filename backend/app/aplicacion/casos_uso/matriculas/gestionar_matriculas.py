@@ -42,6 +42,12 @@ class GestionarMatriculas(GestionarCatalogo):
         academia = self.repositorio.academia()
         if datos.get("valor_matricula") is None:
             datos["valor_matricula"] = academia["valor_matricula"]
+        # Sin plan (matrícula desde el formulario del estudiante): solo se cobra la matrícula;
+        # las cuentas de cobro se crean después en Mensualidades
+        if datos.get("idPlan") is None:
+            datos.update(idPlan=None, cuotas=None, terminos_version=TERMINOS_VERSION, idEstado=ESTADO_ACTIVO)
+            self.validar(datos)
+            return self.repositorio.crear_con_cobros(datos, [], confirmar)
         plan = self.repositorio.plan_activo(datos["idPlan"])
         if not plan:
             raise DatoInvalido("El plan no existe o está inactivo.")

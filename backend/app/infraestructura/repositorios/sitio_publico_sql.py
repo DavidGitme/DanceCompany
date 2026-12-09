@@ -18,7 +18,7 @@ from app.dominio.reglas import (
     SOLICITUD_PENDIENTE,
     ahora_colombia,
 )
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado, sin_tildes
 
 
 def _filas(resultado):
@@ -239,8 +239,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             parametros["fecha"] = fecha
         if buscar:
             filtros.append(
-                f"({sin_tildes('s.nombre')} LIKE {sin_tildes(':buscar')} OR lower(s.email) LIKE lower(:buscar) "
-                "OR s.telefono LIKE :buscar)"
+                buscar_en("s.nombre", "s.email", "s.telefono", "se.nombre", "s.idAula", "s.fecha", "es.nombre")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
@@ -281,7 +280,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             filtros.append("pm.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(f"{sin_tildes('pm.nombre')} LIKE {sin_tildes(':buscar')}")
+            filtros.append(buscar_en("pm.nombre", "es.nombre", "pm.fecha_inicio"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
             self.sesion, self.COLUMNAS_PERIODO, self.ORIGEN_PERIODO, filtros, parametros,
@@ -347,7 +346,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         return self.periodo(identificador)
 
     # ---------- Convocatorias de matrícula (públicas) ----------
-    # Ocupan cupo de preinscripción las confirmadas, las atendidas y las que esperan
+    # Ocupan cupo de pre-matrícula las confirmadas, las atendidas y las que esperan
     # confirmar el correo con el enlace todavía vigente.
     OCUPADOS = """(SELECT COUNT(*) FROM preinscripcion pr JOIN estados ep ON ep.idEstado = pr.idEstado
                     WHERE pr.idConvocatoria = c.idConvocatoria AND ep.categoria = :cat_pre
@@ -410,7 +409,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
              "id": id_preinscripcion},
         ).scalar_one()
 
-    # ---------- Preinscripciones ----------
+    # ---------- Pre-matrículas ----------
     COLUMNAS_PREINSCRIPCION = """
         pr.idPreinscripcion AS "idPreinscripcion", pr.idConvocatoria AS "idConvocatoria", c.nombre AS convocatoria,
         c.idPeriodo AS "idPeriodo", pm.nombre AS periodo,
@@ -424,7 +423,13 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         pr.telefono_acudiente AS "telefonoAcudiente", pr.email_acudiente AS "emailAcudiente",
         pr.autoriza_datos AS "autorizaDatos",
         pr.fecha_confirmacion AS "fechaConfirmacion", pr.creado, pr.fecha_estado AS "fechaEstado",
-        pr.idEstudiante AS "idEstudiante", pr.idEstado AS "idEstado", es.nombre AS estado
+        pr.idEstudiante AS "idEstudiante", pr.idEstado AS "idEstado", es.nombre AS estado,
+        (SELECT cp.idNivelAsignado FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+          WHERE cp.idPreinscripcion = pr.idPreinscripcion AND cp.idNivelAsignado IS NOT NULL
+          ORDER BY ca.fecha DESC LIMIT 1) AS "idNivelSugerido",
+        (SELECT n.nombre FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+          JOIN nivel n ON n.idNivel = cp.idNivelAsignado
+          WHERE cp.idPreinscripcion = pr.idPreinscripcion ORDER BY ca.fecha DESC LIMIT 1) AS "nivelSugerido"
     """
     ORIGEN_PREINSCRIPCION = """
         FROM preinscripcion pr
@@ -464,8 +469,8 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
             parametros[clave] = valor
         if buscar:
             condiciones.append(
-                f"({sin_tildes('pr.nombre')} LIKE {sin_tildes(':buscar')} OR pr.documento LIKE :buscar "
-                "OR lower(pr.email) LIKE lower(:buscar) OR pr.telefono LIKE :buscar)"
+                buscar_en("pr.nombre", "pr.documento", "pr.email", "pr.telefono", "c.nombre", "se.nombre",
+                          "est.nombre", "pl.nombre", "(SELECT nombre FROM estados WHERE idEstado = pr.idEstado)")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         return listar_paginado(
@@ -494,7 +499,7 @@ class RepositorioSitioPublicoSql(RepositorioBaseSql):
         return self.preinscripcion(nuevo)
 
     def confirmar_preinscripcion(self, token_hash, ahora, id_por_confirmar, id_confirmada):
-        """Marca Confirmada la preinscripción del enlace si está vigente. Devuelve su id o None."""
+        """Marca Confirmada la pre-matrícula del enlace si está vigente. Devuelve su id o None."""
         return self._guardar(
             "UPDATE preinscripcion SET idEstado = :confirmada, fecha_confirmacion = :ahora, fecha_estado = :ahora, "
             "token_hash = NULL WHERE token_hash = :token AND token_expira >= :ahora AND idEstado = :por_confirmar "

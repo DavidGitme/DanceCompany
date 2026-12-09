@@ -20,9 +20,6 @@ const hoy = new Date()
 const periodo = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`
 const nombreMes = () => new Intl.DateTimeFormat(tr("es-CO"), { month: "long", year: "numeric" }).format(hoy)
 
-// Alto aproximado del resumen, para que la lista calcule cuántas filas caben
-export const ALTO_RESUMEN = 140
-
 function Dato({ etiqueta, valor, detalle }: { etiqueta: string; valor: string; detalle?: string }) {
   return (
     <div className="flex min-w-0 flex-col justify-center rounded-2xl border border-border bg-surface p-4">

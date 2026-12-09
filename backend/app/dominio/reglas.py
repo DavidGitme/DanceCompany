@@ -186,16 +186,16 @@ def se_cruzan(inicio_a, fin_a, inicio_b, fin_b) -> bool:
     return inicio_a < fin_b and inicio_b < fin_a
 
 
-# ---------- Convocatorias y preinscripción (bd/08) ----------
+# ---------- Convocatorias y pre-matrícula (bd/08) ----------
 PREINSCRIPCION_EN_ESPERA = "En lista de espera"
-# Con cupos, la preinscripción admite hasta el doble; después pasa a la lista de espera
+# Con cupos, la pre-matrícula admite hasta el doble; después pasa a la lista de espera
 FACTOR_CUPOS_PREINSCRIPCION = 2
 TIPO_GRUPO_COMPETENCIA = "Competencia"
 NIVEL_COMPETENCIA = "Avanzado"
 
 
 def limite_preinscripciones(cupos: int | None) -> int | None:
-    """Preinscripciones que se reciben antes de la lista de espera (None = sin límite)."""
+    """Pre-matrículas que se reciben antes de la lista de espera (None = sin límite)."""
     return None if cupos is None else cupos * FACTOR_CUPOS_PREINSCRIPCION
 
 
@@ -241,3 +241,22 @@ def ahora_colombia():
     from datetime import datetime, timedelta, timezone
 
     return datetime.now(timezone(timedelta(hours=-5))).replace(tzinfo=None)
+
+
+# ---------- Castings y agenda (bd/09) ----------
+CATEGORIA_CASTING = "casting"
+CASTING_PROGRAMADO = "Programado"
+CASTING_REALIZADO = "Realizado"
+CASTING_CANCELADO = "Cancelado"
+
+CATEGORIA_PARTICIPANTE = "casting_participante"
+PARTICIPANTE_CITADO = "Citado"
+PARTICIPANTE_EVALUADO = "Evaluado"
+# Se guarda sin tilde, igual que los días ("Miercoles"); la pantalla lo muestra con tilde
+PARTICIPANTE_NO_ASISTIO = "No asistio"
+
+TIPOS_CASTING = ("Individual", "Grupal")
+CALIFICACION_MINIMA = 0
+CALIFICACION_MAXIMA = 5
+# Una agenda se consulta por semanas; el máximo evita consultas enormes
+DIAS_MAXIMOS_AGENDA = 31

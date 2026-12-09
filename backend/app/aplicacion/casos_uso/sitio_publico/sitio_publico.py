@@ -3,7 +3,7 @@
 - Disponibilidad: franjas ocupadas de cada aula en una fecha (clases semanales de grupos
   activos + solicitudes aprobadas o en revisión) dentro del horario de la sede.
 - Solicitud de espacio: se guarda Pendiente; la sede la aprueba o rechaza en el panel.
-- Preinscripción: a una convocatoria de un periodo de matrícula abierto; exige aceptar los
+- Pre-matrícula: a una convocatoria de un periodo de matrícula abierto; exige aceptar los
   términos y confirmar el correo con un enlace de un solo uso. Con cupos, pasado el doble
   de los cupos queda en lista de espera. No crea persona, estudiante ni cuenta: la
   inscripción sigue siendo presencial (el panel la convierte con «Inscribir»).
@@ -45,7 +45,7 @@ from app.dominio.reglas import (
     telefono_valido,
 )
 
-MENSAJE_SIN_PERIODO = "La preinscripción no está abierta en este momento."
+MENSAJE_SIN_PERIODO = "La pre-matrícula no está abierta en este momento."
 
 
 def _hora(texto_o_hora) -> time:
@@ -236,7 +236,7 @@ def _fecha_hora(valor: datetime) -> str:
 
 
 class Preinscribir:
-    """Preinscripción del sitio a una convocatoria de un periodo de matrícula abierto.
+    """Pre-matrícula del sitio a una convocatoria de un periodo de matrícula abierto.
 
     Con cupos, se reciben hasta el doble de los cupos (FACTOR_CUPOS_PREINSCRIPCION); las
     siguientes quedan En lista de espera y se les avisa por correo y en pantalla.
@@ -263,39 +263,23 @@ class Preinscribir:
         }
 
     def _acudiente(self, datos: dict, edad: int):
-        """Menor de edad: acudiente completo y su autorización de datos. Adulto: nada."""
-        acudiente = datos.pop("acudiente", None)
+        """Menor de edad: su padre, madre o acudiente autoriza el uso de los datos.
+
+        Los datos del acudiente ya no se piden en el sitio: la sede los registra al inscribir
+        al estudiante desde el panel. Las columnas *_acudiente quedan vacías.
+        """
+        datos.pop("acudiente", None)
         autoriza = bool(datos.pop("autorizaDatos", False))
-        vacio = {"nombre_acudiente": None, "idTipoDocAcudiente": None, "documento_acudiente": None,
-                 "telefono_acudiente": None, "email_acudiente": None}
+        datos.update(nombre_acudiente=None, idTipoDocAcudiente=None, documento_acudiente=None,
+                     telefono_acudiente=None, email_acudiente=None)
         if edad >= EDAD_ADULTO:
-            datos.update(vacio, autoriza_datos=False)
+            datos["autoriza_datos"] = False
             return
-        if not acudiente:
-            raise DatoInvalido("Para inscribir a un menor de edad escribe los datos de su acudiente.")
         if not autoriza:
             raise DatoInvalido(
-                "El acudiente debe autorizar el tratamiento de los datos del menor para continuar."
+                "El padre, madre o acudiente debe autorizar el tratamiento de los datos del menor para continuar."
             )
-        nombre = " ".join(acudiente["nombre"].split())
-        if error := error_nombre_persona(nombre):
-            raise DatoInvalido(f"Acudiente: {error[0].lower()}{error[1:]}")
-        tipo = self.repositorio.nombre_tipo_documento(acudiente["idTipoDocumento"])
-        if not tipo:
-            raise DatoInvalido("El tipo de documento del acudiente no existe.")
-        documento = normalizar_documento(acudiente["documento"])
-        if error := error_documento(tipo, documento):
-            raise DatoInvalido(f"Acudiente: {error[0].lower()}{error[1:]}")
-        if documento == datos["documento"]:
-            raise DatoInvalido("El acudiente no puede ser la misma persona que se inscribe.")
-        datos.update(
-            nombre_acudiente=nombre,
-            idTipoDocAcudiente=acudiente["idTipoDocumento"],
-            documento_acudiente=documento,
-            telefono_acudiente=_telefono(acudiente["telefono"], "El teléfono del acudiente"),
-            email_acudiente=acudiente["email"].strip().lower(),
-            autoriza_datos=True,
-        )
+        datos["autoriza_datos"] = True
 
     def crear(self, datos: dict, ahora: datetime | None = None):
         ahora = ahora or ahora_colombia()
@@ -347,7 +331,7 @@ class Preinscribir:
 
         if self.repositorio.preinscripcion_existe(convocatoria["idConvocatoria"], datos["documento"]):
             raise Conflicto(
-                "Ya recibimos una preinscripción con ese documento en esta convocatoria. "
+                "Ya recibimos una pre-matrícula con ese documento en esta convocatoria. "
                 "Revisa tu correo o comunícate con la sede."
             )
         publica = _convocatoria_publica(convocatoria)
@@ -382,20 +366,20 @@ class Preinscribir:
             ("Convocatoria", convocatoria["nombre"]),
             ("Periodo", convocatoria["periodo"]),
             ("Sede", creada["sede"]),
-            ("Número de preinscripción", str(creada["idPreinscripcion"])),
+            ("Número de pre-matrícula", str(creada["idPreinscripcion"])),
         ]
         if posicion is not None:
             return self.correo.enviar(
                 datos["email"],
                 "Estás en lista de espera · F&A Dance Company",
-                f"Hola {datos['nombre']}:\n\nRecibimos tu preinscripción a {convocatoria['nombre']}, pero los cupos "
+                f"Hola {datos['nombre']}:\n\nRecibimos tu pre-matrícula a {convocatoria['nombre']}, pero los cupos "
                 f"ya están completos. Quedaste de {posicion} en la lista de espera. Si se libera un cupo, te "
                 "escribiremos a este correo.\n",
                 titulo="Lista de espera",
-                etiqueta="Preinscripción",
+                etiqueta="Pre-matrícula",
                 saludo=f"Hola, {datos['nombre']}",
                 parrafos=[
-                    f"Recibimos tu preinscripción a {convocatoria['nombre']}, pero los cupos ya están completos.",
+                    f"Recibimos tu pre-matrícula a {convocatoria['nombre']}, pero los cupos ya están completos.",
                     "Te guardamos el lugar en la lista de espera. Si se libera un cupo, te escribimos a este correo "
                     "para que termines la inscripción en la sede.",
                 ],
@@ -405,16 +389,16 @@ class Preinscribir:
         enlace = f"{self.frontend_url}/confirmar-preinscripcion?token={token}"
         return self.correo.enviar(
             datos["email"],
-            "Confirma tu correo · Preinscripción F&A Dance Company",
-            f"Hola {datos['nombre']}:\n\nRecibimos tu preinscripción a {convocatoria['nombre']} en la sede "
+            "Confirma tu correo · Pre-matrícula F&A Dance Company",
+            f"Hola {datos['nombre']}:\n\nRecibimos tu pre-matrícula a {convocatoria['nombre']} en la sede "
             f"{creada['sede']}.\nConfirma tu correo con este enlace (vence en {HORAS_CONFIRMAR_PREINSCRIPCION} "
             f"horas):\n\n{enlace}\n\nDespués la sede te contactará para terminar la inscripción en persona.\n"
             "Si no hiciste esta solicitud, ignora este correo.\n",
             titulo="Ya casi estás dentro",
-            etiqueta="Preinscripción",
+            etiqueta="Pre-matrícula",
             saludo=f"Hola, {datos['nombre']}",
             parrafos=[
-                f"Recibimos tu preinscripción a {convocatoria['nombre']}. Confirma tu correo para apartar tu cupo.",
+                f"Recibimos tu pre-matrícula a {convocatoria['nombre']}. Confirma tu correo para apartar tu cupo.",
                 "Después la sede te contactará para terminar la inscripción en persona.",
             ],
             detalles=detalles,
@@ -524,22 +508,22 @@ class GestionarPreinscripciones:
     MENSAJES = {
         PREINSCRIPCION_CONFIRMADA: (
             "Se liberó un cupo",
-            "Buenas noticias: se liberó un cupo en {convocatoria} y tu preinscripción quedó confirmada.",
+            "Buenas noticias: se liberó un cupo en {convocatoria} y tu pre-matrícula quedó confirmada.",
             "La sede {sede} te contactará para terminar la inscripción en persona.",
         ),
         PREINSCRIPCION_ATENDIDA: (
-            "Tu preinscripción avanzó",
-            "La sede {sede} ya atendió tu preinscripción a {convocatoria}.",
+            "Tu pre-matrícula avanzó",
+            "La sede {sede} ya atendió tu pre-matrícula a {convocatoria}.",
             "Si todavía no terminaste la inscripción, acércate a la sede con tu documento.",
         ),
         PREINSCRIPCION_DESCARTADA: (
-            "Sobre tu preinscripción",
-            "Esta vez no pudimos continuar con tu preinscripción a {convocatoria}.",
+            "Sobre tu pre-matrícula",
+            "Esta vez no pudimos continuar con tu pre-matrícula a {convocatoria}.",
             "Puedes preinscribirte de nuevo en otra convocatoria o escribir a la sede {sede} si tienes dudas.",
         ),
         PREINSCRIPCION_EN_ESPERA: (
             "Lista de espera",
-            "Tu preinscripción a {convocatoria} pasó a la lista de espera porque los cupos están completos.",
+            "Tu pre-matrícula a {convocatoria} pasó a la lista de espera porque los cupos están completos.",
             "Si se libera un cupo te escribiremos a este correo.",
         ),
     }
@@ -555,17 +539,17 @@ class GestionarPreinscripciones:
     def obtener(self, identificador):
         registro = self.repositorio.preinscripcion(identificador)
         if not registro:
-            raise NoEncontrado("preinscripcion", "Preinscripción no encontrada.")
+            raise NoEncontrado("preinscripcion", "Pre-matrícula no encontrada.")
         return registro
 
     def cambiar_estado(self, identificador, id_estado):
         actual = self.obtener(identificador)
         if self.repositorio.categoria_de_estado(id_estado) != CATEGORIA_PREINSCRIPCION:
-            raise DatoInvalido("El estado indicado no es un estado de preinscripción.")
+            raise DatoInvalido("El estado indicado no es un estado de pre-matrícula.")
         if actual["idEstado"] == id_estado:
             return actual
         if actual["idEstudiante"] is not None:
-            raise Conflicto("Esta preinscripción ya se convirtió en una inscripción: no cambia de estado.")
+            raise Conflicto("Esta pre-matrícula ya se convirtió en una inscripción: no cambia de estado.")
         actualizada = self.repositorio.cambiar_estado_preinscripcion(identificador, id_estado)
         self._notificar(actualizada)
         return actualizada
@@ -580,7 +564,7 @@ class GestionarPreinscripciones:
             f"{titulo} · F&A Dance Company",
             f"Hola {registro['nombre']}:\n\n{primero}\n{segundo}\n",
             titulo=titulo,
-            etiqueta="Preinscripción",
+            etiqueta="Pre-matrícula",
             saludo=f"Hola, {registro['nombre']}",
             parrafos=[primero, segundo],
             detalles=[("Estado", registro["estado"]), ("Convocatoria", registro["convocatoria"]),

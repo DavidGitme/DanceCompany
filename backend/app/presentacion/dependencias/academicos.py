@@ -18,6 +18,7 @@ from app.aplicacion.casos_uso.matriculas.gestionar_matriculas import GestionarMa
 from app.aplicacion.casos_uso.instructores.gestionar_instructores import GestionarInstructores
 from app.aplicacion.casos_uso.niveles.gestionar_niveles import GestionarNiveles
 from app.aplicacion.casos_uso.sedes.gestionar_sedes import GestionarSedes
+from app.aplicacion.casos_uso.agenda.agenda import Agenda
 from app.aplicacion.casos_uso.talleres.gestionar_talleres import GestionarTalleres
 from app.infraestructura.bd.conexion import obtener_sesion
 from app.infraestructura.repositorios.estilos_sql import RepositorioEstilosSql
@@ -29,6 +30,7 @@ from app.infraestructura.repositorios.matriculas_sql import RepositorioMatricula
 from app.infraestructura.repositorios.instructores_sql import RepositorioInstructoresSql
 from app.infraestructura.repositorios.niveles_sql import RepositorioNivelesSql
 from app.infraestructura.repositorios.sedes_sql import RepositorioSedesSql
+from app.infraestructura.repositorios.agenda_sql import RepositorioAgendaSql
 from app.infraestructura.repositorios.talleres_sql import RepositorioTalleresSql
 from app.infraestructura.seguridad.hash_claves import HasherArgon2
 
@@ -46,7 +48,7 @@ def gestor_niveles(sesion: Session = Depends(obtener_sesion)):
 
 
 def gestor_talleres(sesion: Session = Depends(obtener_sesion)):
-    return GestionarTalleres(RepositorioTalleresSql(sesion))
+    return GestionarTalleres(RepositorioTalleresSql(sesion), Agenda(RepositorioAgendaSql(sesion)))
 
 
 def gestor_instructores(sesion: Session = Depends(obtener_sesion)):

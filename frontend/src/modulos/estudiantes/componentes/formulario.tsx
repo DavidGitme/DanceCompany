@@ -91,7 +91,7 @@ interface CampoProps {
 export function Campo({ id, etiqueta, requerido, error, ayuda, ancho = "mitad", children }: CampoProps) {
   const describe = [ayuda ? `${id}-ayuda` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined
   return (
-    <div className={ancho === "mitad" ? "" : "sm:col-span-2"}>
+    <div className={ancho === "mitad" ? "" : "col-span-full"}>
       <label htmlFor={id} className={claseEtiqueta}>
         {tr(etiqueta)}
         {requerido && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
@@ -105,7 +105,7 @@ export function Campo({ id, etiqueta, requerido, error, ayuda, ancho = "mitad", 
 
 export function Seccion({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-2 border-b border-border pb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent sm:col-span-2">
+    <p className="mt-2 border-b border-border pb-2 font-condensed text-xs font-bold uppercase tracking-[0.2em] text-accent col-span-full">
       {children}
     </p>
   )
@@ -128,11 +128,13 @@ interface DialogoProps {
   onCerrar: () => void
   onEnviar?: (evento: FormEvent) => void
   pie?: ReactNode
+  // "amplio" para formularios largos (inscripción y edición del estudiante): sin scroll interno
+  ancho?: "normal" | "amplio"
   children: ReactNode
 }
 
 // Diálogo modal accesible: foco inicial, Escape para cerrar y foco atrapado
-export function Dialogo({ antetitulo, titulo, ocupado = false, onCerrar, onEnviar, pie, children }: DialogoProps) {
+export function Dialogo({ antetitulo, titulo, ocupado = false, onCerrar, onEnviar, pie, ancho = "normal", children }: DialogoProps) {
   const tituloId = useId()
   const ref = useRef<HTMLFormElement>(null)
   const cerrarRef = useRef(onCerrar)
@@ -183,7 +185,7 @@ export function Dialogo({ antetitulo, titulo, ocupado = false, onCerrar, onEnvia
           e.preventDefault()
           onEnviar?.(e)
         }}
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-3xl animar-entrada"
+        className={`flex max-h-[96vh] w-full ${ancho === "amplio" ? "max-w-5xl" : "max-w-2xl"} flex-col overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-3xl animar-entrada`}
       >
         <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>

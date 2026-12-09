@@ -264,6 +264,15 @@ def test_matricula_exige_terminos_plan_y_genera_cobros():
     assert repositorio.cobros[0]["fecha_limite"] == HOY + timedelta(days=10)
 
 
+def test_matricula_sin_plan_solo_cobra_la_matricula():
+    # Desde el formulario del estudiante no se elige plan: no se generan cuentas de cobro
+    repositorio = MatriculasMemoria()
+    nueva = GestionarMatriculas(repositorio).crear(matricula(1, idPlan=None, cuotas=None))
+    assert repositorio.cobros == [] and nueva["idPlan"] is None and nueva["idEstado"] == ESTADO_ACTIVO
+    with pytest.raises(DatoInvalido):
+        GestionarMatriculas(MatriculasMemoria()).crear(matricula(1, idPlan=None, aceptaTerminos=False))
+
+
 def test_matricula_nueva_queda_activa_con_fecha_de_hoy():
     gestor = GestionarMatriculas(MatriculasMemoria())
     nueva = gestor.crear(matricula(1))

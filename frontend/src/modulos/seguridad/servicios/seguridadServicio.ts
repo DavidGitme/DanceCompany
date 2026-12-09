@@ -60,7 +60,7 @@ export const seguridadServicio = {
 
   async crear<T, S>(recurso: RecursoSeguridad, solicitud: S): Promise<T> {
     if (!env.usarMock) return clienteHttp.post<T>(`/${recurso}`, solicitud)
-    return { ...solicitud } as T
+    return { ...solicitud } as unknown as T
   },
 
   async actualizar<T, S>(
@@ -71,7 +71,7 @@ export const seguridadServicio = {
     if (!env.usarMock) {
       return clienteHttp.put<T>(`/${recurso}/${id}`, solicitud)
     }
-    return { ...solicitud } as T
+    return { ...solicitud } as unknown as T
   },
 
   async inactivar<T>(

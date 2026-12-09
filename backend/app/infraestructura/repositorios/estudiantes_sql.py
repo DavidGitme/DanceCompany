@@ -2,11 +2,10 @@ from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_estudiantes import RepositorioEstudiantes
-from app.infraestructura.bd.consultas import listar_paginado
+from app.infraestructura.bd.consultas import buscar_en, listar_paginado
 from app.infraestructura.repositorios.persona_sql import (
     COLUMNAS_PERSONA,
     PersonaSql,
-    filtro_buscar_persona,
 )
 
 COLUMNAS = f"""
@@ -14,7 +13,11 @@ COLUMNAS = f"""
     e.idSede AS "idSede", s.nombre AS sede, e.idEstado AS "idEstado", es.nombre AS estado,
     COALESCE((SELECT json_agg(json_build_object('idGrupo', g.idGrupo, 'nombre', g.nombre) ORDER BY g.nombre)
                 FROM matricula m JOIN grupo g ON g.idGrupo = m.idGrupo
-               WHERE m.idEstudiante = e.idEstudiante AND g.idEstado = :activo), '[]') AS grupos
+               WHERE m.idEstudiante = e.idEstudiante AND g.idEstado = :activo), '[]') AS grupos,
+    -- Nivel que asignó el último casting (solo se sugiere al matricular)
+    (SELECT n.nombre FROM casting_participante cp JOIN casting ca ON ca.idCasting = cp.idCasting
+      JOIN nivel n ON n.idNivel = cp.idNivelAsignado
+      WHERE cp.idEstudiante = e.idEstudiante ORDER BY ca.fecha DESC LIMIT 1) AS "nivelSugerido"
 """
 ORIGEN = """
     FROM estudiante e
@@ -32,7 +35,13 @@ class RepositorioEstudiantesSql(PersonaSql, RepositorioEstudiantes):
             filtros.append("e.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(filtro_buscar_persona())
+            # Columnas del listado + grupos y niveles de sus matrículas
+            filtros.append(
+                buscar_en("p.nombre", "p.documento", "p.email", "p.telefono", "td.nombre", "es.nombre", "s.nombre")[:-1]
+                + " OR EXISTS (SELECT 1 FROM matricula mb JOIN grupo gb ON gb.idGrupo = mb.idGrupo "
+                "JOIN nivel nb ON nb.idNivel = gb.idNivel WHERE mb.idEstudiante = e.idEstudiante AND "
+                + buscar_en("gb.nombre", "nb.nombre") + "))"
+            )
             parametros["buscar"] = f"%{buscar.strip()}%"
         if sede is not None:
             filtros.append("e.idSede = :sede")

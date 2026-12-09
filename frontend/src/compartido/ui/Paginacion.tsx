@@ -1,12 +1,13 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
+// Registros por página en todos los listados
+export const REGISTROS_POR_PAGINA = 10
+
 interface PaginacionProps {
   total: number
   pagina: number
   tamano: number
   totalPaginas: number
   onPagina: (n: number) => void
-  onTamano?: (n: number) => void
-  opciones?: number[]
 }
 
 const paginasVisibles = (actual: number, total: number): (number | "...")[] => {
@@ -30,9 +31,9 @@ export default function Paginacion({
   tamano,
   totalPaginas,
   onPagina,
-  onTamano,
-  opciones = [5, 10, 20, 50],
 }: PaginacionProps) {
+  // Regla del proyecto: con 10 registros o menos no hay paginador
+  if (total <= REGISTROS_POR_PAGINA || totalPaginas <= 1) return null
   const desde = total === 0 ? 0 : (pagina - 1) * tamano + 1
   const hasta = Math.min(pagina * tamano, total)
 
@@ -42,22 +43,6 @@ export default function Paginacion({
         <span className="font-condensed text-xs uppercase tracking-wider text-text-soft">
           {tr(total === 1 ? "({desde}–{hasta}) de {total} registro" : "({desde}–{hasta}) de {total} registros", { desde, hasta, total })}
         </span>
-        {onTamano && (
-          <label className="flex items-center gap-2 font-condensed text-xs uppercase tracking-wider text-text-soft">
-            {tr("Filas")}
-            <select
-              value={tamano}
-              onChange={(e) => onTamano(Number(e.target.value))}
-              className="rounded-lg border border-border bg-surface-alt px-2 py-1 text-text"
-            >
-              {opciones.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

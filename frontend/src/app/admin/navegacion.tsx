@@ -42,6 +42,7 @@ export const navegacion: NodoNavegacion[] = [
     icono: icono('M15 19.13a9.38 9.38 0 002.63.37 9.34 9.34 0 004.12-.95 4.13 4.13 0 00-7.53-2.49M15 19.13v-.01c0-1.11-.29-2.16-.78-3.07M15 19.13v.1A12.32 12.32 0 018.62 21c-2.33 0-4.51-.64-6.37-1.77v-.11a6.38 6.38 0 0111.96-3.07M12 6.38a3.38 3.38 0 11-6.75 0 3.38 3.38 0 016.75 0zm8.25 2.25a2.63 2.63 0 11-5.25 0 2.63 2.63 0 015.25 0z'),
     hijos: [
       { id: 'instructores', etiqueta: 'Instructores', permiso: 'instructores' },
+      { id: 'adm-agenda-instructores', etiqueta: 'Agenda de instructores', permiso: 'agenda' },
     ],
   },
   {
@@ -51,7 +52,8 @@ export const navegacion: NodoNavegacion[] = [
     hijos: [
       { id: 'grupos', etiqueta: 'Grupos', permiso: 'grupos' },
       { id: 'adm-aulas', etiqueta: 'Aulas', permiso: 'aulas' },
-      { id: 'adm-agendamientos-instructores', etiqueta: 'Horarios', permiso: 'horarios', demo: true },
+      { id: 'adm-agenda-programas', etiqueta: 'Agenda de programas de formación', permiso: 'horarios' },
+      { id: 'adm-castings', etiqueta: 'Castings', permiso: 'castings' },
       { id: 'adm-solicitudes-espacio', etiqueta: 'Solicitudes de espacio', permiso: 'aulas' },
     ],
   },
@@ -62,11 +64,11 @@ export const navegacion: NodoNavegacion[] = [
     hijos: [
       { id: 'adm-periodos', etiqueta: 'Periodos de matrícula', permiso: 'matriculas' },
       { id: 'estudiantes', etiqueta: 'Estudiantes', permiso: 'estudiantes' },
-      { id: 'adm-preinscripciones', etiqueta: 'Preinscripciones', permiso: 'matriculas' },
+      { id: 'adm-preinscripciones', etiqueta: 'Pre-matrículas', permiso: 'matriculas' },
       { id: 'adm-matriculas', etiqueta: 'Matrículas', permiso: 'matriculas' },
       { id: 'adm-mensualidades', etiqueta: 'Mensualidades', permiso: 'pagos' },
       { id: 'adm-pagos', etiqueta: 'Pagos y abonos', permiso: 'pagos' },
-      { id: 'adm-inscripciones-taller', etiqueta: 'Inscripciones', permiso: 'talleres', demo: true },
+      { id: 'adm-inscripciones-taller', etiqueta: 'Inscripciones a talleres', permiso: 'talleres' },
     ],
   },
   {

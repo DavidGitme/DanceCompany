@@ -9,7 +9,7 @@ const columns: { title: string; links: EnlaceFooter[] }[] = [
     { texto: "Sedes", href: "#sedes" }, { texto: "Planes", href: "#planes" },
   ] },
   { title: "Servicios", links: [
-    { texto: "Estilos de baile", href: "#estilos" }, { texto: "Preinscripción", href: "#preinscripcion" },
+    { texto: "Estilos de baile", href: "#estilos" }, { texto: "Pre-matrícula", href: "#preinscripcion" },
     { texto: "Alquiler de aulas", href: "#alquiler" },
   ] },
   { title: "Legal", links: [

@@ -9,18 +9,6 @@ class IntegranteGrupo(BaseModel):
     documento: str
 
 
-class AceptadosGrupo(BaseModel):
-    """Estudiantes aceptados en una convocatoria que se matriculan en el grupo nuevo."""
-
-    idConvocatoria: int = Field(gt=0)
-    estudiantes: list[int] = Field(min_length=1, max_length=200)
-    # Plan de quien no eligió uno en la preinscripción
-    idPlan: int = Field(gt=0)
-    # Los estudiantes (o sus acudientes) aceptaron los términos en la sede
-    aceptaTerminos: bool
-    terminosVersion: str = Field(max_length=10)
-
-
 class CandidatoGrupo(BaseModel):
     idEstudiante: int
     nombre: str
@@ -52,7 +40,6 @@ class GrupoCreateDto(BaseModel):
     idAula: int = Field(gt=0)
     idTipoGrupo: int = Field(gt=0)
     capacidad: int = Field(gt=0, le=200)
-    aceptados: AceptadosGrupo | None = None
 
 
 class GrupoUpdateDto(BaseModel):
@@ -89,8 +76,6 @@ class GrupoRespuesta(BaseModel):
     idConvocatoria: int | None = None
     convocatoria: str | None = None
     integrantes: list[IntegranteGrupo] = Field(default_factory=list)
-    # Matrículas de aceptados que no se pudieron crear (al crear un grupo regular)
-    avisos: list[str] = Field(default_factory=list)
 
 
 class GrupoOpcion(BaseModel):

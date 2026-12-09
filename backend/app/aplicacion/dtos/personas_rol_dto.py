@@ -93,6 +93,7 @@ class EstudianteRespuesta(PersonaRespuesta):
     idEstado: int
     estado: str
     grupos: list[GrupoResumen]
+    nivelSugerido: str | None = None
 
 
 class EstudianteOpcion(BaseModel):

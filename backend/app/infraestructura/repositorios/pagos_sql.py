@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import text
 
 from app.dominio.repositorios.repositorio_pagos import RepositorioPagos
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 from app.infraestructura.repositorios.comun_sql import (
     NUMERO_COBRO,
     SALDO_MATRICULA,
@@ -63,8 +63,8 @@ class RepositorioPagosSql(PagadorSql, RepositorioBaseSql, RepositorioPagos):
         condiciones, parametros = [], {}
         if buscar:
             condiciones.append(
-                f"({sin_tildes('pa.nombre')} LIKE {sin_tildes(':buscar')} OR pa.documento LIKE :buscar "
-                f"OR {sin_tildes('pe.nombre')} LIKE {sin_tildes(':buscar')})"
+                buscar_en("pa.nombre", "pa.documento", "pe.nombre", "mp.nombre", "pg.fecha_pago", "gme.nombre",
+                          "gma.nombre", "t.descripcion")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():

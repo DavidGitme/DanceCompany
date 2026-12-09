@@ -1,5 +1,6 @@
 """DTO de sedes, estilos, niveles y talleres."""
 
+from datetime import date, time
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -91,14 +92,38 @@ class NivelOpcion(BaseModel):
 
 
 # ---------- Talleres ----------
+class SesionTaller(BaseModel):
+    """Una fecha en que se dicta el taller."""
+
+    fecha: date
+    hora_inicio: time
+    hora_fin: time
+
+
+class SesionTallerRespuesta(SesionTaller):
+    idSesion: int | None = None
+
+
 class TallerCreateDto(BaseModel):
     descripcion: Texto(50)
     valor: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    idSede: int = Field(gt=0)
+    idAula: int = Field(gt=0)
+    idInstructor: int = Field(gt=0)
+    idEstilo: int = Field(gt=0)
+    cupos: int = Field(gt=0, le=200)
+    sesiones: list[SesionTaller] = Field(min_length=1, max_length=20)
 
 
 class TallerUpdateDto(BaseModel):
     descripcion: Texto(50) | None = None
     valor: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    idSede: int | None = Field(default=None, gt=0)
+    idAula: int | None = Field(default=None, gt=0)
+    idInstructor: int | None = Field(default=None, gt=0)
+    idEstilo: int | None = Field(default=None, gt=0)
+    cupos: int | None = Field(default=None, gt=0, le=200)
+    sesiones: list[SesionTaller] | None = Field(default=None, min_length=1, max_length=20)
 
 
 class TallerRespuesta(BaseModel):
@@ -107,6 +132,17 @@ class TallerRespuesta(BaseModel):
     valor: Decimal
     idEstado: int
     estado: str
+    # Vacíos solo en talleres creados antes de bd/09 que aún no se han editado
+    idSede: int | None = None
+    sede: str | None = None
+    idAula: int | None = None
+    idInstructor: int | None = None
+    instructor: str | None = None
+    idEstilo: int | None = None
+    estilo: str | None = None
+    cupos: int | None = None
+    inscritos: int = 0
+    sesiones: list[SesionTallerRespuesta] = Field(default_factory=list)
 
 
 class TallerOpcion(BaseModel):

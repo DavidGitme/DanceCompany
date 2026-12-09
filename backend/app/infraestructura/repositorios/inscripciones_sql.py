@@ -89,7 +89,7 @@ class RepositorioInscripcionesSql(PersonaSql, RepositorioInscripciones):
         )
 
     def vincular_preinscripcion(self, id_preinscripcion, id_estudiante):
-        """Enlaza la preinscripción con el estudiante inscrito: queda Atendida y el estudiante
+        """Enlaza la pre-matrícula con el estudiante inscrito: queda Atendida y el estudiante
         queda Aceptado en su convocatoria (para agregarlo a grupos). No confirma."""
         fila = self.sesion.execute(
             text(
