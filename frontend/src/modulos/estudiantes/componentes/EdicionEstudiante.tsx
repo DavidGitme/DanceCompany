@@ -7,7 +7,7 @@ import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recur
 import type { AcudienteDto } from "../dtos/inscripcionDto"
 import { inscripcionServicio } from "../servicios/inscripcionServicio"
 import { useDocumentoOcupado } from "@/compartido/api/validacionRemota"
-import CamposAcudiente, { acudienteASolicitud, acudienteVacio, validarAcudiente, type AcudienteFormulario } from "./CamposAcudiente"
+import CamposAcudiente, { acudienteASolicitud, acudienteConDatos, acudienteVacio, validarAcudiente, type AcudienteFormulario } from "./CamposAcudiente"
 import {
   Campo,
   Dialogo,
@@ -175,7 +175,7 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
     }
 
     // Un bloque nuevo sin datos se ignora, salvo que sea obligatorio
-    const nuevoConDatos = nuevo && (nuevo.encontrada || nuevo.nuevo || nuevo.idParentesco || nuevo.documentoBusqueda.trim())
+    const nuevoConDatos = nuevo && acudienteConDatos(nuevo)
     const eN = nuevo && (nuevoConDatos || (menor && !acudiente)) ? validarAcudiente(nuevo, tipos) : {}
 
     // Antes del primer intento solo se marcan los campos ya tocados
@@ -280,6 +280,7 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
         ocupado={ocupado}
         onCerrar={onCerrar}
         onEnviar={enviar}
+        ancho="amplio"
         pie={
           <>
             <button type="button" onClick={onCerrar} disabled={ocupado} className={claseBotonSecundario}>{tr("Cancelar")}</button>
@@ -290,7 +291,9 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
         }
       >
         <MensajeError mensaje={errorGeneral} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Estudiante a la izquierda y acudiente a la derecha: cabe sin scroll */}
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="grid content-start gap-x-4 gap-y-3 sm:grid-cols-2">
           <Seccion>{tr("Datos del estudiante")}</Seccion>
           {/* Orden acordado: tipo y número de documento, fecha de nacimiento y nombre completo */}
           <Campo id="edit-tipo" etiqueta="Tipo de documento" requerido error={errores.idTipoDocumento}>
@@ -324,15 +327,17 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
             )}
           </Campo>
 
+        </div>
+        <div className="grid content-start gap-x-4 gap-y-3 sm:grid-cols-2">
           <Seccion>{menor ? tr("Acudiente (obligatorio: es menor de edad)") : tr("Acudiente")}</Seccion>
           {cargando ? (
-            <p className="font-body text-sm text-text-muted sm:col-span-2">{tr("Cargando acudientes…")}</p>
+            <p className="font-body text-sm text-text-muted col-span-full">{tr("Cargando acudientes…")}</p>
           ) : acudiente && datosAcudiente ? (
-            <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:col-span-2 sm:grid-cols-2">
+            <fieldset className="grid gap-x-4 gap-y-3 rounded-2xl border border-border p-4 col-span-full sm:grid-cols-2">
               <legend className="px-1 font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                 {acudiente.tipoDocumento} {acudiente.documento}
               </legend>
-              <p className="-mt-2 font-body text-xs text-text-muted sm:col-span-2">
+              <p className="-mt-2 font-body text-xs text-text-muted col-span-full">
                 {tr("El documento no se edita: es el usuario de su cuenta. Si el acudiente es de varios hermanos, el cambio se ve en todos.")}
               </p>
               <Campo id="edit-acu-nombre" etiqueta="Nombre completo" requerido ancho="completo" error={erroresAcudiente.nombre}>
@@ -376,16 +381,18 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
                 setErroresNuevo({})
               }}
               onQuitar={menor ? undefined : () => setNuevo(null)}
+              columnas={2}
             />
           ) : menor ? (
             <button type="button" onClick={() => setNuevo(acudienteVacio())} disabled={ocupado}
-              className={`${claseBotonSecundario} sm:col-span-2`}>
+              className={`${claseBotonSecundario} col-span-full`}>
               {tr("Agregar acudiente")}
             </button>
           ) : (
             // Mayor de edad: no se le agrega acudiente
-            <p className="font-body text-sm text-text-muted sm:col-span-2">{tr("Es mayor de edad: no necesita acudiente.")}</p>
+            <p className="font-body text-sm text-text-muted col-span-full">{tr("Es mayor de edad: no necesita acudiente.")}</p>
           )}
+        </div>
         </div>
       </Dialogo>
 

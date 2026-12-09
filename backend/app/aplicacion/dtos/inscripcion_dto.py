@@ -49,7 +49,8 @@ class InscripcionSolicitud(BaseModel):
     acudientes: list[AcudienteInscripcion] = Field(default_factory=list, max_length=1)
     # Otras personas que pagan (cuando el acudiente no paga o comparte el pago)
     responsablesPago: list[AcudienteInscripcion] = Field(default_factory=list, max_length=2)
-    # Matrícula opcional en un grupo de la misma sede: plan, cuotas y términos
+    # Matrícula opcional en un grupo de la misma sede. Desde el formulario del estudiante
+    # no se elige plan: solo se cobra la matrícula y las cuentas de cobro se crean en Mensualidades
     idGrupo: int | None = Field(default=None, gt=0)
     valor_matricula: Decimal | None = Field(default=None, description="Por defecto, el precio único", **DINERO)
     fecha_matricula: date | None = None
@@ -64,12 +65,6 @@ class InscripcionSolicitud(BaseModel):
     # para que la cree él mismo.
     crearCuenta: bool = False
     clave: str | None = Field(default=None, min_length=8, max_length=128)
-
-    @model_validator(mode="after")
-    def matricula_completa(self):
-        if self.idGrupo is not None and self.idPlan is None:
-            raise ValueError("Elige el plan de pago de la matrícula.")
-        return self
 
 
 class AcudienteRespuesta(BaseModel):

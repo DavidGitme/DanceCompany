@@ -124,7 +124,7 @@ export function camposDelModo<T>(definicion: DefinicionRecurso<T>, modo: "crear"
 
 /*
  * Cuenta de administrador de una sede: el backend ya limita todo a su sede, así que
- * el filtro y la columna de sede sobran y el formulario usa su sede sin preguntarla.
+ * el filtro y la columna de sede sobran y el formulario muestra su sede fija.
  */
 export function conSedeFija<T>(
   definicion: DefinicionRecurso<T>,
@@ -137,7 +137,13 @@ export function conSedeFija<T>(
     ...definicion,
     filtros: definicion.filtros?.filter((f) => f.clave !== "sede"),
     columnas: definicion.columnas.filter((c) => c.clave !== "sede"),
-    campos: mostrarSede ? definicion.campos : definicion.campos.filter((c) => c.clave !== "idSede"),
+    // La sede se sigue viendo (fija, de solo lectura) para que quede claro de dónde salen
+    // las aulas y los instructores que se pueden elegir
+    campos: mostrarSede
+      ? definicion.campos
+      : definicion.campos.map((c) =>
+          c.clave === "idSede" ? { ...c, soloLectura: true, ayuda: c.ayuda ?? "Tu cuenta solo gestiona esta sede." } : c,
+        ),
     valoresIniciales: { ...(definicion.valoresIniciales ?? {}), idSede: String(sedeFija) },
   }
 }

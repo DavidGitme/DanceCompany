@@ -1436,7 +1436,7 @@ export const mensualidades: DefinicionRecurso<Cobro> = {
     { clave: "documento", etiqueta: "Documento" },
   ],
   campos: [
-    { clave: "idMatricula", etiqueta: "Matrícula", tipo: "seleccion", fuente: "matriculasActivas", requerido: true, ayuda: "Úsalo para cobros extra; los del plan se crean solos al matricular." },
+    { clave: "idMatricula", etiqueta: "Matrícula", tipo: "seleccion", fuente: "matriculasActivas", requerido: true, ayuda: "Úsalo para las matrículas sin plan y para cobros extra; los del plan se crean solos al matricular." },
     { clave: "fecha_pago", etiqueta: "Fecha de cobro", tipo: "fecha", requerido: true, ancho: "mitad" },
     { clave: "fecha_limite", etiqueta: "Fecha límite", tipo: "fecha", requerido: true, ancho: "mitad" },
     { clave: "valor_pagar", etiqueta: "Valor (COP)", tipo: "numero", requerido: true, min: 1, max: 99999999, ancho: "mitad" },

@@ -31,8 +31,6 @@ export interface InscripcionSolicitudDto {
   responsablesPago?: AcudienteSolicitudDto[]
   idGrupo?: number
   valor_matricula?: number
-  idPlan?: number
-  cuotas?: number
   aceptaTerminos?: boolean
   terminosVersion?: string
   // Pre-matrícula del sitio que se convierte en esta inscripción

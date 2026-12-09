@@ -9,6 +9,7 @@ import type { InscripcionRespuestaDto, InscripcionSolicitudDto } from "../dtos/i
 import { inscripcionServicio } from "../servicios/inscripcionServicio"
 import CamposAcudiente, {
   acudienteASolicitud,
+  acudienteConDatos,
   acudienteVacio,
   validarAcudiente,
   type AcudienteFormulario,
@@ -30,7 +31,8 @@ import {
 
 /*
  * Inscripción presencial: el administrador registra al estudiante en la sede, con sus
- * acudientes y, si ya se definió, la matrícula en un grupo y la cuenta del portal.
+ * acudientes y, si ya se definió, la matrícula en un grupo (sin plan: solo el valor de la
+ * matrícula) y la cuenta del portal.
  * La API guarda todo junto o nada (POST /inscripciones).
  */
 
@@ -38,6 +40,13 @@ const MAX_ACUDIENTES = 1
 const MAX_RESPONSABLES = 2
 const MAX_CARACTERES_TELEFONO = 15
 const TERMINOS_VERSION = "2026-11"
+
+// El formulario va por pasos para que quepa sin scroll
+const PASO_DE: Record<string, number> = {
+  nombre: 0, idTipoDocumento: 0, documento: 0, telefono: 0, email: 0, fecha_nacimiento: 0, idSede: 0,
+  acudientes: 1, responsables: 1,
+  idGrupo: 2, valor_matricula: 2, aceptaTerminos: 2, cuenta: 2, clave: 2, confirmarClave: 2,
+}
 
 // Datos de una pre-matrícula del sitio para llenar el formulario
 export interface PreinscripcionOrigen {
@@ -58,14 +67,6 @@ export interface PreinscripcionOrigen {
   emailAcudiente: string | null
   // Nivel asignado en su casting (solo sugerencia)
   nivelSugerido?: string | null
-}
-
-interface PlanOpcion {
-  idPlan: number
-  nombre: string
-  meses: number
-  valor: string
-  cuotas: number
 }
 
 const pesos = (valor: number | string) =>
@@ -99,8 +100,6 @@ const datosVacios = {
   idSede: "",
   idGrupo: "",
   valor_matricula: "",
-  idPlan: "",
-  cuotas: "1",
   clave: "",
   confirmarClave: "",
 }
@@ -133,7 +132,6 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
           email: preinscripcion.email,
           fecha_nacimiento: preinscripcion.fecha_nacimiento,
           idSede: String(sedeFija ?? preinscripcion.idSede),
-          idPlan: preinscripcion.idPlan ? String(preinscripcion.idPlan) : "",
         }
       : { ...datosVacios, idSede: sedeFija ? String(sedeFija) : "" },
   )
@@ -143,7 +141,6 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
   const [responsables, setResponsables] = useState<AcudienteFormulario[]>([])
   const [erroresResponsables, setErroresResponsables] = useState<Record<number, Record<string, string>>>({})
   const [matricular, setMatricular] = useState(Boolean(preinscripcion))
-  const [planes, setPlanes] = useState<PlanOpcion[]>([])
   const [precioMatricula, setPrecioMatricula] = useState<number | null>(null)
   const [aceptaTerminos, setAceptaTerminos] = useState(false)
   // Acceso al portal: sin cuenta, invitación por correo o contraseña asignada por la sede
@@ -158,7 +155,6 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
   const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
-    recursoApi.opciones<PlanOpcion>("/publico/planes").then(setPlanes).catch(() => setPlanes([]))
     clienteHttp
       .get<{ valor_matricula: string }>("/matriculas/academia")
       .then((a) => setPrecioMatricula(Number(a.valor_matricula)))
@@ -192,7 +188,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
 
   // Validación en tiempo real: cada campo se revisa mientras se escribe (formato, reglas y
   // documento repetido). Los errores aparecen en los campos ya tocados y, al guardar, en todos.
-  const [intento, setIntento] = useState(false)
+  const [paso, setPaso] = useState(0)
+  // Último paso en el que se intentó avanzar: sus errores se muestran todos
+  const [pasoIntentado, setPasoIntentado] = useState(-1)
   const [tocados, setTocados] = useState<Set<string>>(new Set())
   const documentoOcupado = useDocumentoOcupado(datos.documento)
   const cambiar = (campo: keyof typeof datosVacios, valor: string) => {
@@ -213,7 +211,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
     setAcudientes((prev) => (menor ? (prev.length ? prev : [acudienteVacio()]) : []))
   }, [menor])
 
-  const validar = () => {
+  const validar = (hasta = pasoIntentado) => {
     const e: Record<string, string> = {}
     const errorNom = errorNombre(datos.nombre)
     if (errorNom) e.nombre = errorNom
@@ -232,11 +230,10 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       if (!datos.idGrupo) e.idGrupo = "Elige el grupo."
       const valor = Number(datos.valor_matricula)
       if (datos.valor_matricula !== "" && (Number.isNaN(valor) || valor < 0)) e.valor_matricula = "Escribe un valor válido."
-      if (!datos.idPlan) e.idPlan = "Elige el plan de pago."
       if (!aceptaTerminos) e.aceptaTerminos = "Marca la aceptación de los términos para matricular."
     }
     if (cuenta === "invitar" && !datos.email) {
-      e.email = "La invitación llega a este correo: es obligatorio para enviarla."
+      e.cuenta = "La invitación llega al correo del estudiante: escríbelo en el paso 1."
     }
     if (cuenta === "clave") {
       if (datos.clave.length < 8) e.clave = "Mínimo 8 caracteres."
@@ -246,7 +243,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
 
     const porAcudiente: Record<number, Record<string, string>> = {}
     // El acudiente es opcional: un bloque sin datos se ignora
-    const conDatos = acudientes.filter((a) => a.encontrada || a.nuevo || a.idParentesco || a.documentoBusqueda.trim())
+    const conDatos = acudientes.filter(acudienteConDatos)
     conDatos.forEach((a) => {
       const errorA = validarAcudiente(a, tipos)
       if (Object.keys(errorA).length) porAcudiente[a.clave] = errorA
@@ -269,25 +266,44 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
     }
 
     // Antes del primer intento solo se marcan los campos que la persona ya tocó
-    setErrores(intento ? e : Object.fromEntries(Object.entries(e).filter(([campo]) => tocados.has(campo))))
-    setErroresAcudientes(intento ? porAcudiente : {})
-    setErroresResponsables(intento ? porResponsable : {})
+    setErrores(Object.fromEntries(Object.entries(e).filter(([campo]) => tocados.has(campo) || (PASO_DE[campo] ?? 0) <= hasta)))
+    setErroresAcudientes(hasta >= 1 ? porAcudiente : {})
+    setErroresResponsables(hasta >= 1 ? porResponsable : {})
+    const conErrores = new Set(Object.keys(e).map((campo) => PASO_DE[campo] ?? 0))
+    if (Object.keys(porAcudiente).length || Object.keys(porResponsable).length) conErrores.add(1)
     return {
-      valido: !Object.keys(e).length && !Object.keys(porAcudiente).length && !Object.keys(porResponsable).length,
+      valido: conErrores.size === 0,
       conDatos,
+      // Pasos que tienen errores (para no avanzar o para volver al primero)
+      conErrores,
     }
   }
 
   useEffect(() => {
     validar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intento, tocados, documentoOcupado, datos, acudientes, cuenta, matricular, responsables, acudientePaga, aceptaTerminos])
+  }, [pasoIntentado, tocados, documentoOcupado, datos, acudientes, cuenta, matricular, responsables, acudientePaga, aceptaTerminos])
+
+  const siguiente = () => {
+    const hasta = Math.max(pasoIntentado, paso)
+    setPasoIntentado(hasta)
+    const { conErrores, conDatos } = validar(hasta)
+    if (conErrores.has(paso)) {
+      setErrorGeneral(paso === 1 && menor && !conDatos.length
+        ? tr("El estudiante es menor de edad: agrega un acudiente para poder registrarlo.")
+        : tr("Revisa los campos marcados."))
+      return
+    }
+    setErrorGeneral(null)
+    setPaso(paso + 1)
+  }
 
   const enviar = async () => {
     setErrorGeneral(null)
-    setIntento(true)
-    const { valido, conDatos } = validar()
+    setPasoIntentado(2)
+    const { valido, conDatos, conErrores } = validar(2)
     if (!valido) {
+      setPaso(Math.min(...conErrores))
       setErrorGeneral(menor && !conDatos.length
         ? tr("El estudiante es menor de edad: agrega un acudiente para poder registrarlo.")
         : tr("Revisa los campos marcados."))
@@ -308,8 +324,6 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
         ? {
             idGrupo: Number(datos.idGrupo),
             valor_matricula: datos.valor_matricula === "" ? undefined : Number(datos.valor_matricula),
-            idPlan: Number(datos.idPlan),
-            cuotas: Number(datos.cuotas) || 1,
             aceptaTerminos,
             terminosVersion: TERMINOS_VERSION,
           }
@@ -323,6 +337,8 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
     } catch (e) {
       const campos = erroresDeCampo(e)
       setErrores(campos)
+      const pasos = Object.keys(campos).map((campo) => PASO_DE[campo] ?? 0)
+      if (pasos.length) setPaso(Math.min(...pasos))
       setErrorGeneral(Object.keys(campos).length ? tr("Revisa los campos marcados.") : mensajeError(e))
     } finally {
       setGuardando(false)
@@ -335,28 +351,53 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
       titulo={tr("Inscribir estudiante")}
       ocupado={guardando}
       onCerrar={onCerrar}
-      onEnviar={enviar}
+      onEnviar={paso < 2 ? siguiente : enviar}
+      ancho="amplio"
       pie={
         <>
-          <button type="button" onClick={onCerrar} disabled={guardando} className={claseBotonSecundario}>{tr("Cancelar")}</button>
+          {paso === 0 ? (
+            <button type="button" onClick={onCerrar} disabled={guardando} className={claseBotonSecundario}>{tr("Cancelar")}</button>
+          ) : (
+            <button type="button" onClick={() => { setErrorGeneral(null); setPaso(paso - 1) }} disabled={guardando} className={claseBotonSecundario}>{tr("Atrás")}</button>
+          )}
           <button type="submit" disabled={guardando} aria-busy={guardando} className={claseBotonPrincipal}>
-            {guardando ? tr("Inscribiendo…") : tr("Inscribir estudiante")}
+            {paso < 2 ? tr("Siguiente") : guardando ? tr("Inscribiendo…") : tr("Inscribir estudiante")}
           </button>
         </>
       }
     >
+      <ol className="mb-5 grid grid-cols-3 gap-2" aria-label={tr("Pasos de la inscripción")}>
+        {[tr("Estudiante"), menor ? tr("Acudiente y pagos") : tr("Quién paga"), tr("Matrícula y acceso")].map((nombre, i) => (
+          <li key={nombre}>
+            <button
+              type="button"
+              // Solo se vuelve a pasos anteriores; para avanzar se usa "Siguiente" (valida el paso)
+              onClick={() => i < paso && setPaso(i)}
+              disabled={guardando || i >= paso}
+              aria-current={i === paso ? "step" : undefined}
+              className={`w-full border-t-2 pt-2 text-left font-condensed text-xs font-semibold uppercase tracking-wider transition-colors ${
+                i === paso ? "border-accent text-accent" : i < paso ? "border-accent/50 text-text-soft hover:text-accent" : "border-border text-text-muted"
+              }`}
+            >
+              {i + 1}. {nombre}
+            </button>
+          </li>
+        ))}
+      </ol>
       <MensajeError mensaje={errorGeneral} />
-      {preinscripcion && (
+      {paso === 0 && preinscripcion && (
         <p className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 font-body text-sm text-text">
           {tr("Viene de la pre-matrícula a «{convocatoria}». Verifica el documento en persona antes de guardar.", { convocatoria: preinscripcion.convocatoria })}
         </p>
       )}
-      <p className="mb-4 font-body text-xs text-text-muted">
+      {paso === 0 && <p className="mb-4 font-body text-xs text-text-muted">
         {tr("La inscripción es presencial.")} {tr("Los campos con")} <span className="text-red-500" aria-hidden="true">*</span>
         <span className="sr-only">{tr("asterisco")}</span> {tr("son obligatorios.")}
-      </p>
+      </p>}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {paso === 0 && (
+          <>
         <Seccion>{tr("Datos del estudiante")}</Seccion>
         {/* Orden acordado: tipo y número de documento, fecha de nacimiento y nombre completo */}
         <Campo id="insc-tipo" etiqueta="Tipo de documento" requerido error={errores.idTipoDocumento}
@@ -395,7 +436,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
         {!sedeFija && (
           <Campo id="insc-sede" etiqueta="Sede" requerido error={errores.idSede}>
             {(p) => (
-              <select {...p} value={datos.idSede} disabled={guardando} onChange={(e) => { cambiar("idSede", e.target.value); cambiar("idGrupo", "") }} className={claseEntrada}>
+              <select {...p} value={datos.idSede} disabled={guardando} onChange={(e) => { cambiar("idSede", e.target.value); setDatos((prev) => ({ ...prev, idGrupo: "" })) }} className={claseEntrada}>
                 <option value="">{tr("Selecciona…")}</option>
                 {sedes.map((s) => <option key={s.valor} value={s.valor}>{s.etiqueta}</option>)}
               </select>
@@ -403,16 +444,21 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
           </Campo>
         )}
 
+          </>
+        )}
+
+        {paso === 1 && (
+          <>
         {/* El acudiente solo aparece cuando el estudiante es menor de edad */}
         {menor && (
           <>
         <Seccion>{tr("Acudiente (obligatorio: es menor de edad)")}</Seccion>
         {acudientes.length === 0 && (
-          <p className="font-body text-xs text-text-muted sm:col-span-2">
+          <p className="font-body text-xs text-text-muted col-span-full">
             {tr("Es menor de edad: el acudiente es obligatorio para registrarlo.")}
           </p>
         )}
-        {errores.acudientes && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 sm:col-span-2">{errores.acudientes}</p>}
+        {errores.acudientes && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 col-span-full">{errores.acudientes}</p>}
         {acudientes.map((a, indice) => (
           <CamposAcudiente
             key={a.clave}
@@ -433,7 +479,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
         ))}
         {acudientes.length < MAX_ACUDIENTES && (
           <button type="button" disabled={guardando} onClick={() => setAcudientes((prev) => [...prev, acudienteVacio()])}
-            className={`${claseBotonSecundario} sm:col-span-2`}>
+            className={`${claseBotonSecundario} col-span-full`}>
             {tr("Agregar acudiente")}
           </button>
         )}
@@ -443,7 +489,7 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
 
         <Seccion>{tr("Quién paga")}</Seccion>
         {acudientes.length > 0 ? (
-          <label className="flex items-start gap-3 rounded-xl border border-border px-3.5 py-3 font-body text-sm text-text sm:col-span-2">
+          <label className="col-span-full flex items-start gap-3 rounded-xl border border-border px-3.5 py-3 font-body text-sm text-text lg:col-span-2">
             <input type="checkbox" checked={acudientePaga} disabled={guardando} onChange={(e) => setAcudientePaga(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]" />
             <span>
               {tr("El acudiente también es el responsable de los pagos")}
@@ -451,11 +497,11 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
             </span>
           </label>
         ) : (
-          <p className="font-body text-xs text-text-muted sm:col-span-2">
+          <p className="font-body text-xs text-text-muted col-span-full">
             {menor ? tr("Agrega primero el acudiente.") : tr("Si no agregas a nadie, paga el propio estudiante (mayor de edad).")}
           </p>
         )}
-        {errores.responsables && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 sm:col-span-2">{errores.responsables}</p>}
+        {errores.responsables && <p role="alert" className="font-body text-xs font-medium text-red-600 dark:text-red-300 col-span-full">{errores.responsables}</p>}
         {responsables.map((r, indice) => (
           <CamposAcudiente
             key={r.clave}
@@ -475,13 +521,18 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
         ))}
         {responsables.length < MAX_RESPONSABLES && (
           <button type="button" disabled={guardando} onClick={() => setResponsables((prev) => [...prev, acudienteVacio()])}
-            className={`${claseBotonSecundario} sm:col-span-2`}>
+            className={`${claseBotonSecundario} col-span-full self-center lg:col-span-1`}>
             {responsables.length ? tr("Agregar otro responsable de pago") : tr("Agregar responsable de pago")}
           </button>
         )}
 
+          </>
+        )}
+
+        {paso === 2 && (
+          <>
         <Seccion>{tr("Matrícula y acceso")}</Seccion>
-        <label className="flex items-center gap-3 font-body text-sm text-text sm:col-span-2">
+        <label className="flex items-center gap-3 font-body text-sm text-text col-span-full">
           <input type="checkbox" checked={matricular} disabled={guardando} onChange={(e) => setMatricular(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
           {tr("Matricular ahora en un grupo")}
         </label>
@@ -499,42 +550,19 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
               )}
             </Campo>
             <Campo id="insc-valor" etiqueta="Valor de la matrícula" error={errores.valor_matricula}
-              ayuda={precioMatricula !== null ? `${tr("Vacío = precio único")} (${pesos(precioMatricula)}).` : undefined}>
+              ayuda={`${precioMatricula !== null ? `${tr("Vacío = precio único")} (${pesos(precioMatricula)}). ` : ""}${tr("Las mensualidades se cobran después, desde Mensualidades.")}`}>
               {(p) => <input {...p} type="number" inputMode="numeric" min={0} placeholder={precioMatricula !== null ? String(precioMatricula) : ""} value={datos.valor_matricula} disabled={guardando} onChange={(e) => cambiar("valor_matricula", e.target.value)} className={claseEntrada} />}
             </Campo>
-            <Campo id="insc-plan" etiqueta="Plan de pago" requerido error={errores.idPlan}>
-              {(p) => (
-                <select {...p} value={datos.idPlan} disabled={guardando} onChange={(e) => { cambiar("idPlan", e.target.value); cambiar("cuotas", "1") }} className={claseEntrada}>
-                  <option value="">{tr("Selecciona…")}</option>
-                  {planes.map((pl) => <option key={pl.idPlan} value={pl.idPlan}>{pl.nombre} · {pesos(pl.valor)}</option>)}
-                </select>
-              )}
-            </Campo>
-            <Campo id="insc-cuotas" etiqueta="Forma de pago" requerido>
-              {(p) => {
-                const plan = planes.find((pl) => String(pl.idPlan) === datos.idPlan)
-                const opciones = plan ? Array.from({ length: plan.cuotas }, (_, i) => i + 1).filter((n) => plan.meses % n === 0) : [1]
-                return (
-                  <select {...p} value={datos.cuotas} disabled={guardando || !plan} onChange={(e) => cambiar("cuotas", e.target.value)} className={claseEntrada}>
-                    {opciones.map((n) => (
-                      <option key={n} value={n}>
-                        {n === 1 ? `${tr("Un pago")}${plan ? ` · ${pesos(plan.valor)}` : ""}` : `${n} ${tr("cuotas de")} ${pesos(Number(plan!.valor) / n)}`}
-                      </option>
-                    ))}
-                  </select>
-                )
-              }}
-            </Campo>
-            <label className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 font-body text-sm sm:col-span-2 ${errores.aceptaTerminos ? "border-red-400" : aceptaTerminos ? "border-accent bg-accent/10 text-text" : "border-border text-text-soft"}`}>
+            <label className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 font-body text-sm col-span-full ${errores.aceptaTerminos ? "border-red-400" : aceptaTerminos ? "border-accent bg-accent/10 text-text" : "border-border text-text-soft"}`}>
               <input type="checkbox" checked={aceptaTerminos} disabled={guardando} onChange={(e) => setAceptaTerminos(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]" />
               <span>
-                {tr("El estudiante (o su acudiente) leyó y aceptó los términos y condiciones vigentes, el plan y las fechas de pago.")}
+                {tr("El estudiante (o su acudiente) leyó y aceptó los términos y condiciones vigentes.")}
                 {errores.aceptaTerminos && <span role="alert" className="mt-1 block text-xs font-medium text-red-600 dark:text-red-300">{tr(errores.aceptaTerminos)}</span>}
               </span>
             </label>
           </>
         )}
-        <fieldset className="flex flex-col gap-2 sm:col-span-2">
+        <fieldset className="flex flex-col gap-2 col-span-full">
           <legend className="mb-1 font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
             {tr("Acceso al portal del estudiante")}
           </legend>
@@ -560,6 +588,9 @@ export default function InscripcionEstudiante({ sedeFija, nombreSede, cargarCata
             <Campo id="insc-clave2" etiqueta="Confirmar contraseña" requerido error={errores.confirmarClave}>
               {(p) => <input {...p} type="password" autoComplete="new-password" value={datos.confirmarClave} maxLength={128} disabled={guardando} onChange={(e) => cambiar("confirmarClave", e.target.value)} className={claseEntrada} />}
             </Campo>
+          </>
+        )}
+        {errores.cuenta && <p role="alert" className="col-span-full font-body text-xs font-medium text-red-600 dark:text-red-300">{tr(errores.cuenta)}</p>}
           </>
         )}
       </div>
