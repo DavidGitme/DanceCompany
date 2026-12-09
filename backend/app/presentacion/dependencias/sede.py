@@ -73,6 +73,8 @@ SEDE_DE = {
         "WHERE gc.idgrupocompe = :id"
     ),
     "preinscripciones": "SELECT idSede FROM preinscripcion WHERE idPreinscripcion = :id",
+    "castings": "SELECT idSede FROM casting WHERE idCasting = :id",
+    "talleres": "SELECT idSede FROM taller WHERE idTaller = :id",
     "solicitudes": (
         "SELECT a.idSede FROM solicitud_espacio s JOIN aula a ON a.idAula = s.idAula "
         "WHERE s.idSolicitud = :id"

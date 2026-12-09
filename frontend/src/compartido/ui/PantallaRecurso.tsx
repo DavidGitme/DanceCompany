@@ -1,9 +1,10 @@
 import { tr } from "@/nucleo/i18n/IdiomaContext"
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import ConfirmDialog from "@/compartido/ui/ConfirmDialog"
-import Paginacion from "@/compartido/ui/Paginacion"
+import Paginacion, { REGISTROS_POR_PAGINA } from "@/compartido/ui/Paginacion"
 import StatusBadge from "@/compartido/ui/StatusBadge"
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
+import { ESPERA_VALIDACION_MS } from "@/compartido/api/validacionRemota"
 import type { ErrorApi } from "@/nucleo/http/clienteHttp"
 
 /* ─── Tipos que describe cada módulo ─── */
@@ -20,7 +21,8 @@ export interface Opcion {
 export interface CampoFormulario {
   clave: string
   etiqueta: string
-  tipo?: "texto" | "numero" | "fecha" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen"
+  // sesiones: lista de "YYYY-MM-DD|HH:MM|HH:MM" (fecha, inicio y fin), p. ej. las sesiones de un taller
+  tipo?: "texto" | "numero" | "fecha" | "hora" | "fechaHora" | "email" | "tel" | "area" | "seleccion" | "multiple" | "clave" | "casilla" | "imagen" | "sesiones"
   requerido?: boolean
   ayuda?: string
   min?: number
@@ -84,6 +86,9 @@ export interface DefinicionRecurso<T> {
   aFormulario: (fila: T) => Valores
   aSolicitud: (valores: Valores, modo: "crear" | "editar") => Record<string, unknown>
   validar?: (valores: Valores, opciones: Record<string, Opcion[]>) => Record<string, string>
+  // Reglas que necesitan al servidor (cruces de horario, documento repetido). Se consulta
+  // mientras se escribe, con una espera corta; el backend vuelve a validar al guardar.
+  validarRemoto?: (valores: Valores, modo: "crear" | "editar") => Promise<Record<string, string>>
   // Advertencia (no bloquea) antes de inactivar
   avisoInactivar?: (fila: T) => string | undefined
   // Bloquea el borrado con un motivo
@@ -119,7 +124,7 @@ export function camposDelModo<T>(definicion: DefinicionRecurso<T>, modo: "crear"
 
 /*
  * Cuenta de administrador de una sede: el backend ya limita todo a su sede, así que
- * el filtro y la columna de sede sobran y el formulario usa su sede sin preguntarla.
+ * el filtro y la columna de sede sobran y el formulario muestra su sede fija.
  */
 export function conSedeFija<T>(
   definicion: DefinicionRecurso<T>,
@@ -132,7 +137,13 @@ export function conSedeFija<T>(
     ...definicion,
     filtros: definicion.filtros?.filter((f) => f.clave !== "sede"),
     columnas: definicion.columnas.filter((c) => c.clave !== "sede"),
-    campos: mostrarSede ? definicion.campos : definicion.campos.filter((c) => c.clave !== "idSede"),
+    // La sede se sigue viendo (fija, de solo lectura) para que quede claro de dónde salen
+    // las aulas y los instructores que se pueden elegir
+    campos: mostrarSede
+      ? definicion.campos
+      : definicion.campos.map((c) =>
+          c.clave === "idSede" ? { ...c, soloLectura: true, ayuda: c.ayuda ?? "Tu cuenta solo gestiona esta sede." } : c,
+        ),
     valoresIniciales: { ...(definicion.valoresIniciales ?? {}), idSede: String(sedeFija) },
   }
 }
@@ -153,10 +164,7 @@ interface ContextoLista {
 }
 
 const contextos = new Map<string, ContextoLista>()
-// Filas que caben en la pantalla sin hacer scroll (encabezado, filtros y paginador ocupan ~440px; cada fila ~64px)
-const filasQueCaben = (extra = 0) =>
-  typeof window === "undefined" ? 10 : Math.max(3, Math.min(25, Math.floor((window.innerHeight - 440 - extra) / 64)))
-const contextoInicial = (extra = 0): ContextoLista => ({ pagina: 1, tamano: filasQueCaben(extra), buscar: "", estado: "", filtros: {} })
+const contextoInicial = (): ContextoLista => ({ pagina: 1, tamano: REGISTROS_POR_PAGINA, buscar: "", estado: "", filtros: {} })
 
 const ESTADO_ACTIVO = 1
 const ESTADO_INACTIVO = 2
@@ -226,7 +234,7 @@ export function validarCampos(
     const vacio = Array.isArray(valor) ? valor.length === 0 : !String(valor ?? "").trim()
     if (campo.requerido && vacio) {
       encontrados[campo.clave] =
-        campo.tipo === "multiple" ? "Selecciona al menos una opción." : campo.tipo === "casilla" ? "Debes marcar esta casilla." : "Este campo es obligatorio."
+        campo.tipo === "multiple" ? "Selecciona al menos una opción." : campo.tipo === "sesiones" ? "Agrega al menos una sesión." : campo.tipo === "casilla" ? "Debes marcar esta casilla." : "Este campo es obligatorio."
       return
     }
     if (vacio || Array.isArray(valor)) return
@@ -286,8 +294,8 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
   const amplio = definicion.campos.length >= 7
   // En cuatro columnas: textos largos ocupan la fila, listas y casillas tres columnas (al lado de su campo previo)
   const anchoCampo = (campo: { ancho?: string; tipo?: string }) => {
-    if (!amplio) return campo.tipo === "area" || campo.tipo === "multiple" || campo.ancho !== "mitad" ? "sm:col-span-2" : ""
-    if (campo.tipo === "area") return "sm:col-span-2 lg:col-span-4"
+    if (!amplio) return campo.tipo === "area" || campo.tipo === "multiple" || campo.tipo === "sesiones" || campo.ancho !== "mitad" ? "sm:col-span-2" : ""
+    if (campo.tipo === "area" || campo.tipo === "sesiones") return "sm:col-span-2 lg:col-span-4"
     if (campo.tipo === "multiple" || campo.tipo === "casilla") return "sm:col-span-2 lg:col-span-3"
     return ""
   }
@@ -355,7 +363,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
       definicion.campos
         .filter((c) => dependeDeCampo(c, clave))
         .forEach((c) => {
-          siguiente[c.clave] = c.tipo === "multiple" ? [] : ""
+          siguiente[c.clave] = c.tipo === "multiple" || c.tipo === "sesiones" ? [] : ""
         })
       return siguiente
     })
@@ -364,10 +372,24 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
   }
   const tocar = (clave: string) => setTocados((prev) => (prev.has(clave) ? prev : new Set(prev).add(clave)))
 
+  // Validación contra el servidor mientras se escribe (cruces, duplicados)
+  const [erroresRemotos, setErroresRemotos] = useState<Record<string, string>>({})
+  const consultaRemota = useRef(0)
+  useEffect(() => {
+    if (!definicion.validarRemoto) return
+    const numero = ++consultaRemota.current
+    const espera = window.setTimeout(() => {
+      definicion.validarRemoto!(valores, modo)
+        .then((encontrados) => numero === consultaRemota.current && setErroresRemotos(encontrados))
+        .catch(() => numero === consultaRemota.current && setErroresRemotos({}))
+    }, ESPERA_VALIDACION_MS)
+    return () => window.clearTimeout(espera)
+  }, [definicion, valores, modo])
+
   // Se recalcula en cada cambio; se muestra solo en los campos tocados (o todos al guardar)
   const erroresActuales = useMemo(
-    () => validarCampos(definicion.campos, valores, definicion.validar?.(valores, opciones)),
-    [definicion, valores, opciones],
+    () => validarCampos(definicion.campos, valores, { ...erroresRemotos, ...(definicion.validar?.(valores, opciones) ?? {}) }),
+    [definicion, valores, opciones, erroresRemotos],
   )
   const errores: Record<string, string> = {}
   definicion.campos.forEach(({ clave }) => {
@@ -531,6 +553,41 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     <span>{tr(campo.textoCasilla ?? campo.etiqueta)}</span>
                   </label>
                 )
+              } else if (campo.tipo === "sesiones") {
+                const filas = (Array.isArray(valor) ? valor : []).map((v) => v.split("|"))
+                const poner = (nuevas: string[][]) => cambiar(campo.clave, nuevas.map((f) => f.join("|")))
+                const claseMini = "w-full rounded-xl border border-border bg-surface-alt px-3 py-2 font-body text-sm text-text outline-none transition-colors focus:border-accent disabled:opacity-60"
+                control = (
+                  <fieldset aria-describedby={describe} aria-invalid={error ? true : undefined} className="flex flex-col gap-2">
+                    <legend className="sr-only">{tr(campo.etiqueta)}</legend>
+                    {filas.map(([fecha, inicio, fin], i) => (
+                      <div key={i} className="grid grid-cols-[1fr_auto] gap-2 rounded-xl border border-border p-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
+                        <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Sesión")} {i + 1}: {tr("fecha")}</span>
+                          <input type="date" value={fecha ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [e.target.value, f[1] ?? "", f[2] ?? ""] : f)))} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Inicio")}</span>
+                          <input type="time" value={inicio ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [f[0] ?? "", e.target.value, f[2] ?? ""] : f)))} />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="font-body text-xs text-text-muted">{tr("Fin")}</span>
+                          <input type="time" value={fin ?? ""} disabled={guardando} onBlur={() => tocar(campo.clave)} className={claseMini}
+                            onChange={(e) => poner(filas.map((f, j) => (j === i ? [f[0] ?? "", f[1] ?? "", e.target.value] : f)))} />
+                        </label>
+                        <button type="button" disabled={guardando} onClick={() => { tocar(campo.clave); poner(filas.filter((_, j) => j !== i)) }}
+                          className={`${claseBotonIcono} ${hoverPeligro} self-end`} aria-label={tr("Quitar la sesión {n}", { n: i + 1 })} title={tr("Quitar")}>
+                          <Icono nombre="eliminar" />
+                        </button>
+                      </div>
+                    ))}
+                    <button type="button" disabled={guardando} onClick={() => poner([...filas, ["", "", ""]])} className={`${claseBotonSecundario} self-start`}>
+                      <Icono nombre="mas" /> {tr("Agregar sesión")}
+                    </button>
+                  </fieldset>
+                )
               } else if (campo.tipo === "imagen") {
                 control = (
                   <CampoImagen
@@ -554,7 +611,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                   />
                 )
               } else {
-                const tipos = { texto: "text", numero: "number", fecha: "date", fechaHora: "datetime-local", email: "email", tel: "tel", clave: "password" } as const
+                const tipos = { texto: "text", numero: "number", fecha: "date", hora: "time", fechaHora: "datetime-local", email: "email", tel: "tel", clave: "password" } as const
                 control = (
                   <input
                     {...comunes}
@@ -580,7 +637,7 @@ function FormularioRecurso<T>({ definicion, modo, valoresIniciales, opcionesBase
                     </p>
                   )}
                 <div className={anchoCampo(campo)}>
-                  <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
+                  <label htmlFor={campo.tipo === "multiple" || campo.tipo === "casilla" || campo.tipo === "sesiones" ? undefined : id} className="mb-1.5 block font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                     {tr(campo.etiqueta)}
                     {campo.requerido && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
                   </label>
@@ -779,8 +836,6 @@ interface PantallaRecursoProps<T> {
   alCreado?: (respuesta: unknown) => void
   // Muestra cada registro como tarjeta en lugar de la tabla (métodos de pago)
   vistaTarjeta?: (fila: T, acciones: ReactNode) => ReactNode
-  // Alto en px que ocupa `antesDeLista`, para calcular cuántas filas caben sin scroll
-  alturaExtra?: number
 }
 
 type Accion<T> = { tipo: "estado" | "eliminar"; fila: T } | null
@@ -802,13 +857,15 @@ export default function PantallaRecurso<T extends FilaBase>({
   definicionEdicion,
   alCreado,
   vistaTarjeta,
-  alturaExtra = 0,
 }: PantallaRecursoProps<T>) {
   // Lo que el rol puede hacer en el módulo; el backend vuelve a validar cada acción
   const permitido = (accion: string) => !privilegios || privilegios.includes(accion)
   const permiteCrear = permiteCrearProp && permitido("crear")
   const definicion = useMemo(() => conSedeFija(definicionBase, sedeFija), [definicionBase, sedeFija])
-  const [contexto, setContexto] = useState<ContextoLista>(() => contextos.get(definicion.id) ?? (vistaTarjeta ? { ...contextoInicial(), tamano: 8 } : contextoInicial(alturaExtra)))
+  const [contexto, setContexto] = useState<ContextoLista>(() => {
+    const guardado = contextos.get(definicion.id)
+    return guardado ? { ...guardado, tamano: REGISTROS_POR_PAGINA } : contextoInicial()
+  })
   const [busqueda, setBusqueda] = useState(contexto.buscar)
   const [filas, setFilas] = useState<T[]>([])
   const [total, setTotal] = useState(0)
@@ -1262,15 +1319,15 @@ export default function PantallaRecurso<T extends FilaBase>({
             </>
             )}
 
-            <Paginacion
-              total={total}
-              pagina={contexto.pagina}
-              tamano={contexto.tamano}
-              totalPaginas={totalPaginas}
-              onPagina={(pagina) => setContexto((prev) => ({ ...prev, pagina }))}
-              onTamano={(tamano) => actualizar({ tamano })}
-              opciones={vistaTarjeta ? [8, 16, 32] : [...new Set([filasQueCaben(alturaExtra), 10, 20, 50, 100])].sort((a, b) => a - b)}
-            />
+            {total > REGISTROS_POR_PAGINA && (
+              <Paginacion
+                total={total}
+                pagina={contexto.pagina}
+                tamano={contexto.tamano}
+                totalPaginas={totalPaginas}
+                onPagina={(pagina) => setContexto((prev) => ({ ...prev, pagina }))}
+              />
+            )}
           </div>
         )}
       </div>

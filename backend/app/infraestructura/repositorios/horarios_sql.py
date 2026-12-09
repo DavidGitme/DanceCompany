@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from app.dominio.reglas import DIAS_SEMANA, ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_horarios import RepositorioHorarios
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 
 COLUMNAS = """
     h.idHorario AS "idHorario", h.idGrupo AS "idGrupo", g.nombre AS grupo,
@@ -39,7 +39,7 @@ class RepositorioHorariosSql(RepositorioBaseSql, RepositorioHorarios):
     def listar(self, buscar, pagina, tamano, filtros=None):
         condiciones, parametros = [], {}
         if buscar:
-            condiciones.append(f"{sin_tildes('g.nombre')} LIKE {sin_tildes(':buscar')}")
+            condiciones.append(buscar_en("g.nombre", "h.dia_semana", "p.nombre", "s.nombre"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():
             if valor is not None:
@@ -59,8 +59,8 @@ class RepositorioHorariosSql(RepositorioBaseSql, RepositorioHorarios):
     def obtener_grupo(self, id_grupo):
         fila = self.sesion.execute(
             text(
-                'SELECT idGrupo AS "idGrupo", nombre, idAula AS "idAula", idEstado AS "idEstado" '
-                "FROM grupo WHERE idGrupo = :id"
+                'SELECT idGrupo AS "idGrupo", nombre, idAula AS "idAula", idInstructor AS "idInstructor", '
+                'idEstado AS "idEstado" FROM grupo WHERE idGrupo = :id'
             ),
             {"id": id_grupo},
         ).mappings().first()

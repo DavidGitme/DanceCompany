@@ -27,7 +27,7 @@ export const AVISO_LEGAL: SeccionLegal[] = [
   {
     titulo: "2. Uso del sitio",
     parrafos: [
-      "El sitio informa sobre las clases, planes, horarios, sedes y alquiler de aulas de la academia, y permite hacer preinscripciones y solicitudes. Al usarlo te comprometes a dar información verdadera y a no usarlo para fines ilegales, para enviar contenido no solicitado o para afectar su funcionamiento.",
+      "El sitio informa sobre las clases, planes, horarios, sedes y alquiler de aulas de la academia, y permite hacer pre-matrículas y solicitudes. Al usarlo te comprometes a dar información verdadera y a no usarlo para fines ilegales, para enviar contenido no solicitado o para afectar su funcionamiento.",
       "Los precios, horarios y cupos pueden cambiar. La información confirmada es la que te dé la academia al formalizar la matrícula en la sede.",
     ],
   },
@@ -69,7 +69,7 @@ export const POLITICA_DATOS: SeccionLegal[] = [
   {
     titulo: "2. Datos que tratamos",
     parrafos: [
-      "Preinscripción y matrícula: nombre, tipo y número de documento, fecha de nacimiento, teléfono, correo, sede, estilo, experiencia y, si eres menor de edad, los datos de tu acudiente. Alquiler de aulas: nombre, contacto, fecha, número de personas y mensaje.",
+      "Pre-matrícula y matrícula: nombre, tipo y número de documento, fecha de nacimiento, teléfono, correo, sede, estilo, experiencia y, si eres menor de edad, los datos de tu acudiente. Alquiler de aulas: nombre, contacto, fecha, número de personas y mensaje.",
       "Estudiantes e instructores: además, grupos, horarios, asistencia, matrículas, pagos y foto de perfil si la subes.",
       "Navegación: medimos visitas de forma anónima, sin cookies y sin identificarte (Vercel Web Analytics).",
     ],
@@ -77,7 +77,7 @@ export const POLITICA_DATOS: SeccionLegal[] = [
   {
     titulo: "3. Para qué los usamos",
     parrafos: [
-      "Responder tus mensajes y solicitudes; gestionar preinscripciones, matrículas, grupos, horarios y pagos; enviarte información de la academia relacionada con tus clases; atender el alquiler de aulas; mejorar el sitio con estadísticas anónimas; y cumplir obligaciones legales y contables.",
+      "Responder tus mensajes y solicitudes; gestionar pre-matrículas, matrículas, grupos, horarios y pagos; enviarte información de la academia relacionada con tus clases; atender el alquiler de aulas; mejorar el sitio con estadísticas anónimas; y cumplir obligaciones legales y contables.",
       "No vendemos tus datos ni los usamos para publicidad de terceros.",
     ],
   },

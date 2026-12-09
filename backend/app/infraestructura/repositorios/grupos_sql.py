@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_grupos import RepositorioGrupos
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado, sin_tildes
 
 COLUMNAS = """
     g.idGrupo AS "idGrupo", g.nombre,
@@ -60,7 +60,7 @@ class RepositorioGruposSql(RepositorioBaseSql, RepositorioGrupos):
             filtros.append("g.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(f"{sin_tildes('g.nombre')} LIKE {sin_tildes(':buscar')}")
+            filtros.append(buscar_en("g.nombre", "n.nombre", "est.nombre", "p.nombre", "s.nombre", "tg.nombre", "es.nombre", "g.idAula"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros_fk or {}).items():
             if valor is not None:

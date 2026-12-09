@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
 from app.dominio.repositorios.repositorio_aulas import RepositorioAulas
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 from app.infraestructura.repositorios.comun_sql import EstadoCategoriaSql
 
 COLUMNAS = """
@@ -25,7 +25,7 @@ class RepositorioAulasSql(EstadoCategoriaSql, RepositorioBaseSql, RepositorioAul
             filtros.append("a.idEstado = :estado")
             parametros["estado"] = estado
         if buscar:
-            filtros.append(f"{sin_tildes('s.nombre')} LIKE {sin_tildes(':buscar')}")
+            filtros.append(buscar_en("s.nombre", "a.idAula", "a.capacidad", "es.nombre"))
             parametros["buscar"] = f"%{buscar.strip()}%"
         if (filtros_fk or {}).get("sede") is not None:
             filtros.append("a.idSede = :sede")

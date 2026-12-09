@@ -38,7 +38,7 @@ class ConvocatoriaCreateDto(BaseModel):
     idPeriodo: int | None = Field(default=None, gt=0)
     # Vacío = todas las sedes
     idSede: int | None = Field(default=None, gt=0)
-    # Vacío = sin límite; con cupos se reciben hasta el doble de preinscripciones
+    # Vacío = sin límite; con cupos se reciben hasta el doble de pre-matrículas
     cupos: int | None = Field(default=None, gt=0, le=1000)
     # Vacío = todas las edades
     idTipoPublico: int | None = Field(default=None, gt=0)

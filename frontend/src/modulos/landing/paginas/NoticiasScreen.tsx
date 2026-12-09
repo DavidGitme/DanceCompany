@@ -31,7 +31,7 @@ export default function ContenidosScreen() {
     actionMessage={() => "La noticia dejará de mostrarse a estudiantes y acudientes, pero se conserva el registro."}
     deleteLabel={(row) => row.titulo}
     initialCreate={{ fecha_publicacion: new Date().toISOString().slice(0, 16), idEstado: 13 }}
-    validate={(f) => f.fecha_expiracion && f.fecha_expiracion <= f.fecha_publicacion ? { fecha_expiracion: "La expiración debe ser posterior a la publicación" } : {}}
+    validate={(f): Record<string, string> => f.fecha_expiracion && f.fecha_expiracion <= f.fecha_publicacion ? { fecha_expiracion: "La expiración debe ser posterior a la publicación" } : {}}
     beforeSave={(f) => ({ ...f, idtipocontenido: Number(f.idtipocontenido), idEstado: Number(f.idEstado), imagen_url: f.imagen_url || null, fecha_expiracion: f.fecha_expiracion || null })}
     extraDetail={(row) => <div className="space-y-3">
       {row.imagen_url && <img src={row.imagen_url} alt="" className="h-28 w-full rounded-xl object-cover" />}

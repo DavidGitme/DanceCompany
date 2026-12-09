@@ -92,7 +92,7 @@ class RepositorioGruposCompetenciaSql(RepositorioBaseSql, RepositorioGruposCompe
             text(
                 'SELECT e.idEstudiante AS "idEstudiante", p.nombre, p.documento, p.fecha_nacimiento, '
                 'e.idSede AS "idSede", '
-                # Plan que eligió en la preinscripción (si llegó por el sitio)
+                # Plan que eligió en la pre-matrícula (si llegó por el sitio)
                 "(SELECT pr.idPlan FROM preinscripcion pr WHERE pr.idEstudiante = e.idEstudiante "
                 ' AND pr.idConvocatoria = ce.idConvocatoria LIMIT 1) AS "idPlan" '
                 "FROM convocatoria_estudiante ce "

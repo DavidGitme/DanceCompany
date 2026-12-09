@@ -48,7 +48,7 @@ const rutaActual = () => window.location.pathname.replace(/\/+$/, "") || "/"
 const tokenDelEnlace = () =>
   window.location.pathname === "/restablecer" ? new URLSearchParams(window.location.search).get("token") : null
 
-// Enlace del correo de preinscripción: /confirmar-preinscripcion?token=...
+// Enlace del correo de pre-matrícula: /confirmar-preinscripcion?token=...
 const tokenPreinscripcion = () =>
   window.location.pathname === "/confirmar-preinscripcion" ? new URLSearchParams(window.location.search).get("token") : null
 

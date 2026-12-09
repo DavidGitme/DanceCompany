@@ -3,7 +3,7 @@ from sqlalchemy import text
 from app.dominio.excepciones.errores import DatoInvalido
 from app.dominio.reglas import CATEGORIA_MENSUALIDAD, ESTADO_ACTIVO, MENSUALIDAD_PENDIENTE
 from app.dominio.repositorios.repositorio_matriculas import RepositorioMatriculas
-from app.infraestructura.bd.consultas import RepositorioBaseSql, listar_paginado, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en, listar_paginado
 from app.infraestructura.repositorios.comun_sql import (
     NUMERO_COBRO,
     PAGADO_MATRICULA,
@@ -50,8 +50,8 @@ class RepositorioMatriculasSql(EstadoCategoriaSql, PagadorSql, RepositorioBaseSq
             parametros["estado"] = estado
         if buscar:
             condiciones.append(
-                f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} "
-                f"OR p.documento LIKE :buscar OR {sin_tildes('g.nombre')} LIKE {sin_tildes(':buscar')})"
+                buscar_en("p.nombre", "p.documento", "g.nombre", "s.nombre", "n.nombre", "est.nombre",
+                          "es.nombre", "pl.nombre", "m.fecha_matricula")
             )
             parametros["buscar"] = f"%{buscar.strip()}%"
         for nombre, valor in (filtros or {}).items():

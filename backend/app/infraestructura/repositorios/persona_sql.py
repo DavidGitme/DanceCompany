@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import text
 
 from app.dominio.reglas import ESTADO_ACTIVO
-from app.infraestructura.bd.consultas import RepositorioBaseSql, sin_tildes
+from app.infraestructura.bd.consultas import RepositorioBaseSql, buscar_en
 
 COLUMNAS_PERSONA = """
     p.idPersona AS "idPersona", p.nombre, p.idTipoDocumento AS "idTipoDocumento",
@@ -14,10 +14,7 @@ COLUMNAS_PERSONA = """
 
 
 def filtro_buscar_persona() -> str:
-    return (
-        f"({sin_tildes('p.nombre')} LIKE {sin_tildes(':buscar')} "
-        "OR p.documento LIKE :buscar)"
-    )
+    return buscar_en("p.nombre", "p.documento", "p.email", "p.telefono")
 
 
 class PersonaSql(RepositorioBaseSql):

@@ -4,6 +4,7 @@ noticias...) con su repositorio de PostgreSQL."""
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.aplicacion.casos_uso.agenda.agenda import Agenda
 from app.aplicacion.casos_uso.aulas.gestionar_aulas import GestionarAulas
 from app.aplicacion.casos_uso.catalogos_simples.gestionar_catalogos_simples import (
     GestionarMetodosPago,
@@ -33,6 +34,7 @@ from app.infraestructura.repositorios.convocatorias_sql import (
     RepositorioConvocatoriasSql,
     RepositorioPostulacionesSql,
 )
+from app.infraestructura.repositorios.agenda_sql import RepositorioAgendaSql
 from app.infraestructura.repositorios.horarios_sql import RepositorioHorariosSql
 from app.infraestructura.repositorios.inscripciones_taller_sql import (
     RepositorioInscripcionesTallerSql,
@@ -48,7 +50,7 @@ def gestor_aulas(sesion: Session = Depends(obtener_sesion)):
 
 
 def gestor_horarios(sesion: Session = Depends(obtener_sesion)):
-    return GestionarHorarios(RepositorioHorariosSql(sesion))
+    return GestionarHorarios(RepositorioHorariosSql(sesion), Agenda(RepositorioAgendaSql(sesion)))
 
 
 def gestor_matriculas(sesion: Session = Depends(obtener_sesion)):

@@ -24,13 +24,23 @@ const tones: Record<string, string> = {
   inactivo: "border-border bg-surface-alt text-text-muted",
   inactiva: "border-border bg-surface-alt text-text-muted",
   cerrada: "border-border bg-surface-alt text-text-muted",
+  // Castings
+  programado: "border-amber-500/30 bg-amber-500/15 text-amber-400",
+  realizado: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+  cancelado: "border-red-500/30 bg-red-500/15 text-red-400",
+  citado: "border-amber-500/30 bg-amber-500/15 text-amber-400",
+  evaluado: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
+  "no asistio": "border-border bg-surface-alt text-text-muted",
 }
+
+// Estados que se guardan sin tilde en la base y se muestran con tilde
+const VISIBLE: Record<string, string> = { "no asistio": "No asistió" }
 
 export default function StatusBadge({ status }: { status: string }) {
   const tone = tones[status.toLocaleLowerCase()] ?? "border-purple-400/30 bg-purple-400/10 text-accent"
   return (
     <span className={`inline-flex rounded-full border px-2.5 py-0.5 font-condensed text-xs font-semibold uppercase tracking-wider ${tone}`}>
-      {tr(status)}
+      {tr(VISIBLE[status.toLocaleLowerCase()] ?? status)}
     </span>
   )
 }

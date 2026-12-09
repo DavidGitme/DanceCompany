@@ -47,3 +47,50 @@ export const portalInstructorServicio = {
     await clienteHttp.put<void>("/portal-instructor/clave", { actual, nueva })
   },
 }
+
+/* ─── Castings y agenda del instructor ─── */
+
+export interface ParticipanteCastingInstructor {
+  idParticipante: number
+  nombre: string
+  documento: string
+  origen: string
+  edad: number | null
+  calificacion: string | null
+  idNivelAsignado: number | null
+  nivelAsignado: string | null
+  observacion: string | null
+  estado: string
+}
+
+export interface CastingInstructor {
+  idCasting: number
+  tipo: string
+  fecha: string
+  hora_inicio: string
+  hora_fin: string
+  sede: string
+  idAula: number
+  estilo: string
+  cupos: number
+  observacion: string | null
+  estado: string
+  citados: number
+  evaluados: number
+  participantes: ParticipanteCastingInstructor[]
+}
+
+export interface EvaluacionCasting {
+  resultado: "Evaluado" | "No asistio"
+  calificacion?: number
+  idNivelAsignado?: number
+  observacion?: string
+}
+
+export const castingsInstructorServicio = {
+  castings: () => clienteHttp.get<CastingInstructor[]>("/portal-instructor/castings"),
+  niveles: () => clienteHttp.get<{ idNivel: number; nombre: string }[]>("/portal-instructor/niveles"),
+  evaluar: (idCasting: number, idParticipante: number, datos: EvaluacionCasting) =>
+    clienteHttp.put<ParticipanteCastingInstructor>(`/portal-instructor/castings/${idCasting}/participantes/${idParticipante}`, datos),
+  agenda: (desde: string) => clienteHttp.get<import("@/compartido/ui/AgendaSemanal").EventoAgenda[]>(`/portal-instructor/agenda?desde=${desde}&dias=7`),
+}

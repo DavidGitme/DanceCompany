@@ -31,11 +31,9 @@ export interface InscripcionSolicitudDto {
   responsablesPago?: AcudienteSolicitudDto[]
   idGrupo?: number
   valor_matricula?: number
-  idPlan?: number
-  cuotas?: number
   aceptaTerminos?: boolean
   terminosVersion?: string
-  // Preinscripción del sitio que se convierte en esta inscripción
+  // Pre-matrícula del sitio que se convierte en esta inscripción
   idPreinscripcion?: number
   // Cuenta del portal: el usuario es el documento. Con clave la entrega la sede;
   // sin clave le llega al estudiante un enlace por correo para crearla

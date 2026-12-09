@@ -226,9 +226,7 @@ def test_preinscripcion_solo_con_periodo_abierto():
     [
         {"aceptaTerminos": False},
         {"terminosVersion": "2020-01"},
-        {"acudiente": None},  # menor sin acudiente
         {"autorizaDatos": False},  # el acudiente no autorizó los datos del menor
-        {"acudiente": {**MARTA, "documento": "1098765432"}},  # el acudiente es el mismo menor
         {"idTipoDocumento": 1},  # cédula para un menor
         {"nombre": "Sofía 2"},
         {"idSede": None},  # convocatoria de todas las sedes: hay que elegir sede
@@ -239,14 +237,15 @@ def test_preinscripcion_invalida(cambios):
         Preinscribir(Repo()).crear(preinscripcion(**cambios), AHORA)
 
 
-def test_preinscripcion_guarda_acudiente_y_experiencia_sin_guardar_la_edad():
+def test_preinscripcion_guarda_autorizacion_y_experiencia_sin_datos_del_acudiente():
     repo = Repo(sede=1)
     caso = Preinscribir(repo)
     creada = caso.crear(preinscripcion(idSede=None), AHORA)
     guardada = repo.preinscripciones[creada["idPreinscripcion"]]
     # Convocatoria de una sede: la sede sale de la convocatoria
     assert guardada["idSede"] == 1 and guardada["experiencia"] == "Dos años de breaking"
-    assert guardada["documento_acudiente"] == "43111222" and guardada["autoriza_datos"] is True
+    # Los datos del acudiente se registran en la sede: el sitio solo guarda la autorización
+    assert guardada["documento_acudiente"] is None and guardada["autoriza_datos"] is True
     assert "edad" not in guardada
     # Adulto: no se guardan datos de acudiente
     adulto = caso.crear(preinscripcion(documento="80111222", idTipoDocumento=1, fecha_nacimiento=date(1990, 1, 1)), AHORA)
@@ -322,3 +321,8 @@ def test_resumen_financiero_arma_la_serie_con_meses_vacios():
     assert resumen["serie"][1]["recibido"] == 50 and resumen["serie"][0]["esperado"] == 0
     assert resumen["estudiantes"] == {"matriculados": 4, "conVencidas": 1, "alDia": 3}
     assert resumen["mensualidades"]["pendiente"] == 100
+
+
+def test_menor_sin_datos_del_acudiente_pero_con_autorizacion_se_recibe():
+    creada = Preinscribir(Repo()).crear(preinscripcion(acudiente=None), AHORA)
+    assert creada["estado"] == "Por confirmar"

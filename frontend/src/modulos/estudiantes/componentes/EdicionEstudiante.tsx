@@ -6,7 +6,8 @@ import { claseBotonPrincipal, claseBotonSecundario, claseEntrada } from "@/compa
 import { erroresDeCampo, mensajeError, recursoApi } from "@/compartido/api/recursos"
 import type { AcudienteDto } from "../dtos/inscripcionDto"
 import { inscripcionServicio } from "../servicios/inscripcionServicio"
-import CamposAcudiente, { acudienteASolicitud, acudienteVacio, validarAcudiente, type AcudienteFormulario } from "./CamposAcudiente"
+import { useDocumentoOcupado } from "@/compartido/api/validacionRemota"
+import CamposAcudiente, { acudienteASolicitud, acudienteConDatos, acudienteVacio, validarAcudiente, type AcudienteFormulario } from "./CamposAcudiente"
 import {
   Campo,
   Dialogo,
@@ -121,8 +122,10 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
     if (!cargando && menor && !acudiente) setNuevo((prev) => prev ?? acudienteVacio())
   }, [cargando, menor, acudiente])
 
-  // Validación en vivo: formato al escribir y, tras el primer intento, todo el formulario
+  // Validación en tiempo real: cada campo tocado se revisa mientras se escribe; al guardar, todos
   const [intento, setIntento] = useState(false)
+  const [tocados, setTocados] = useState<Set<string>>(new Set())
+  const documentoOcupado = useDocumentoOcupado(datos.documento, estudiante.documento ?? undefined)
   const formato = (campo: string, valor: string) =>
     campo === "nombre" ? (valor.trim() ? errorNombre(valor) : undefined)
     : campo === "documento" ? errorDocumento(tipoNombre, valor)
@@ -131,6 +134,7 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
     : undefined
   const cambiar = (campo: keyof typeof datos, valor: string) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }))
+    setTocados((prev) => (prev.has(campo) ? prev : new Set(prev).add(campo)))
     setErrores((prev) => ({ ...prev, [campo]: formato(campo, valor) ?? "" }))
   }
 
@@ -140,15 +144,16 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
   }
 
   useEffect(() => {
-    if (intento) validar()
+    validar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intento, datos, datosAcudiente, nuevo])
+  }, [intento, tocados, documentoOcupado, datos, datosAcudiente, nuevo])
 
   const validar = () => {
     const e: Record<string, string> = {}
     if (!datos.idTipoDocumento) e.idTipoDocumento = "Elige el tipo de documento."
     const errorDoc = errorDocumento(tipoNombre, datos.documento)
     if (errorDoc) e.documento = errorDoc
+    else if (documentoOcupado) e.documento = "Ya hay una persona registrada con este documento."
     if (!datos.fecha_nacimiento) e.fecha_nacimiento = "Este campo es obligatorio."
     else if (edad === null || edad < 0) e.fecha_nacimiento = "La fecha de nacimiento no puede ser futura."
     else if (avisoTipo) e.idTipoDocumento = avisoTipo
@@ -170,12 +175,13 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
     }
 
     // Un bloque nuevo sin datos se ignora, salvo que sea obligatorio
-    const nuevoConDatos = nuevo && (nuevo.encontrada || nuevo.nuevo || nuevo.idParentesco || nuevo.documentoBusqueda.trim())
+    const nuevoConDatos = nuevo && acudienteConDatos(nuevo)
     const eN = nuevo && (nuevoConDatos || (menor && !acudiente)) ? validarAcudiente(nuevo, tipos) : {}
 
-    setErrores(e)
-    setErroresAcudiente(eA)
-    setErroresNuevo(eN)
+    // Antes del primer intento solo se marcan los campos ya tocados
+    setErrores(intento ? e : Object.fromEntries(Object.entries(e).filter(([campo]) => tocados.has(campo))))
+    setErroresAcudiente(intento ? eA : {})
+    setErroresNuevo(intento ? eN : {})
     const faltaAcudiente = menor && !acudiente && !nuevoConDatos
     return {
       valido: !Object.keys(e).length && !Object.keys(eA).length && !Object.keys(eN).length && !faltaAcudiente,
@@ -274,6 +280,7 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
         ocupado={ocupado}
         onCerrar={onCerrar}
         onEnviar={enviar}
+        ancho="amplio"
         pie={
           <>
             <button type="button" onClick={onCerrar} disabled={ocupado} className={claseBotonSecundario}>{tr("Cancelar")}</button>
@@ -284,7 +291,9 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
         }
       >
         <MensajeError mensaje={errorGeneral} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* Estudiante a la izquierda y acudiente a la derecha: cabe sin scroll */}
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="grid content-start gap-x-4 gap-y-3 sm:grid-cols-2">
           <Seccion>{tr("Datos del estudiante")}</Seccion>
           {/* Orden acordado: tipo y número de documento, fecha de nacimiento y nombre completo */}
           <Campo id="edit-tipo" etiqueta="Tipo de documento" requerido error={errores.idTipoDocumento}>
@@ -318,15 +327,17 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
             )}
           </Campo>
 
+        </div>
+        <div className="grid content-start gap-x-4 gap-y-3 sm:grid-cols-2">
           <Seccion>{menor ? tr("Acudiente (obligatorio: es menor de edad)") : tr("Acudiente")}</Seccion>
           {cargando ? (
-            <p className="font-body text-sm text-text-muted sm:col-span-2">{tr("Cargando acudientes…")}</p>
+            <p className="font-body text-sm text-text-muted col-span-full">{tr("Cargando acudientes…")}</p>
           ) : acudiente && datosAcudiente ? (
-            <fieldset className="grid gap-4 rounded-2xl border border-border p-4 sm:col-span-2 sm:grid-cols-2">
+            <fieldset className="grid gap-x-4 gap-y-3 rounded-2xl border border-border p-4 col-span-full sm:grid-cols-2">
               <legend className="px-1 font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">
                 {acudiente.tipoDocumento} {acudiente.documento}
               </legend>
-              <p className="-mt-2 font-body text-xs text-text-muted sm:col-span-2">
+              <p className="-mt-2 font-body text-xs text-text-muted col-span-full">
                 {tr("El documento no se edita: es el usuario de su cuenta. Si el acudiente es de varios hermanos, el cambio se ve en todos.")}
               </p>
               <Campo id="edit-acu-nombre" etiqueta="Nombre completo" requerido ancho="completo" error={erroresAcudiente.nombre}>
@@ -370,13 +381,18 @@ export default function EdicionEstudiante({ estudiante, cargarCatalogo, onCerrar
                 setErroresNuevo({})
               }}
               onQuitar={menor ? undefined : () => setNuevo(null)}
+              columnas={2}
             />
-          ) : (
+          ) : menor ? (
             <button type="button" onClick={() => setNuevo(acudienteVacio())} disabled={ocupado}
-              className={`${claseBotonSecundario} sm:col-span-2`}>
+              className={`${claseBotonSecundario} col-span-full`}>
               {tr("Agregar acudiente")}
             </button>
+          ) : (
+            // Mayor de edad: no se le agrega acudiente
+            <p className="font-body text-sm text-text-muted col-span-full">{tr("Es mayor de edad: no necesita acudiente.")}</p>
           )}
+        </div>
         </div>
       </Dialogo>
 

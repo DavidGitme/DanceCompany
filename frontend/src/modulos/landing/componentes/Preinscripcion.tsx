@@ -11,7 +11,7 @@ import { TERMINOS } from '@/modulos/autenticacion/legal/textosLegales';
 import { fechaHoraLegible, pesosCop, sitioPublico, type ConvocatoriaPublica, type EstadoPreinscripcion, type PlanPublico, type PreinscripcionCreada, type SedePublica } from '../servicios/sitioPublico';
 
 /*
- * Preinscripción por pasos (estructura inspirada en el «Multistep Form» de 21st.dev:
+ * Pre-matrícula por pasos (estructura inspirada en el «Multistep Form» de 21st.dev:
  * puntos de progreso con barra, una tarjeta por paso, Atrás / Siguiente), con la marca
  * DanceFlow y validación en vivo con mensajes en cada campo.
  *
@@ -23,10 +23,10 @@ import { fechaHoraLegible, pesosCop, sitioPublico, type ConvocatoriaPublica, typ
 
 const COMO_FUNCIONA = [
   ['Elige tu convocatoria', 'Cada una indica la sede, las edades y los cupos. Si se llenan, quedas en lista de espera.'],
-  ['Llena el formulario', 'Tus datos, tu experiencia y, si eres menor de edad, los de tu acudiente.'],
+  ['Llena el formulario', 'Tus datos y tu experiencia. Si eres menor de edad, tu acudiente autoriza el uso de tus datos.'],
   ['Acepta los términos', 'Lee los términos y condiciones y autoriza el uso de tus datos.'],
   ['Confirma tu correo', 'Te enviamos un enlace que vence en 48 horas. Ábrelo para confirmar.'],
-  ['La sede te contacta', 'Con tu preinscripción confirmada, la sede te llama para terminar la inscripción en persona.'],
+  ['La sede te contacta', 'Con tu pre-matrícula confirmada, la sede te llama para terminar la inscripción en persona.'],
 ] as const;
 
 interface Datos {
@@ -42,30 +42,26 @@ interface Datos {
   idPlan: string;
   experiencia: string;
   idConvocatoria: string;
-  nombre_acudiente: string;
-  idTipoDocAcudiente: string;
-  documento_acudiente: string;
-  telefono_acudiente: string;
-  email_acudiente: string;
   autoriza: boolean;
   acepta: boolean;
 }
 type Campo = keyof Datos;
-type IdPaso = 'convocatoria' | 'datos' | 'contacto' | 'sede' | 'acudiente' | 'confirmar';
+type IdPaso = 'convocatoria' | 'datos' | 'contacto' | 'sede' | 'autorizacion' | 'confirmar';
 
 const PASOS: Record<IdPaso, { titulo: string; descripcion: string; campos: Campo[] }> = {
   convocatoria: { titulo: 'Convocatoria', descripcion: 'Elige a qué te quieres preinscribir. Cada una muestra su sede, edades y cupos.', campos: ['idConvocatoria'] },
   datos: { titulo: 'Tus datos', descripcion: 'Como aparecen en tu documento de identidad.', campos: ['idTipoDocumento', 'documento', 'nombre', 'fecha_nacimiento'] },
-  contacto: { titulo: 'Contacto', descripcion: 'Te escribiremos aquí para confirmar tu preinscripción.', campos: ['telefono', 'email', 'confirmarEmail'] },
+  contacto: { titulo: 'Contacto', descripcion: 'Te escribiremos aquí para confirmar tu pre-matrícula.', campos: ['telefono', 'email', 'confirmarEmail'] },
   sede: { titulo: 'Sede y experiencia', descripcion: 'Dónde quieres entrenar y cuéntanos cómo bailas hoy. El estilo y el plan son opcionales.', campos: ['idSede', 'idEstilo', 'idPlan', 'experiencia'] },
-  acudiente: { titulo: 'Acudiente', descripcion: 'Es menor de edad: necesitamos los datos del adulto responsable y su autorización.', campos: ['nombre_acudiente', 'idTipoDocAcudiente', 'documento_acudiente', 'telefono_acudiente', 'email_acudiente', 'autoriza'] },
+  // Los datos del acudiente se registran en la sede al inscribir al estudiante
+  autorizacion: { titulo: 'Autorización', descripcion: 'Es menor de edad: su padre, madre o acudiente debe autorizar el uso de sus datos. Los datos del acudiente se registran en la sede.', campos: ['autoriza'] },
   confirmar: { titulo: 'Confirmar', descripcion: 'Revisa tus datos y acepta los términos para enviar.', campos: ['acepta'] },
 };
 
 const vacio: Datos = {
   nombre: '', idTipoDocumento: '', documento: '', fecha_nacimiento: '', telefono: '', email: '', confirmarEmail: '',
   idSede: '', idEstilo: '', idPlan: '', experiencia: '', idConvocatoria: '',
-  nombre_acudiente: '', idTipoDocAcudiente: '1', documento_acudiente: '', telefono_acudiente: '', email_acudiente: '', autoriza: false, acepta: false,
+  autoriza: false, acepta: false,
 };
 const rangoEdad = (c: ConvocatoriaPublica) =>
   c.edadMin === null ? 'Todas las edades' : c.edadMax !== null && c.edadMax >= 99 ? `${c.edadMin}+ años` : `${c.edadMin} a ${c.edadMax} años`;
@@ -160,14 +156,13 @@ export default function Preinscripcion() {
   const edad = edadEn(datos.fecha_nacimiento);
   const menor = edad !== null && edad >= 0 && edad < EDAD_ADULTO;
   const tipoNombre = tipos.find((x) => String(x.id) === datos.idTipoDocumento)?.nombre ?? '';
-  const tipoAcudiente = tipos.find((x) => String(x.id) === datos.idTipoDocAcudiente)?.nombre ?? '';
   // Periodos con la inscripción abierta y sus convocatorias
   const abiertos = (estado?.periodos ?? []).filter((p) => p.inscripcionAbierta);
   const periodoActual = abiertos[0] ?? estado?.periodos[0] ?? null;
   const convocatorias = abiertos.flatMap((p) => p.convocatorias.map((c) => ({ ...c, periodo: p.nombre })));
   const convocatoria = convocatorias.find((c) => String(c.idConvocatoria) === datos.idConvocatoria);
-  // El paso del acudiente solo aparece para menores de edad
-  const pasos: IdPaso[] = menor ? ['convocatoria', 'datos', 'contacto', 'sede', 'acudiente', 'confirmar'] : ['convocatoria', 'datos', 'contacto', 'sede', 'confirmar'];
+  // El paso de autorización solo aparece para menores de edad
+  const pasos: IdPaso[] = menor ? ['convocatoria', 'datos', 'contacto', 'sede', 'autorizacion', 'confirmar'] : ['convocatoria', 'datos', 'contacto', 'sede', 'confirmar'];
   const actual = pasos[Math.min(paso, pasos.length - 1)];
   const ultimo = paso >= pasos.length - 1;
 
@@ -189,19 +184,10 @@ export default function Preinscripcion() {
     else if (datos.confirmarEmail.trim().toLowerCase() !== datos.email.trim().toLowerCase()) e.confirmarEmail = 'Los correos no coinciden.';
     if (!datos.idSede) e.idSede = 'Elige la sede.';
     if (datos.experiencia.length > 300) e.experiencia = 'Máximo 300 caracteres.';
-    if (menor) {
-      e.nombre_acudiente = !datos.nombre_acudiente.trim() ? 'Escribe el nombre del acudiente.' : errorNombrePersona(datos.nombre_acudiente);
-      if (!datos.idTipoDocAcudiente) e.idTipoDocAcudiente = 'Elige el tipo de documento.';
-      e.documento_acudiente = !datos.documento_acudiente.trim() ? 'Escribe el documento del acudiente.' : errorDocumento(tipoAcudiente, datos.documento_acudiente);
-      if (!e.documento_acudiente && datos.documento_acudiente.replace(/\D/g, '') === datos.documento.replace(/\D/g, '')) e.documento_acudiente = 'El acudiente no puede ser la misma persona.';
-      e.telefono_acudiente = !datos.telefono_acudiente.trim() ? 'Escribe el teléfono del acudiente.' : errorTelefono(datos.telefono_acudiente);
-      if (!datos.email_acudiente.trim()) e.email_acudiente = 'Escribe el correo del acudiente.';
-      else if (!correoValido(datos.email_acudiente)) e.email_acudiente = 'Escribe un correo válido.';
-      if (!datos.autoriza) e.autoriza = 'El acudiente debe autorizar el tratamiento de los datos del menor.';
-    }
-    if (!datos.acepta) e.acepta = 'Debes aceptar los términos y condiciones para enviar la preinscripción.';
+    if (menor && !datos.autoriza) e.autoriza = 'El padre, madre o acudiente debe autorizar el tratamiento de los datos del menor.';
+    if (!datos.acepta) e.acepta = 'Debes aceptar los términos y condiciones para enviar la pre-matrícula.';
     return Object.fromEntries(Object.entries(e).filter(([, v]) => v)) as Partial<Record<Campo, string>>;
-  }, [datos, edad, menor, tipoNombre, tipoAcudiente, convocatoria]);
+  }, [datos, edad, menor, tipoNombre, convocatoria]);
 
   const errorDe = (campo: Campo) => erroresServidor[campo] || (tocados.has(campo) && errores[campo]) || undefined;
   const cambiar = <K extends Campo>(campo: K, valor: Datos[K]) => {
@@ -267,15 +253,6 @@ export default function Preinscripcion() {
         idEstilo: datos.idEstilo ? Number(datos.idEstilo) : undefined,
         idPlan: datos.idPlan ? Number(datos.idPlan) : undefined,
         experiencia: datos.experiencia.trim() || undefined,
-        acudiente: menor
-          ? {
-              nombre: datos.nombre_acudiente.trim(),
-              idTipoDocumento: Number(datos.idTipoDocAcudiente),
-              documento: datos.documento_acudiente.trim(),
-              telefono: datos.telefono_acudiente.trim(),
-              email: datos.email_acudiente.trim(),
-            }
-          : undefined,
         autorizaDatos: menor ? datos.autoriza : false,
         aceptaTerminos: datos.acepta,
         terminosVersion: estado?.terminosVersion,
@@ -349,7 +326,7 @@ export default function Preinscripcion() {
                     </span>
                     {c.listaEspera && elegida && (
                       <span className="font-body text-xs text-text-soft sm:col-span-2">
-                        {t('Los cupos de preinscripción están completos: si continúas quedas en lista de espera y te avisamos por correo si se libera un lugar.')}
+                        {t('Los cupos de pre-matrícula están completos: si continúas quedas en lista de espera y te avisamos por correo si se libera un lugar.')}
                       </span>
                     )}
                   </label>
@@ -376,7 +353,7 @@ export default function Preinscripcion() {
                 <input {...props('nombre')} autoComplete="name" maxLength={100} className={inputClass} value={datos.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />
               </CampoTexto>
             </div>
-            <CampoTexto id="fecha_nacimiento" etiqueta="Fecha de nacimiento" error={errorDe('fecha_nacimiento')} ayuda={menor ? 'Menor de edad: más adelante pediremos los datos del acudiente.' : undefined}>
+            <CampoTexto id="fecha_nacimiento" etiqueta="Fecha de nacimiento" error={errorDe('fecha_nacimiento')} ayuda={menor ? 'Menor de edad: más adelante su acudiente autoriza el uso de sus datos.' : undefined}>
               <input {...props('fecha_nacimiento')} type="date" max={new Date().toISOString().slice(0, 10)} className={inputClass} value={datos.fecha_nacimiento} onChange={(e) => cambiar('fecha_nacimiento', e.target.value)} />
             </CampoTexto>
           </div>
@@ -457,28 +434,9 @@ export default function Preinscripcion() {
             </CampoTexto>
           </div>
         );
-      case 'acudiente':
+      case 'autorizacion':
         return (
           <div className="grid gap-6 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <CampoTexto id="nombre_acudiente" etiqueta="Nombre completo del acudiente" error={errorDe('nombre_acudiente')}>
-                <input {...props('nombre_acudiente')} autoComplete="off" maxLength={100} className={inputClass} value={datos.nombre_acudiente} onChange={(e) => cambiar('nombre_acudiente', e.target.value)} />
-              </CampoTexto>
-            </div>
-            <CampoTexto id="idTipoDocAcudiente" etiqueta="Tipo de documento" error={errorDe('idTipoDocAcudiente')}>
-              <select {...props('idTipoDocAcudiente')} className={inputClass + ' cursor-pointer'} value={datos.idTipoDocAcudiente} onChange={(e) => cambiar('idTipoDocAcudiente', e.target.value)}>
-                {tipos.map((x) => <option key={x.id} value={x.id} className="bg-surface">{t(x.nombre)}</option>)}
-              </select>
-            </CampoTexto>
-            <CampoTexto id="documento_acudiente" etiqueta="Número de documento" error={errorDe('documento_acudiente')}>
-              <input {...props('documento_acudiente')} inputMode="numeric" autoComplete="off" maxLength={20} className={inputClass} value={datos.documento_acudiente} onChange={(e) => cambiar('documento_acudiente', e.target.value)} />
-            </CampoTexto>
-            <CampoTexto id="telefono_acudiente" etiqueta="Teléfono del acudiente" error={errorDe('telefono_acudiente')}>
-              <input {...props('telefono_acudiente')} type="tel" inputMode="tel" placeholder="3001234567" className={inputClass} value={datos.telefono_acudiente} onChange={(e) => cambiar('telefono_acudiente', e.target.value)} />
-            </CampoTexto>
-            <CampoTexto id="email_acudiente" etiqueta="Correo del acudiente" error={errorDe('email_acudiente')}>
-              <input {...props('email_acudiente')} type="email" autoComplete="off" maxLength={100} className={inputClass} value={datos.email_acudiente} onChange={(e) => cambiar('email_acudiente', e.target.value)} />
-            </CampoTexto>
             <div className="sm:col-span-2">
               <label className={`flex items-start gap-3 rounded-xl border p-4 font-body text-sm transition-colors ${datos.autoriza ? 'border-accent bg-accent/10 text-text' : 'border-border text-text-soft'}`}>
                 <input
@@ -492,7 +450,7 @@ export default function Preinscripcion() {
                   className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
                 />
                 <span>
-                  {t('Como acudiente, autorizo a F&A Dance Company a tratar los datos personales del menor para gestionar su preinscripción y matrícula (Ley 1581 de 2012). Puedo consultarlos, corregirlos o pedir que se eliminen.')}
+                  {t('Como padre, madre o acudiente, autorizo a F&A Dance Company a tratar los datos personales del menor para gestionar su pre-matrícula y matrícula (Ley 1581 de 2012). Puedo consultarlos, corregirlos o pedir que se eliminen.')}
                 </span>
               </label>
               <MensajeError id="autoriza" mensaje={errorDe('autoriza')} />
@@ -512,7 +470,7 @@ export default function Preinscripcion() {
               ['Estilo', datos.idEstilo ? nombreDe(estilos, 'idEstilo', datos.idEstilo, 'nombre') : t('Aún no sé')],
             ],
           },
-          ...(menor ? [{ paso: 'acudiente' as IdPaso, filas: [['Acudiente', datos.nombre_acudiente], ['Documento', `${t(tipoAcudiente)} ${datos.documento_acudiente}`], ['Contacto', `${datos.telefono_acudiente} · ${datos.email_acudiente}`]] as [string, string][] }] : []),
+          ...(menor ? [{ paso: 'autorizacion' as IdPaso, filas: [['Autorización del acudiente', datos.autoriza ? t('Sí') : t('Pendiente')]] as [string, string][] }] : []),
         ];
         return (
           <div className="grid gap-6">
@@ -569,7 +527,7 @@ export default function Preinscripcion() {
     if (errorCarga) {
       return (
         <div role="status" className="flex h-full flex-col justify-center">
-          <p className="font-body text-text-soft">{t('No pudimos consultar si la preinscripción está abierta. Intenta más tarde o acércate a tu sede.')}</p>
+          <p className="font-body text-text-soft">{t('No pudimos consultar si la pre-matrícula está abierta. Intenta más tarde o acércate a tu sede.')}</p>
         </div>
       );
     }
@@ -583,7 +541,7 @@ export default function Preinscripcion() {
           <p className="display mt-6 text-[clamp(1.9rem,3vw,2.75rem)] text-text">{t(periodoActual ? 'Abre muy pronto' : 'Vuelve en el próximo periodo')}</p>
           <p className="mt-3 max-w-lg font-body text-text-soft">
             {periodoActual
-              ? t('La preinscripción de {periodo} abre el {inicio}. Mientras tanto puedes inscribirte en persona en tu sede.', { periodo: periodoActual.nombre, inicio: fechaHoraLegible(periodoActual.fecha_inicio) })
+              ? t('La pre-matrícula de {periodo} abre el {inicio}. Mientras tanto puedes inscribirte en persona en tu sede.', { periodo: periodoActual.nombre, inicio: fechaHoraLegible(periodoActual.fecha_inicio) })
               : t('En este momento no hay un periodo de matrícula abierto. Puedes inscribirte en persona en cualquiera de nuestras sedes.')}
           </p>
 
@@ -638,11 +596,11 @@ export default function Preinscripcion() {
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-on-accent" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-6 w-6"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
           </span>
-          <p className="display mt-6 text-[clamp(1.9rem,3vw,2.75rem)] text-text">{t(enviada.correoEnviado ? 'Revisa tu correo' : 'Preinscripción recibida')}</p>
+          <p className="display mt-6 text-[clamp(1.9rem,3vw,2.75rem)] text-text">{t(enviada.correoEnviado ? 'Revisa tu correo' : 'Pre-matrícula recibida')}</p>
           <p className="mt-3 max-w-lg font-body text-text-soft">
             {enviada.correoEnviado
               ? t('Enviamos un enlace a {correo}. Ábrelo en las próximas 48 horas para confirmar tu correo; después la sede te contactará.', { correo: enviada.email })
-              : t('Quedó registrada, pero no pudimos enviar el correo de confirmación a {correo}. La sede revisará tu preinscripción y te contactará por teléfono.', { correo: enviada.email })}
+              : t('Quedó registrada, pero no pudimos enviar el correo de confirmación a {correo}. La sede revisará tu pre-matrícula y te contactará por teléfono.', { correo: enviada.email })}
           </p>
         </div>
       );
@@ -652,7 +610,7 @@ export default function Preinscripcion() {
       <form onSubmit={enviar} noValidate className="relative flex flex-col gap-6">
         <CampoTrampa />
         {/* Progreso: un punto por paso (se puede volver, no saltar hacia adelante) */}
-        <nav aria-label={t('Pasos de la preinscripción')}>
+        <nav aria-label={t('Pasos de la pre-matrícula')}>
           <ol className="relative flex justify-between">
             <span className="absolute inset-x-4 top-4 h-px bg-border" aria-hidden="true" />
             <span className="absolute left-4 top-4 h-px bg-accent transition-[width] duration-500 ease-out" style={{ width: `calc((100% - 2rem) * ${porcentaje / 100})` }} aria-hidden="true" />
@@ -709,7 +667,7 @@ export default function Preinscripcion() {
               {t('Atrás')}
             </Button>
             <Button type="submit" size="md" disabled={enviando}>
-              {enviando ? t('Enviando…') : ultimo ? t('Enviar preinscripción') : t('Siguiente')}
+              {enviando ? t('Enviando…') : ultimo ? t('Enviar pre-matrícula') : t('Siguiente')}
             </Button>
           </div>
         </div>
@@ -744,7 +702,7 @@ export default function Preinscripcion() {
                   <span className="h-2.5 w-2.5 rounded-full bg-text-muted/60" aria-hidden="true" />
                 )}
                 <span className="font-condensed font-semibold uppercase tracking-wider text-text">
-                  {periodoActual ? periodoActual.nombre : t('Preinscripción cerrada')}
+                  {periodoActual ? periodoActual.nombre : t('Pre-matrícula cerrada')}
                 </span>
                 {periodoActual && (
                   <span>
@@ -781,7 +739,7 @@ export default function Preinscripcion() {
                       {fechaHoraLegible(periodoActual.fecha_inicio)} <span aria-hidden="true">→</span> {fechaHoraLegible(periodoActual.fecha_fin)}
                     </p>
                     {periodoActual.sedes.length > 0 && (
-                      <p className="mt-3 flex flex-wrap gap-2" aria-label={t('Sedes con preinscripción')}>
+                      <p className="mt-3 flex flex-wrap gap-2" aria-label={t('Sedes con pre-matrícula')}>
                         {periodoActual.sedes.map((s) => (
                           <span key={s} className="rounded-full border border-white/35 bg-white/10 px-3 py-1 font-condensed text-xs font-semibold uppercase tracking-wider text-white">{s}</span>
                         ))}
@@ -797,7 +755,7 @@ export default function Preinscripcion() {
                 aria-controls="pre-como-funciona"
                 className="flex w-full items-center justify-between gap-4 text-left lg:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
-                <span id="pre-como-titulo" className="font-condensed text-sm font-bold uppercase tracking-[0.25em] text-white/80">{t('¿Cómo funciona la preinscripción?')}</span>
+                <span id="pre-como-titulo" className="font-condensed text-sm font-bold uppercase tracking-[0.25em] text-white/80">{t('¿Cómo funciona la pre-matrícula?')}</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className={`h-5 w-5 shrink-0 transition-transform duration-300 lg:hidden ${verPasos ? 'rotate-180' : ''}`} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                 </svg>
@@ -824,7 +782,7 @@ export default function Preinscripcion() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="h-5 w-5 shrink-0 text-white" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
                 </svg>
-                {t('La preinscripción no reserva cupo ni crea una cuenta: el cupo se confirma al inscribirte en la sede.')}
+                {t('La pre-matrícula no reserva cupo ni crea una cuenta: el cupo se confirma al inscribirte en la sede.')}
               </p>
             </aside>
 

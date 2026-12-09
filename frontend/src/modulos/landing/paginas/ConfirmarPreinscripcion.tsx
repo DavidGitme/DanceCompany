@@ -21,7 +21,7 @@ export default function ConfirmarPreinscripcion({ token, onVolver }: { token: st
       <div className="w-full max-w-md border border-border bg-surface p-8 text-center" aria-live="polite">
         <h1 className="display text-4xl text-text">{t("Confirmación de correo")}</h1>
         {estado.tipo === "cargando" ? (
-          <p className="mt-4 font-body text-sm text-text-soft">{t("Confirmando tu preinscripción…")}</p>
+          <p className="mt-4 font-body text-sm text-text-soft">{t("Confirmando tu pre-matrícula…")}</p>
         ) : (
           <p
             role={estado.tipo === "error" ? "alert" : "status"}
