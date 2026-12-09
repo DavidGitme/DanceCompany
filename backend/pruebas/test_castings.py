@@ -241,15 +241,18 @@ def test_no_asistio_no_guarda_calificacion_ni_nivel(gestor):
     assert r["estado"] == "No asistio" and r["calificacion"] is None and r["idNivelAsignado"] is None
 
 
-def test_cancelado_no_se_edita_ni_se_marca_realizado_con_citados(gestor):
+def test_cancelado_se_edita_y_se_vuelve_a_programar(gestor):
     i = gestor.crear(nuevo())["idCasting"]
     gestor.citar(i, {"idEstudiante": 20})
     gestor.hoy = lambda: date(2026, 12, 12)
     with pytest.raises(DatoInvalido, match="sin evaluar"):
         gestor.cambiar_estado(i, 27)
     gestor.cambiar_estado(i, 28)
-    with pytest.raises(Conflicto, match="cancelado"):
-        gestor.actualizar(i, {"cupos": 3})
+    # Un casting cancelado se puede editar todo, estado incluido
+    assert gestor.actualizar(i, {"cupos": 3})["cupos"] == 3
+    with pytest.raises(DatoInvalido, match="sin evaluar"):
+        gestor.actualizar(i, {"idEstado": 27})
+    assert gestor.actualizar(i, {"idEstado": 26, "observacion": "Se reprograma"})["estado"] == "Programado"
     with pytest.raises(DatoInvalido, match="no es un estado de casting"):
         gestor.cambiar_estado(i, 29)
 

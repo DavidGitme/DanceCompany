@@ -46,10 +46,11 @@ def postular_estudiante(solicitud: PostulacionCreateDto, gestor=Depends(gestor_p
 def actualizar_postulacion(
     identificador: int, solicitud: PostulacionUpdateDto, gestor=Depends(gestor_postulaciones)
 ):
-    return gestor.actualizar(identificador, solicitud.model_dump(exclude_none=True))
+    # exclude_unset: un beneficio vacío (null) sí se borra
+    return gestor.actualizar(identificador, solicitud.model_dump(exclude_unset=True))
 
 
-# Aceptar o rechazar: { "idEstado": <Aceptado | Rechazado> }
+# Cambia el estado: { "idEstado": <Postulado | Aceptado | Rechazado> }
 @router.patch("/{identificador}/estado", response_model=PostulacionRespuesta, dependencies=permiso)
 def decidir_postulacion(
     identificador: int, solicitud: CambioEstadoSolicitud, gestor=Depends(gestor_postulaciones)

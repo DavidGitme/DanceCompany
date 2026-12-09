@@ -970,7 +970,7 @@ export const postulaciones: DefinicionRecurso<Postulacion> = {
   singular: "postulación",
   genero: "f",
   grupo: "Comunicación",
-  descripcion: "Estudiantes postulados a una convocatoria abierta. Se aceptan o rechazan con los botones de cada fila.",
+  descripcion: "Estudiantes postulados a una convocatoria abierta. Se aceptan o rechazan en un clic, el estado se cambia con «Estado» y todo se puede editar.",
   ruta: "/postulaciones",
   idClave: "idPostulacion",
   nombreFila: (p) => `${p.estudiante} en ${p.convocatoria}`,
@@ -981,7 +981,12 @@ export const postulaciones: DefinicionRecurso<Postulacion> = {
     { clave: "convocatoria", etiqueta: "Convocatoria", fuente: "convocatorias" },
     { clave: "estado", etiqueta: "Estado", fuente: "estadosPostulacion" },
   ],
-  fuentes: fuentesAcademicas,
+  fuentes: {
+    ...fuentesAcademicas,
+    // Al editar se ve también la convocatoria actual aunque ya esté cerrada
+    convocatoriasPostulacion: async () =>
+      (await recursoApi.listar<Convocatoria>("/convocatorias", { tamano: 100 })).datos.map((c) => ({ valor: String(c.idConvocatoria), etiqueta: `${c.nombre} (${c.vigencia.toLowerCase()})` })),
+  },
   columnas: [
     { clave: "estudiante", etiqueta: "Estudiante", render: (p) => `${p.estudiante} · ${p.documento}` },
     { clave: "convocatoria", etiqueta: "Convocatoria", render: (p) => `${p.convocatoria} (${p.vigencia.toLowerCase()})` },
@@ -991,14 +996,26 @@ export const postulaciones: DefinicionRecurso<Postulacion> = {
   ],
   campos: [
     { clave: "idConvocatoria", etiqueta: "Convocatoria", tipo: "seleccion", fuente: "convocatoriasAbiertas", requerido: true, soloCrear: true, ayuda: "Solo convocatorias abiertas hoy." },
-    { clave: "idEstudiante", etiqueta: "Estudiante", tipo: "seleccion", fuente: "estudiantesActivos", requerido: true, soloCrear: true },
-    { clave: "beneficio", etiqueta: "Beneficio", max: 50, placeholder: "Ej. Beca del 50 %" },
+    { clave: "idConvocatoria", etiqueta: "Convocatoria", tipo: "seleccion", fuente: "convocatoriasPostulacion", requerido: true, soloEditar: true, ayuda: "Solo se puede pasar a una convocatoria abierta." },
+    { clave: "idEstudiante", etiqueta: "Estudiante", tipo: "seleccion", fuente: "estudiantesActivos", requerido: true },
+    { clave: "beneficio", etiqueta: "Beneficio", max: 50, placeholder: "Ej. Beca del 50 %", ancho: "mitad" },
+    { clave: "idEstado", etiqueta: "Estado", tipo: "seleccion", fuente: "estadosPostulacion", requerido: true, soloEditar: true, ancho: "mitad" },
   ],
-  aFormulario: (p) => ({ beneficio: p.beneficio ?? "" }),
+  aFormulario: (p) => ({
+    idConvocatoria: String(p.idConvocatoria),
+    idEstudiante: String(p.idEstudiante),
+    beneficio: p.beneficio ?? "",
+    idEstado: String(p.idEstado),
+  }),
   aSolicitud: (v, modo) =>
     modo === "crear"
       ? { idConvocatoria: numero(v, "idConvocatoria"), idEstudiante: numero(v, "idEstudiante"), beneficio: opcional(v, "beneficio") }
-      : { beneficio: opcional(v, "beneficio") ?? null },
+      : {
+          idConvocatoria: numero(v, "idConvocatoria"),
+          idEstudiante: numero(v, "idEstudiante"),
+          beneficio: opcional(v, "beneficio") ?? null,
+          idEstado: numero(v, "idEstado"),
+        },
   bloqueoEliminar: (p) =>
     p.idEstado !== POSTULACION.postulado ? "Solo se puede retirar una postulación que todavía no se ha decidido." : undefined,
 }
@@ -1717,6 +1734,7 @@ export const castings: DefinicionRecurso<Casting> = {
     { clave: "idSede", etiqueta: "Sede", tipo: "seleccion", fuente: "sedes", requerido: true, ancho: "mitad", seccion: "Dónde y con quién" },
     { clave: "idAula", etiqueta: "Aula", tipo: "seleccion", fuente: "aulasSede", dependeDe: "idSede", requerido: true, ancho: "mitad" },
     { clave: "idInstructor", etiqueta: "Instructor que evalúa", tipo: "seleccion", fuente: "instructoresSede", dependeDe: "idSede", requerido: true, ancho: "mitad", ayuda: "Solo aparecen instructores asignados a la sede." },
+    { clave: "idEstado", etiqueta: "Estado", tipo: "seleccion", fuente: "estadosCasting", requerido: true, soloEditar: true, seccion: "Estado", ayuda: "Realizado: desde el día del casting y con todos los citados evaluados. Un cancelado se puede volver a programar." },
     { clave: "observacion", etiqueta: "Observación", tipo: "area", max: 300 },
   ],
   aFormulario: (c) => ({
@@ -1731,8 +1749,10 @@ export const castings: DefinicionRecurso<Casting> = {
     idEstilo: String(c.idEstilo),
     cupos: String(c.cupos),
     observacion: c.observacion ?? "",
+    idEstado: String(c.idEstado),
   }),
-  aSolicitud: (v) => ({
+  aSolicitud: (v, modo) => ({
+    ...(modo === "editar" ? { idEstado: numero(v, "idEstado") } : {}),
     tipo: texto(v, "tipo"),
     fecha: texto(v, "fecha"),
     hora_inicio: texto(v, "hora_inicio"),

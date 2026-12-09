@@ -238,13 +238,14 @@ class RepositorioPostulacionesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
             {"id": id_estudiante, "activo": ESTADO_ACTIVO},
         ).scalar()
 
-    def postulacion_existe(self, id_convocatoria, id_estudiante):
+    def postulacion_existe(self, id_convocatoria, id_estudiante, excluir_id=None):
         return self.sesion.execute(
             text(
                 "SELECT 1 FROM convocatoria_estudiante "
-                "WHERE idConvocatoria = :convocatoria AND idEstudiante = :estudiante"
+                "WHERE idConvocatoria = :convocatoria AND idEstudiante = :estudiante "
+                "AND (CAST(:excluir AS INT) IS NULL OR idConvocatoriaEst <> :excluir)"
             ),
-            {"convocatoria": id_convocatoria, "estudiante": id_estudiante},
+            {"convocatoria": id_convocatoria, "estudiante": id_estudiante, "excluir": excluir_id},
         ).first() is not None
 
     def crear(self, datos):
@@ -257,7 +258,8 @@ class RepositorioPostulacionesSql(EstadoCategoriaSql, RepositorioBaseSql, Reposi
 
     def actualizar(self, identificador, datos):
         self._guardar(
-            "UPDATE convocatoria_estudiante SET beneficio = :beneficio WHERE idConvocatoriaEst = :id",
+            "UPDATE convocatoria_estudiante SET idConvocatoria = :idConvocatoria, idEstudiante = :idEstudiante, "
+            "beneficio = :beneficio, idEstado = :idEstado WHERE idConvocatoriaEst = :id",
             {**datos, "id": identificador},
         )
         return self.obtener(identificador)

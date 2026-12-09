@@ -183,6 +183,7 @@ const rutasIcono = {
   vacio: "M20.25 7.5l-.63 10.63a2.25 2.25 0 01-2.24 2.12H6.62a2.25 2.25 0 01-2.24-2.12L3.75 7.5M10 11.25h4M3.38 7.5h17.25c.62 0 1.12-.5 1.12-1.12v-1.5c0-.63-.5-1.13-1.12-1.13H3.38c-.63 0-1.13.5-1.13 1.13v1.5c0 .62.5 1.12 1.13 1.12z",
   check: "M4.5 12.75l6 6 9-13.5",
   ojo: "M2.04 12.32a1 1 0 010-.64C3.42 7.51 7.36 4.5 12 4.5c4.64 0 8.57 3.01 9.96 7.18.07.21.07.43 0 .64C20.58 16.49 16.64 19.5 12 19.5c-4.64 0-8.57-3.01-9.96-7.18zM15 12a3 3 0 11-6 0 3 3 0 016 0z",
+  filtrar: "M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75",
   recargar: "M16.02 9.35h4.99V4.36M2.99 19.64v-4.99h4.99m-4.99 0l3.18 3.18a8.25 8.25 0 0013.8-3.7M4.03 9.35a8.25 8.25 0 0113.8-3.7l3.18 3.18",
 }
 
@@ -1158,9 +1159,9 @@ export default function PantallaRecurso<T extends FilaBase>({
       {antesDeLista}
 
       {/* Búsqueda y filtros */}
-      <div role="search" className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3 md:flex-row md:flex-wrap md:items-center">
+      <div role="search" className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-3">
         {!definicion.sinBusqueda && (
-        <label className="relative min-w-0 flex-1 md:min-w-64">
+        <label className="relative min-w-0 flex-1 basis-56">
           <span className="sr-only">{tr("Buscar {titulo}", { titulo: tr(definicion.titulo).toLowerCase() })}</span>
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"><Icono nombre="buscar" /></span>
           <input
@@ -1172,35 +1173,17 @@ export default function PantallaRecurso<T extends FilaBase>({
           />
         </label>
         )}
-        {definicion.conEstado && (
-          <label className="flex flex-col gap-1 md:w-48">
-            <span className="sr-only">{tr("Estado")}</span>
-            <select value={contexto.estado} onChange={(e) => actualizar({ estado: e.target.value })} className={controlFiltro} aria-label={tr("Filtrar por estado")}>
-              <option value="">{tr("Todos los estados")}</option>
-              <option value={String(ESTADO_ACTIVO)}>{tr("Activos")}</option>
-              <option value={String(ESTADO_INACTIVO)}>{tr("Inactivos")}</option>
-            </select>
-          </label>
-        )}
-        {definicion.filtros?.map((filtro) => (
-          <label key={filtro.clave} className="md:w-48">
-            <span className="sr-only">{tr(filtro.etiqueta)}</span>
-            <select
-              value={contexto.filtros[filtro.clave] ?? ""}
-              onChange={(e) => actualizar({ filtros: { ...contexto.filtros, [filtro.clave]: e.target.value } })}
-              className={`${controlFiltro} w-full`}
-              aria-label={tr("Filtrar por {filtro}", { filtro: tr(filtro.etiqueta).toLowerCase() })}
-            >
-              <option value="">{tr("{filtro}: todas", { filtro: tr(filtro.etiqueta) })}</option>
-              {(opcionesFiltro[filtro.fuente] ?? []).map((o) => (
-                <option key={o.valor} value={o.valor}>{tr(o.etiqueta)}</option>
-              ))}
-            </select>
-          </label>
-        ))}
+        <MenuFiltros
+          conEstado={Boolean(definicion.conEstado)}
+          filtros={definicion.filtros ?? []}
+          opciones={opcionesFiltro}
+          estado={contexto.estado}
+          valores={contexto.filtros}
+          onCambiar={(cambio) => actualizar(cambio)}
+        />
         {filtrosActivos > 0 && (
           <button type="button" onClick={limpiarFiltros} className="font-condensed text-sm font-semibold uppercase tracking-wider text-accent underline-offset-4 hover:underline">
-            {tr("Limpiar filtros")} ({filtrosActivos})
+            {tr("Limpiar")} ({filtrosActivos})
           </button>
         )}
       </div>
@@ -1361,5 +1344,141 @@ export default function PantallaRecurso<T extends FilaBase>({
         onClose={() => setAccion(null)}
       />
     </section>
+  )
+}
+
+/*
+ * Un solo botón "Filtrar" que abre un desplegable con todos los filtros de la lista
+ * (estado y los propios del módulo). Los filtros que están puestos se ven como chips
+ * al lado del botón y se quitan con su X.
+ */
+function MenuFiltros({
+  conEstado,
+  filtros,
+  opciones,
+  estado,
+  valores,
+  onCambiar,
+}: {
+  conEstado: boolean
+  filtros: FiltroLista[]
+  opciones: Record<string, Opcion[]>
+  estado: string
+  valores: Record<string, string>
+  onCambiar: (cambio: { estado?: string; filtros?: Record<string, string> }) => void
+}) {
+  const [abierto, setAbierto] = useState(false)
+  const contenedor = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: MouseEvent) => {
+      if (contenedor.current && !contenedor.current.contains(e.target as Node)) setAbierto(false)
+    }
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false)
+    document.addEventListener("mousedown", fuera)
+    document.addEventListener("keydown", tecla)
+    return () => {
+      document.removeEventListener("mousedown", fuera)
+      document.removeEventListener("keydown", tecla)
+    }
+  }, [abierto])
+
+  if (!conEstado && filtros.length === 0) return null
+
+  const estados: Opcion[] = [
+    { valor: String(ESTADO_ACTIVO), etiqueta: "Activos" },
+    { valor: String(ESTADO_INACTIVO), etiqueta: "Inactivos" },
+  ]
+  const puestos = [
+    ...(conEstado && estado ? [{ clave: "__estado", etiqueta: "Estado", valor: estados.find((o) => o.valor === estado)?.etiqueta ?? estado }] : []),
+    ...filtros
+      .filter((f) => valores[f.clave])
+      .map((f) => ({
+        clave: f.clave,
+        etiqueta: f.etiqueta,
+        valor: opciones[f.fuente]?.find((o) => o.valor === valores[f.clave])?.etiqueta ?? valores[f.clave],
+      })),
+  ]
+  const quitar = (clave: string) =>
+    clave === "__estado" ? onCambiar({ estado: "" }) : onCambiar({ filtros: { ...valores, [clave]: "" } })
+  const idPanel = "menu-filtros"
+
+  return (
+    <div ref={contenedor} className="relative flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        aria-controls={idPanel}
+        className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 font-condensed text-sm font-semibold uppercase tracking-wider transition-colors ${
+          abierto || puestos.length ? "border-accent bg-accent/10 text-text" : "border-border text-text-soft hover:border-accent hover:text-text"
+        }`}
+      >
+        <Icono nombre="filtrar" />
+        {tr("Filtrar")}
+        {puestos.length > 0 && (
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 font-condensed text-xs font-bold text-on-accent">{puestos.length}</span>
+        )}
+      </button>
+
+      {puestos.map((p) => (
+        <span key={p.clave} className="inline-flex h-8 items-center gap-1 rounded-full bg-surface-alt pl-3 pr-1 font-body text-xs text-text">
+          <span className="text-text-muted">{tr(p.etiqueta)}:</span> {tr(p.valor)}
+          <button
+            type="button"
+            onClick={() => quitar(p.clave)}
+            className="grid h-6 w-6 place-items-center rounded-full text-text-muted hover:bg-border hover:text-text"
+            aria-label={tr("Quitar filtro {filtro}", { filtro: tr(p.etiqueta).toLowerCase() })}
+          >
+            <Icono nombre="cerrar" clase="h-3.5 w-3.5" />
+          </button>
+        </span>
+      ))}
+
+      {abierto && (
+        <div
+          id={idPanel}
+          role="dialog"
+          aria-label={tr("Filtros")}
+          className="animar-entrada absolute left-0 top-full z-30 mt-2 flex w-[min(20rem,calc(100vw-3rem))] flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-2xl"
+        >
+          <p className="font-condensed text-xs font-bold uppercase tracking-wider text-text">{tr("Filtros")}</p>
+          {conEstado && (
+            <label className="flex flex-col gap-1.5">
+              <span className="font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">{tr("Estado")}</span>
+              <select value={estado} onChange={(e) => onCambiar({ estado: e.target.value })} className={`${claseEntrada} cursor-pointer`}>
+                <option value="">{tr("Todos los estados")}</option>
+                {estados.map((o) => <option key={o.valor} value={o.valor}>{tr(o.etiqueta)}</option>)}
+              </select>
+            </label>
+          )}
+          {filtros.map((filtro) => (
+            <label key={filtro.clave} className="flex flex-col gap-1.5">
+              <span className="font-condensed text-xs font-semibold uppercase tracking-wider text-text-soft">{tr(filtro.etiqueta)}</span>
+              <select
+                value={valores[filtro.clave] ?? ""}
+                onChange={(e) => onCambiar({ filtros: { ...valores, [filtro.clave]: e.target.value } })}
+                className={`${claseEntrada} cursor-pointer`}
+              >
+                <option value="">{tr("Todas")}</option>
+                {(opciones[filtro.fuente] ?? []).map((o) => <option key={o.valor} value={o.valor}>{tr(o.etiqueta)}</option>)}
+              </select>
+            </label>
+          ))}
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+            <button
+              type="button"
+              onClick={() => onCambiar({ estado: "", filtros: {} })}
+              disabled={puestos.length === 0}
+              className="font-condensed text-sm font-semibold uppercase tracking-wider text-accent underline-offset-4 hover:underline disabled:opacity-40 disabled:hover:no-underline"
+            >
+              {tr("Quitar todos")}
+            </button>
+            <button type="button" onClick={() => setAbierto(false)} className={claseBotonPrincipal}>{tr("Listo")}</button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
